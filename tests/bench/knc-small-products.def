@@ -1,0 +1,9 @@
+/* Name, element type, rows, inner dimension, columns, also compute A*B^T.
+   Include with PRODUCT defined by the caller. Both outputs use row-major order. */
+PRODUCT (single4f, float,  4, 4, 4, 0)
+PRODUCT (paired4f, float,  4, 4, 4, 1)
+PRODUCT (single4d, double, 4, 4, 4, 0)
+PRODUCT (paired4d, double, 4, 4, 4, 1)
+PRODUCT (single3f, float,  3, 3, 3, 0)
+PRODUCT (single8f, float,  8, 8, 8, 0)
+PRODUCT (rectf,    float,  2, 3, 5, 0)

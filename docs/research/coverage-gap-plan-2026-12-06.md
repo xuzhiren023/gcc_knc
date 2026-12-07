@@ -1,0 +1,59 @@
+# Coverage gap plan: what stands between today and the expected-column target (S16-296, revision 2)
+
+Date 2026-12-06 (EST). Host only. Inputs: S16-292 `degree-all.tsv` (1,867 non-transformed rows, 361.6 s of 590.2 s) and the PROD ledgers (every "loop stays serial: why" line). `.work/_shared/S16-296/gap.tsv` holds every row with its running total, reasons verbatim, group and owner (scripts `v2.py`, `v3.py`, `v5.py`, `v6.py`). The lead checked ten reasons against the dumps. Row classes: "line" (located loop), "function" (profile row without a line that S16-292 fated neither; reasons come from the function's loops, matched by mangled-name tokens), "unlocated" (96.5 s = 74.6 s group G14 + 21.9 s attributed to S1's caller loop; never counted as a mechanism except that attribution).
+
+## Answer
+
+About **72 more transformed seconds** are needed (strata targets 198.0 s, today 125.8 s).
+
+| Stratum | Total s | Today s (%) | Target s (%) | Gap s |
+|---|--:|--:|--:|--:|
+| S | 92.3 | 9.3 (10.1) | 36.9 (40) | 27.6 |
+| N | 283.8 | 103.8 (36.6) | 119.2 (42) | 15.4 |
+| H | 77.2 | 3.4 (4.4) | 13.9 (18) | 10.5 |
+| C | 32.3 | 1.4 (4.3) | 6.8 (21) | 5.4 |
+| G | 43.6 | 7.5 (17.1) | 12.6 (29) | 5.2 |
+| B | 61.0 | 0.5 (0.8) | 8.5 (14) | 8.1 |
+
+1. **N closes on N6, 26.3 s.** The lever is the column loop `pamscale.c:1410`: `accum[plane]` (zeroed at :1416-1417) is privatized per column. Counted: :1427 25.0 + :1420 1.19 + :1410 0.06 = 26.3 s, against a gap of 15.4 s. Owners S16-158 and S16-113 (both todo); per-column privatization reorders no fold, so S16-14 and S16-181 are not needed (against s16-184 note line 54 and S16-266 line 18). The :1360 alias pair (`line[...]` against `outpam.maxval`, G4) must be resolved too. :1330 (35.6 s) is the per-plane loop in addInPixel; under S16-292's credit rule (degree.py:224-229, source extent only) it stays neither even if :1410 runs in parallel. About 35.6 s more would count only if the metric credited inlined callees: a metric question, not a lever (G18). Without N6, N has 71.8 s of mechanism rows but no single lever.
+2. **H closes on H4** (`pi_capi.c:58`, 12.7 s, carried value 'hits', S16-264 todo) against 10.5 s. H3 SFMT.c:112 is a true distance-2 recurrence (`r1 = &array[i-2]`, `r2 = &array[i-1]`); no open ticket takes it (G3). S16-276 (done) priced SFMT jump-ahead and killed it ("jump costs 20x the chunk ... the jump polynomial is also not derivable by a compiler", s16-276-structural-cpa.md:30); the lever that survived is the exact one-core 3-sweep zmm block (H3 1.83 to 0.99 s, 1.84x, backlogged).
+3. **S depends on two uncertain levers.** Without any G6 row S has 10.5 s of mechanism rows, 5.3 s of them line rows, about 17 s short. The alternative is S1: the hot `ConstRhoBGK apply()` at `operator.h:197` carries only "trip count unknown: the exit test reads a value computed in the loop", caused by three opaque calls in the body (getCellId :196, the virtual OBJ_TYPE_REF :200, `CSE::collide` wrapper.h:97) and the upstream `reduction(+ : statistics)` on a struct. "No dominating exit" and "Infinite loop detected" belong to other instantiations and are not listed for :197 in gap.tsv. The unlocated CSE collide row (21.9 s, matched to this loop by symbol and template) plus the :197 row make 23.9 s; with the other 3.2 s that is 27.1 s, 0.5 s short of 27.6 s, so the S1 path closes only with S4's function row (3.65 s; recursive callee, so the caller needs a summary of a recursive function). Mechanism: call effects (S16-111 todo, S16-98 draft), devirtualization (S16-175 R13, new ticket after S16-177) and a user struct reduction (no ticket); not S16-110 or S16-177.
+4. **G6 is coverage that is not yet benefit.** S16-267 (done): the two-stage form was about 1.07x and was rejected (545 entries per particle, 0.103 accepted); four producers with one ordered consumer reached 2.71x (2.86x with 5 producers), byte-identical, on `dens.F90:646` only, with a whole-program estimate of 1.32x. Not proven on the real run; `force.F90:1223` has no prototype. Nearest open owners: S16-14 (todo, parallel outer map with exact in-order commit) and S16-181 (draft). S16-263 and S17C-04 are FSM-scan lowering and name no Phantom loop.
+5. **C, G and B: one verdict.** Mechanism rows (line / function / total) against the gap: C 6.8 / 3.9 / 10.7 vs 5.4; G 3.5 / 3.5 / 6.9 vs 5.2; B 5.3 / 12.6 / 17.9 vs 8.1. Line rows alone fall short for G and B; all three clear only if dozens of small rows convert, mostly G5 early-exit scans. None is shown reachable. G2 `Fun`, `Update_RCONST`, `KppSolve` have no loops.
+6. **S6 and S7** (51.4 s, not in the pool, ACL fixed) at 0% would raise S's gap to about 48 s; measuring them is a follow-up.
+7. **Per-program median (target 24%, today 1.5%).** 10 of 43 programs are at or above 24%, so 12 more must cross. If every mechanism row converts, 23 would. Ten need one row each: B5, C5, H4, H5, N1, N4, N6, S4 (ticketed owner, no flag), S1 (counted on the item-3 attribution, no ticket) and S3 (G6, benefit unproven). With S1 and S3 counted as single-row programs, two crossing multi-row programs suffice if both cross, and three if only S1 does (eight of the ten are ticketed). The 13 multi-row programs (B4, B6, B7, B10, C6, C8, G4, G6, G7, H2, H7, H8, N3) have leading groups G5 in 8 cases, G2 in 4, G10 in 1. N1's only card result is S16-276's single-core rewrite at 0.91x, killed; it does not rule out S16-51.
+8. **Not movable by loops**: library code plus libm is B 35.4%, H 37.9%, C 38.0%, G 34.4%, N 4.6%, S 5.0% (S16-292); no target is blocked by libraries.
+
+## Groups by refusal reason
+
+Seconds per stratum cover all rows. Score = sum over strata of min(mechanism seconds, gap) divided by size (light 1, standard 2, deep 4); only groups with a mechanism are ranked.
+
+| Rank | Group | S | N | H | C | G | B | Pooled s | Score = min(s,gap)/size | Owner tickets with state | Note |
+|--:|---|--:|--:|--:|--:|--:|--:|--:|--:|---|---|
+| 1 | G5 no dominating exit (early break, first mismatch, state scan) | 0.1 | 26.1 | 1.7 | 5.6 | 3.8 | 14.8 | 52.1 | 17.2 | S16-110 (todo, first hit), S16-179 (draft, early break at -O2), S16-162 (todo, last-winner argmax outer, N2 :928); scan forms S16-262 (doing), S16-263 (todo), S17C-04 (todo) (standard) |  |
+| 2 | G2 carried scalar value: reduction, recurrence or list-append form | 1.9 | 24.0 | 19.8 | 1.0 | 0.8 | 0.5 | 48.0 | 15.1 | S16-264 (todo, counter RNG, H4); S16-124/125, S16-154, S16-162 (todo, reductions); S16-51 (draft, research sprint; pack/append forms such as N1 force.c:657); S15-24 (draft, integer recurrences) (standard) |  |
+| 3 | G6 trip count needs an assumption on a loop-computed value (small-state scan) | 28.0 | 0.4 | 0.0 | 0.1 | 0.0 | 0.0 | 28.5 | 7.0 | none implements it: nearest open S16-14 (todo, parallel outer map with in-order commit) and S16-181 (draft); S16-263 and S17C-04 are FSM-scan lowering and name no Phantom loop (deep) | COVERAGE NOT YET BENEFIT: see finding 4 |
+| 4 | G17 S1 cell loop operator.h:197 apply() with callee CSE collide (unlocated 21.9 s): three opaque calls in the body plus the upstream struct reduction | 23.9 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 23.9 | 6.0 | S16-111 (todo) + S16-98 (draft, s19) for call effects, devirtualization (S16-175 R13, new ticket after S16-177), and a user struct reduction (no ticket) (deep) |  |
+| 5 | G4 memory pair, independence not proved (pointer alias or coupled subscripts) | 1.9 | 9.2 | 6.9 | 2.4 | 1.0 | 0.2 | 21.7 | 5.4 | S16-163, S16-157 (todo); S16-160, S16-164 (draft); S17C-03 (todo, s17c) (deep) |  |
+| 6 | G16 N6 column loop pamscale.c:1410 (accum[plane] zeroed at :1416-1417 then accumulated): privatize accum per column; :1360 alias pair (line[...] vs outpam.maxval) must be resolved too | 0.0 | 26.3 | 0.0 | 0.0 | 0.0 | 0.0 | 26.3 | 3.8 | S16-158 (todo, zero-then-accumulate rows) + S16-113 (todo, privatization); per-column privatization reorders no fold, so S16-14 and S16-181 are not needed (deep) |  |
+| 7 | G7 exit test not counted or reads a loop-computed value (while-style, list and tree walks) | 0.2 | 8.0 | 0.6 | 1.5 | 1.1 | 2.2 | 13.6 | 3.4 | none: S16-177 versions no-wrap and count assumptions and does not cover list, tree or while exits. Mechanism: parallelizing while loops (Rauchwerger and Padua, IPPS 1995; autopar-capability-audit-2026-12-01.md:418-421); inspector-executor is S21 workstream A and conditional (deep) |  |
+| 8 | G9 call without known effects (P1) | 4.2 | 0.2 | 1.6 | 0.0 | 0.2 | 0.0 | 6.1 | 1.5 | S16-111 (todo); S16-98 (draft, s19) (deep) |  |
+| 9 | G10 value live after the loop, volatile access, address in PHI (outlining) | 0.0 | 3.9 | 1.3 | 0.0 | 0.1 | 0.2 | 5.5 | 1.4 | S16-113 (todo), S16-156 (todo, PHI address) (deep) |  |
+| 10 | G1 x87 excess precision crosses the loop (P8), other than N6 | 0.1 | 0.1 | 0.0 | 0.0 | 0.0 | 0.0 | 0.1 | 0.1 | S16-155 (todo) (standard) |  |
+| 11 | G11 alias-check limit exceeded (vect-max-version-for-alias-checks) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | S16-156 (todo) (standard) |  |
+| - | G3 true recurrence (H3 SFMT.c:112 distance 2, small others) | 0.0 | 0.1 | 1.4 | 0.0 | 0.0 | 0.0 | 1.5 | - | none open: S16-276 (done) killed SFMT jump-ahead (Haramoto et al. 2008 is the background); the surviving lever is the exact one-core 3-sweep zmm block, 1.84x on H3, backlogged (deep) |  |
+| - | G8 below the adaptive work floor (admission decision, not legality) | 3.1 | 1.7 | 7.9 | 3.5 | 1.2 | 0.1 | 17.6 | - | S16-240 (todo, open admission ticket); S16-159 (todo), S16-178 (draft), S16-180 (draft); S16-141 done (standard) | LOSES RISK: a loop below the floor costs more than it gains (S16-212: non-forking programs 1.8-2.1x from libgomp load and team setup per invocation; see the G8 bullet) |
+| - | G13 located loop with no ledger row (dump holds no decision) | 0.0 | 0.1 | 0.6 | 0.1 | 1.8 | 3.9 | 6.6 | - | S16-275 (todo, ledger regeneration), S16-175 (todo) (standard) |  |
+| - | G14 unlocated: profile row without source line, function mixed, loopless or absent | 14.9 | 29.4 | 2.4 | 2.1 | 9.4 | 16.3 | 74.6 | - | S16-149 (done) already ran the S16-97 attribution step; S16-97 (draft, s19, call paths). Re-profile with line attribution: proposed, no ticket (light) |  |
+| - | G18 N6 :1330, per-plane loop in addInPixel (trip 3-4): stays neither under the credit rule even if :1410 runs in parallel; counts only if the metric credited inlined callees | 0.0 | 35.6 | 0.0 | 0.0 | 0.0 | 0.0 | 35.6 | - | none (metric question, not a lever) (light) |  |
+
+N2 `stb_image_write.h:862` (18.9 s) is `countm`, a first-mismatch compare of up to 258 bytes (S16-179, S16-110); its enclosing :928 is a last-winner argmax (S16-162). N1 `force.c:657` is a list append (S16-51, draft, research sprint). The kiss_fft `Fout` pairs are aliasing (G4).
+
+## Coverage is not benefit
+
+- G6: see item 4.
+- G8 (17.6 s, below the adaptive work floor) is an admission decision. S16-212 (binaries of 2026-11-19, par60, zero regions) saw 1.8-2.1x slowdowns on B3, B9, C1, C4, G6, G8 and H3 from about 40 ms of libgomp load and team setup per invocation of a tiny process run hundreds of times (CURRENT_STATE.md:425); H3, G6 and G8 had no parloops site. Kvazaar par60 was +12% with 25.7M guarded visits (S16-232). The S16-145 loss on C1 (per-visit decline overhead, 1.333 to 0.967) was fixed by S16-239; C5 and G4 were serial-code costs of the parallel version, reduced by S16-247 (approval: C5 1.011-1.018 from 1.087, G4 1.020-1.021 from 1.06-1.08); they are not losses of these loops. H1 `bli_gemm_ref.c:317` "about 206 ns per call" is the compiler's estimate. Open admission ticket: S16-240.
+
+## Limits
+
+Fates and seconds are S16-292's. Function-row reasons are the most common reason of the function's loops, not per-loop. 5.6 s of line rows have no ledger entry (G13, S16-275). Group seconds are upper bounds; sizes are rough.

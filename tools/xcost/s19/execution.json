@@ -1,0 +1,52 @@
+{
+  "boundary": "Fresh process, launch to exit, including initialization, verification and output. Input staging and external comparison are outside. S14-09 host arm names and ranges come from docs/research/card-vs-x64-host.md. S16-145 card arms use ce1f78844d1, -mphinix and no source OpenMP. C pins one context with autopar off. F enables adaptive autopar. Each large median uses two timed rounds after warmup.",
+  "state": {"clock": "turbo on", "clock_khz": 1333332, "cores": 60, "threads_per_core": 1, "placement": "spread",
+            "core_clock": {"kind": "document", "ghz": 1.333332, "source": "ADR-0026 amendment 2 and S16-145 CORPUS_ENV maximum_frequency (configured ceiling, production project card)"}},
+  "capture_fraction": 0.8,
+  "team": {"fork_join_seconds": 0, "imbalance_seconds": 0},
+  "startup_seconds": {"runtime": "process.start_exit"},
+  "dram_peak": {"kind": "document", "per_second": 352000000000, "source": "docs/research/knc-memory-bandwidth.md, Peak and target (production 7120P product specification; R01 §2.1.8.2 p.27 verifies controller geometry)"},
+  "term_costs": {
+    "entry": {"runtime": "omp.fork_join"}, "barrier": {"runtime": "omp.barrier"},
+    "x87_divide": {"row": "x87_dependency", "key": "divide", "scale": "chain"},
+    "fsqrt assumption": {"assumed_chain_cycles": {"min": 3, "median": 39, "max": 70}, "source": "docs/research/s14-03-model-disagreements.md, fsqrt (scheduler and donor priors), and knc-reference-gaps.md G01 (divide-cost assumption)"}
+  },
+  "programs": {
+    "HPCG": {
+      "source": ".work/_shared/S16-145/card/out/HPCG-large.txt:2184–2195",
+      "host_source": "docs/research/card-vs-x64-host.md:339",
+      "plain": [57.6881, 57.5776, 58.3097], "rewrite": [19.7322, 19.7218, 19.7681],
+      "C": {"wall": [662.590124769, 661.961637130], "SpMV": [196.812919369, 196.320063210], "SYMGS": [449.325763507, 449.246645928], "Validation": [32.891399065, 32.840471560]},
+      "F": {"wall": [94.001316998, 94.933400420], "SpMV": [15.078001077, 15.353685885], "SYMGS": [62.973921364, 63.422170010], "Validation": [4.522937945, 4.443538539],
+            "teams": {"SpMV entry at 120": [60, 2], "SYMGS barriers, fine": [60, 2], "SYMGS barriers, middle": [30, 1], "SYMGS barriers, coarse": [15, 1]}},
+      "gains": {"A. Guarded SpMV inspection and shared row team (S16-73/101)": ["SpMV"], "A. Fused ordered SYMGS level scheduling (S16-107/108)": ["SYMGS"]},
+      "diagnosis": "SYMGS dominates F, followed by SpMV. The residual includes their executor and guard costs. Validation includes sparse calls (tools/s16_65_phases.py), so subtracting it in full would overlap model charges. F already contains both class A changes.",
+      "missing": "exclusive SYMGS executor time split into row work, loaded barriers and inspector/fallback, plus per-grid SpMV traffic at the observed teams"
+    },
+    "NPB-EP": {
+      "source": ".work/_shared/S16-145/card/out/STREAM-large.txt:10441–10444,10662–10667",
+      "host_source": "docs/research/card-vs-x64-host.md:333",
+      "plain": [0.830618, 0.800786, 0.850361], "rewrite": [0.645331, 0.644847, 0.645629],
+      "historical_card": [101.428, 101.411, 101.443],
+      "C": {"wall": [93.166058032, 93.274009740], "Compute": [93.152656520, 93.261028099], "Validation": [0.000062582, 0.000062107]},
+      "F": {"wall": [93.328456057, 93.733337615], "Compute": [93.311817392, 93.718116569], "Validation": [0.000074305, 0.000063675], "one_context": true},
+      "library_costs": {"log": {"runtime": "libm.x87.log"}},
+      "gains": {}, "unpriced": "Upper bound, batch parallelism unpriced", "exclusive_validation": true,
+      "diagnosis": "S16-243 warm scalar log is the largest priced term. RNG recurrence and x87/GPR transfers remain in the residual. Gaussian issue includes caller bridges (R03 §§3.2.1–3, pp.15–22). G01 in knc-reference-gaps.md records a compiler heuristic that prices sqrt like divide. The inline fsqrt scenario assumes 3/39/70 cycles (scheduler, rounded divide-like heuristic and donor priors from s14-03-model-disagreements.md). Its endpoints are sensitivity assumptions. The S16-243 sqrt call includes a library boundary. Older M4 sampled exposure estimates are 36.794 s for log, 51.174 s for the caller transform and 8.402 s for RNG (m4-baseline.md). EP validation is the verify call at ep.f90:222–225. S16-239 decline-green.out:6,11 has probe-only F/C medians of 0.9989 and 1.9649 at widths 3 and 3456. EP declined once in the S16-145 preflight, and the S16-239 large recheck covered STREAM.",
+      "missing": "a one-context KNC timing of inline fsqrt and x87/caller overhead on the accepted EP radii, and exclusive RNG/Gaussian timers with a same-contract batch/ordered-fold trial"
+    },
+    "STREAM": {
+      "source": ".work/_shared/S16-239/panel/large.out:237–239,1810–1815",
+      "prior_source": ".work/_shared/S16-145/card/out/STREAM-large.txt:1027–1030",
+      "host_source": "docs/research/card-vs-x64-host.md:329",
+      "plain": [2.30689, 2.22721, 2.33663], "rewrite": [0.957474, 0.915229, 0.975937],
+      "C": {"wall": [6.942412558, 6.949804853], "Init": [0.322973557, 0.326249221], "Kernels": [5.089636407, 5.097329708], "Validation": [0.279628590, 0.279303117], "Report/output": [1.116457166, 1.113505024], "prior_wall": [6.945934067, 6.948515835]},
+      "F": {"wall": [1.835537608, 1.805487045], "Init": [0.046997084, 0.042562343], "Kernels": [0.233188255, 0.216132120], "Validation": [0.282371395, 0.275814017], "Report/output": [1.125201860, 1.124385449], "prior_wall": [1.888110709, 1.838085456]},
+      "io_seconds": {"runtime": "process.output", "count": 402.653184},
+      "ngo_trial": {"parallel_ticks": {"Copy": 97650306, "Triad": 73121100}, "tsc_hz": 1330000000},
+      "gains": {"A. Adaptive team for initialization and the four STREAM kernels": ["Init", "Kernels"]}, "exclusive_validation": true,
+      "diagnosis": "Report/output dominates F. Validation is checkSTREAMresults() alone (stream.c:381–383 and tools/s16_65_clock.c). S16-239 supplied the newer C/F recheck. Class B uses PHINIX preflight at 1.330 ticks/ns (inferred from the S15-67 turbo TSC row), aligned chunks and fenced NGO completion (R27 pp.393–398). S11-06 sweep 2 predates the S15-33 turbo enable, so we widen its 60-worker copy/triad intervals by about 7.7%. The subtotal includes the NGO proxy and buffered output scenario (S16-243 and 3×16,777,216×8 payload bytes).",
+      "missing": "matched Copy/Triad timings for F versus NGO at the same pages and clock, and host/card wall timings with matched output duties"
+    }
+  }
+}

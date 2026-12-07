@@ -1,0 +1,11 @@
+{
+  "name": "STREAM triad",
+  "precision": "binary64, FMA contraction permitted",
+  "regions": {
+    "triad": {
+      "iterations": 48000000,
+      "parallel": true,
+      "access": "two sequential reads and one sequential write per element"
+    }
+  }
+}

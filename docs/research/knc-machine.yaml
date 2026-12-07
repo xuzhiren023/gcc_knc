@@ -1,0 +1,890 @@
+# S13-05. Repository evidence only; no new hardware measurements.
+# Flat parameter records. Null means unknown, never zero. GB/s is decimal.
+# V/R/E retain S12-14's meanings: verified source evidence (not reproduced here),
+# reported project measurement, estimate/inference. V rows identify the existing
+# source audit/index that verified them; this file does not requalify originals.
+# Models use 7120 for the documented 7120P. Profiles are runner restrictions on
+# that physical card, not physical 3120/5110P timing emulation. Empty applicability
+# lists mean historical comparison only. Architectural rows apply across models;
+# measured rows apply only to their stated machine, density and configuration.
+# Core-cycle resource limits give conditional model bounds; measured rates are
+# empirical roofs/prediction inputs, not proven hardware maxima.
+
+physical_cores:
+  value: {"7120": 61, "5110P": 60, "3120": null}
+  unit: cores
+  scope: card
+  models: &models ["7120", "5110P", "3120"]
+  profiles: [full]
+  evidence: V
+  source: "R15 Table I p.1619; R05 p.5; knc-references.md, those model rows (2026-11-14 index)"
+  hardware_status: production models, stepping unspecified
+  note: Physical cores, not available compute cores. No sourced 3120 count in this input corpus.
+
+nominal_core_clock:
+  value: {"7120": 1.238, "5110P": 1.05, "3120": null}
+  unit: GHz
+  scope: core
+  models: *models
+  profiles: [full]
+  evidence: V
+  source: "R15 Table I p.1619; R05 p.5; s12-14-model-audit.md N08 (2026-11-14)"
+  hardware_status: production models, stepping unspecified
+  note: Nominal publication configurations, not measured clock under load. No sourced 3120 clock here.
+
+runner_compute_cores:
+  value: {full: 60, "3100": 56, "5100": 59}
+  unit: cores available to benchmark
+  scope: card
+  models: ["7120"]
+  profiles: &profiles [full, "3100", "5100"]
+  evidence: V
+  source: "s12-14-model-audit.md, runtime characterization/policy table K04, 2026-11-14"
+  hardware_status: production project card, runner policy
+  note: Verified runner settings in that audit, not smaller physical card measurements or worker counts.
+
+runner_profile_memory_limit:
+  value: {"3100": 5632, "5100": 7680}
+  unit: MiB resident plus swap
+  scope: card
+  models: ["7120"]
+  profiles: ["3100", "5100"]
+  evidence: V
+  source: "s12-14-model-audit.md, runtime characterization/policy table K04, 2026-11-14"
+  hardware_status: production project card, runner policy
+  note: Capacity restriction, not physical memory size/bandwidth. Full has no declared limit by default in the cited audit.
+
+characterization_core_clock:
+  value: 1.238
+  unit: GHz
+  scope: core
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "knc-characterization.md, Units paragraph and Full table, S6-03, 2026-11-06"
+  hardware_status: production project card, stepping not recorded in this note
+  note: Performance governor in this experiment; do not reuse as a measurement of every later run.
+
+characterization_tsc_clock:
+  value: 1.232
+  unit: GHz
+  scope: card
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "knc-characterization.md, Units paragraph and Full table, S6-03, 2026-11-06"
+  hardware_status: production project card, stepping not recorded in this note
+  note: Approximate measured TSC frequency; timing tables are ticks, not exactly core cycles.
+
+hardware_threads_per_core:
+  value: 4
+  unit: hardware contexts
+  scope: core
+  models: *models
+  profiles: *profiles
+  evidence: V
+  source: "R01 pp.19,23-24; s12-14-model-audit.md B05/K02 (2026-11-14)"
+  hardware_status: architectural description, not a stepping-qualified experiment
+  note: Capacity only; actual active density must come from the workload and affinity.
+
+thread_issue_interval:
+  value: 2
+  unit: core cycles per bundle
+  scope: thread
+  models: *models
+  profiles: *profiles
+  evidence: V
+  source: "R01 pp.19,23-24; R17 slides 10-14; s12-14-model-audit.md B05/K02 (2026-11-14)"
+  hardware_status: architectural description, not a stepping-qualified experiment
+  note: Minimum interval for one context. Pairing/slow decode may increase it; not two cycles per instruction unconditionally.
+
+core_bundle_rate:
+  value: 1
+  unit: bundles per core cycle
+  scope: core
+  models: *models
+  profiles: *profiles
+  evidence: V
+  source: "R01 p.19; R02 pp.34,56; s12-14-model-audit.md B03/B05 (2026-11-14)"
+  hardware_status: architectural description, not a stepping-qualified experiment
+  note: A legal U/V pair is one bundle. The two-instruction issue limit does not allow arbitrary pairs.
+
+u_pipe_rate:
+  value: 1
+  unit: U-only instructions per core cycle
+  scope: core
+  models: *models
+  profiles: *profiles
+  evidence: E
+  source: "R02 pp.32-34,56; s12-14-model-audit.md B03 and ADR-0009 amendment 3 (2026-11-14)"
+  hardware_status: architectural resource model, not a complete production timing table
+  note: One U slot per bundle; longer occupancy uses class-specific rates. Selected stores/packstores/mask operations can use V; do not count all vectors as U-only.
+
+vpu_arithmetic_rate:
+  value: 1
+  unit: vector arithmetic operations per core cycle
+  scope: core
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "knc-characterization.md, point 1 and Full table vaddps.rt/vmulps.rt/vfmadd213ps.rt, S6-03, 2026-11-06; R17 slide 12"
+  hardware_status: production project card; publication is an architectural overview
+  note: Rounded resource model supported by those arithmetic rows; not every vector instruction, memory path or conversion. Other-model rates remain unmeasured.
+
+vector_arithmetic_latency:
+  value: 4
+  unit: core cycles
+  scope: thread
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "knc-characterization.md, point 1 and Full table arithmetic .lat rows, S6-03, 2026-11-06; R17 slide 12"
+  hardware_status: production project card; publication is an architectural overview
+  note: Rounded register-dependency model for the named add/multiply/FMA/integer/logic and int-float conversion rows, not a memory-carried chain.
+
+vector_long_latency:
+  value: {permute: 6, swizzle: 6, vrcp23ps: 6, double_to_int: 7}
+  unit: core cycles
+  scope: thread
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "knc-characterization.md, point 1 and Full table vpermd/swizzle/vrcp23ps/vcvtfxpntpd2dq .lat rows, S6-03, 2026-11-06; R02 pp.32-33"
+  hardware_status: production project card, stepping unspecified
+  note: Rounded dependency models. More contexts do not remove the latency of an individual chain.
+
+vector_add_reciprocal_throughput:
+  value: {threads_1: 2.08, threads_2: 2.07, threads_4: 4.18}
+  unit: TSC ticks per operation per thread
+  scope: thread
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "knc-characterization.md, Full table vaddps.rt, S6-03, 2026-11-06"
+  hardware_status: production project card, stepping unspecified
+  note: Independent operations on one core. Aggregate core cost divides by active threads; that quotient is not dependency latency.
+
+scalar_add_dependency:
+  value: {threads_1: 2.08, threads_2: 2.07, threads_4: 4.19}
+  unit: TSC ticks per operation per thread
+  scope: thread
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "knc-characterization.md, Full table scalar_add.lat, S6-03, 2026-11-06"
+  hardware_status: production project card, stepping unspecified
+  note: Do not turn the four-thread core quotient into a one-cycle scalar dependency latency.
+
+x87_dependency:
+  value: {add: 3.02, multiply: 3.02, divide: 39.25}
+  unit: TSC ticks per operation
+  scope: thread
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "knc-characterization.md, Full table x87_add.lat/x87_mul.lat/x87_div.lat, one-thread column, S6-03, 2026-11-06"
+  hardware_status: production project card, stepping unspecified
+  note: Tested forms at one active thread; not sqrt, call or bridge latency.
+
+x87_core_reciprocal_throughput:
+  value: {add: 1.03, multiply: 2.00, divide: 37.94}
+  unit: TSC ticks per operation
+  scope: core
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "knc-characterization.md, Full table x87_add.rt/x87_mul.rt/x87_div.rt, per-core-at-four column, S6-03, 2026-11-06"
+  hardware_status: production project card, stepping unspecified
+  note: Shared resource at four active threads; these are reciprocal throughput, not per-thread dependencies.
+
+spill_reload_dependency:
+  value: {threads_1: 12.11, threads_2: 12.98, threads_4: 13.14}
+  unit: TSC ticks per pair per thread
+  scope: thread
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "knc-characterization.md, Full table spill_reload.lat, S6-03, 2026-11-06; R02 pp.32-33"
+  hardware_status: production project card, stepping unspecified
+  note: Specific dependent store/load pair, not a universal scalar-vector ABI bridge or folded-load latency (S12-14 B01/B04).
+
+address_setup:
+  value: 3
+  unit: core cycles
+  scope: thread
+  models: *models
+  profiles: *profiles
+  evidence: V
+  source: "R01 p.19; s12-14-model-audit.md B04 and ADR-0009 amendment 3 point 2 (2026-11-14)"
+  hardware_status: early architectural guide, not a production timing experiment
+  note: Address setup constraint, not an additive penalty on every load or three intervening instructions.
+
+agi_adjacent_probe:
+  value: {threads_1: 3.11, threads_2: 3.17, threads_4: 4.26}
+  unit: TSC ticks per probe per thread
+  scope: thread
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "knc-characterization.md, Full table agi.gap0 and point 7, S6-03, 2026-11-06; R01 p.19"
+  hardware_status: production project card, stepping unspecified
+  note: Entire adjacent producer/load sequence. The reported extra tick is a sequence-specific inference, not the architectural setup interval.
+
+cache_line_bytes:
+  value: 64
+  unit: bytes per line
+  scope: core
+  models: *models
+  profiles: *profiles
+  evidence: V
+  source: "R01 pp.22-23; knc-digest-2026-11.md compiler table M4-7 (2026-11-14)"
+  hardware_status: architectural geometry, not a timing experiment
+
+l1_data_capacity:
+  value: 32
+  unit: KiB
+  scope: core
+  models: *models
+  profiles: *profiles
+  evidence: V
+  source: "R01 pp.22-23; R17 slides 13-14; knc-digest-2026-11.md M4-7 (2026-11-14)"
+  hardware_status: architectural geometry, not a timing experiment
+  note: Shared by the core's contexts; associativity and competing data reduce usable capacity.
+
+l2_physical_capacity:
+  value: 512
+  unit: KiB
+  scope: core
+  models: *models
+  profiles: *profiles
+  evidence: V
+  source: "R01 pp.22-23; s12-14-model-audit.md K03 (2026-11-14)"
+  hardware_status: architectural geometry, not a timing experiment
+  note: Physical cache, not the compiler's effective blocking size or a bandwidth value.
+
+small_page_dtlb_entries:
+  value: 64
+  unit: pages per first-level data TLB
+  scope: core
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "knc-characterization.md, C4 corrected S8-12 table (32/64/96/112 pages), 2026-11-08; R01 pp.22-23"
+  hardware_status: production project card, stepping unspecified
+  note: Corrected set-distributed experiment with 4 KiB pages. Same-offset earlier experiment confounded L1 sets and TLB.
+
+small_page_dtlb_reach:
+  value: 256
+  unit: KiB
+  scope: core
+  models: ["7120"]
+  profiles: [full]
+  evidence: E
+  source: "knc-characterization.md, C4 corrected S8-12 table and interpretation, 2026-11-08; R01 pp.22-23"
+  hardware_status: production project card, derived reach
+  note: Entries times small-page size; use page count for sparse layouts, not a universal byte-only tile limit.
+
+l1_load_latency_idle:
+  value: {threads_1: 3.03, threads_2: 3.08, threads_4: 4.13}
+  unit: TSC ticks per load per thread
+  scope: thread
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "knc-characterization.md, Full table l1.load_lat, S6-03, 2026-11-06"
+  hardware_status: production project card, stepping unspecified
+  note: Dependent loads on one core; idle means no whole-card traffic load, not inactive siblings in every column.
+
+l2_load_latency_idle:
+  value: {threads_1: 24.42, threads_2: 24.93, threads_4: 25.68}
+  unit: TSC ticks per load per thread
+  scope: thread
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "knc-characterization.md, Full table l2.load_lat, S6-03, 2026-11-06"
+  hardware_status: production project card, stepping unspecified
+  note: Dependent-load experiment on one core; not transfer cycles per line or loaded prefetch latency.
+
+l2_load_latency_loaded:
+  value: null
+  unit: core cycles per load
+  scope: thread
+  models: *models
+  profiles: *profiles
+  evidence: E
+  source: "knc-characterization.md C5; R08 slides 23-25,28"
+  note: No isolated loaded L2 latency in the allowed repository evidence. C5 distance optima do not measure it.
+
+memory_load_latency_idle:
+  value: {threads_1: 356.53, threads_2: 357.96, threads_4: 365.76}
+  unit: TSC ticks per load per thread
+  scope: thread
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "knc-characterization.md, Full table memory.load_lat, S6-03, 2026-11-06"
+  hardware_status: production project card, stepping unspecified
+  note: One-core dependent-load experiment with idle remainder of card; not latency during saturated STREAM or a prefetch calibration.
+
+memory_load_latency_loaded:
+  value: null
+  unit: ns per load
+  scope: thread
+  models: *models
+  profiles: *profiles
+  evidence: E
+  source: "R08 slides 23-25,28; knc-memory-bandwidth.md, Concurrency calculation; s12-14-model-audit.md B08"
+  note: No numeric loaded latency is supplied by these repository notes. Keep empty; do not substitute idle latency or a compiler pass parameter.
+
+l1_l2_transfer_service:
+  value: null
+  unit: core cycles per line
+  scope: core
+  models: *models
+  profiles: *profiles
+  evidence: E
+  source: "knc-characterization.md, Full table l2.load_rt, 2026-11-06; R01 pp.22-23"
+  note: No isolated link service rate. Dependent-load latency and the effective throughput below include other costs; R01's inconsistent bank/duty-cycle descriptions do not resolve this.
+
+l2_effective_load_reciprocal_throughput:
+  value: 5.96
+  unit: TSC ticks per line
+  scope: core
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "knc-characterization.md, Full table l2.load_rt, per-core-at-four column, S6-03, 2026-11-06"
+  hardware_status: production project card, stepping unspecified
+  note: Measured effective load throughput at four threads. A conditional prediction input, not proof of an L1-L2 link ceiling.
+
+memory_effective_load_reciprocal_throughput:
+  value: 19.48
+  unit: TSC ticks per line
+  scope: core
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "knc-characterization.md, Full table memory.load_rt, per-core-at-four column, S6-03, 2026-11-06"
+  hardware_status: production project card, stepping unspecified
+  note: One active core, four threads; cannot multiply this by all cores without modeling shared bandwidth.
+
+stream_sweep2_bandwidth:
+  value: {read: 186.14, write: 169.74, copy: 163.90, triad: 168.23, rmw: 179.39}
+  unit: decimal GB/s useful reads plus writes
+  scope: card
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "knc-memory-bandwidth.md, S11-06 sweep-2 winner table, cases 25/55/33/49/23, lead run 2026-11-12 18:32-18:52Z"
+  hardware_status: production project card, boot da3144f1
+  note: Distinct winning configurations, 2048 MiB x 32 passes, five samples, completion envelope. Read uses 120 threads; others 60. Excludes RFO/ECC; not isolated ceilings or a common mixed-traffic configuration. 3100/5100 profiles were not measured.
+
+stream_triad_baseline_bandwidth:
+  value: 163.70
+  unit: decimal GB/s useful reads plus writes
+  scope: card
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "knc-memory-bandwidth.md, S11-06 Calibration table, triad case 3, lead run 2026-11-12 18:32-18:52Z"
+  hardware_status: production project card, boot da3144f1
+  note: 60 spread threads, huge pages, NGO, near/far 8/64, 2048 MiB x 32 passes, per-pass completion. Measured rate, not a hardware maximum.
+
+stream_stencil_logical_bandwidth:
+  value: 326.22
+  unit: decimal GB/s logical stencil traffic
+  scope: card
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "knc-memory-bandwidth.md, S11-06 sweep-2 winner table, case 42, lead run 2026-11-12 18:32-18:52Z"
+  hardware_status: production project card, boot da3144f1
+  note: Includes cache reuse in logical bytes; cannot be used as physical channel bandwidth or a different workload's roof.
+
+stream_read_s11_09_bandwidth:
+  value: 189.061677
+  unit: decimal GB/s useful read bytes
+  scope: card
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "knc-memory-bandwidth.md, S11-09 Native evidence, read case 8, lead run 2026-11-12 21:41-21:57Z"
+  hardware_status: production project card, boot da3144f1
+  note: Best median in that screen; actual 2 MiB pages, range 187.893589-190.170735. Not a universal GEMV byte-rate ceiling.
+
+gemv_weight_bandwidth:
+  value: {fp32: 125.30, fp16: 87.25, int8_row_scale: 70.04}
+  unit: decimal GB/s weight bytes only
+  scope: card
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "knc-memory-bandwidth.md, S11-09 Native evidence winner table, cases 14/46/18, lead run 2026-11-12 21:41-21:57Z"
+  hardware_status: production project card, boot da3144f1
+  note: Small pages; fp32/fp16 use 120 threads, int8 uses 240. Excludes vector/metadata/reduction/RFO/ECC traffic. Up to 12.5% winner spread and reference drift; screen medians, not confirmed optima.
+
+c1_completed_store_bandwidth:
+  value: {normal: 82.4, nr: 110.8, ngo: 204.5}
+  unit: decimal GB/s useful written bytes
+  scope: card
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "knc-characterization.md, C1 60-core table, bracketed slowest-worker column, S8-01 rerun 2026-11-08"
+  hardware_status: production project card, stepping unspecified
+  note: 60 cores x 4 threads, completion included, one launch. Slowest-worker estimates differ from synchronized envelope timing; do not use worker-median aggregate as completed card throughput. Later sweep-2 write differs unresolved.
+
+r09_historical_triad_bandwidth:
+  value: {ecc_on: 177, ecc_off: 192}
+  unit: decimal GB/s STREAM triad useful bytes
+  scope: card
+  models: ["7120"]
+  profiles: []
+  evidence: R
+  source: "R09 p.5 lower results table, as reported by knc-memory-bandwidth.md Peak and target; production status corrected in knc-references.md R09"
+  hardware_status: pre-production 7120P, MPSS 2.1.6720-15, 2.6.x uOS
+  note: Historical source measurement, not our card or a current ECC ceiling. No authorization to change ECC or infer present THP backing.
+
+smaller_model_sustainable_bandwidth:
+  value: null
+  unit: decimal GB/s by traffic class
+  scope: card
+  models: ["5110P", "3120"]
+  profiles: [full]
+  evidence: E
+  source: "s12-14-model-audit.md B10/K04; R05 p.5"
+  note: No matched current class-specific measurements on these physical models in the allowed corpus; do not scale a 7120 rate by cores or clock.
+
+restricted_profile_sustainable_bandwidth:
+  value: null
+  unit: decimal GB/s by traffic class
+  scope: card
+  models: ["7120"]
+  profiles: ["3100", "5100"]
+  evidence: E
+  source: "s12-14-model-audit.md K04"
+  note: Runner capacity/core restrictions do not supply measured bandwidth; the cited sweeps used the full profile.
+
+l1_hardware_prefetch_streams:
+  value: 0
+  unit: streams
+  scope: core
+  models: *models
+  profiles: *profiles
+  evidence: V
+  source: "R01 p.19; ADR-0009 Context and amendment 1 point 2"
+  hardware_status: early architectural description
+  note: No L1 hardware prefetcher; software-prefetch issue work remains visible.
+
+l2_hardware_prefetch_streams:
+  value: 16
+  unit: streams
+  scope: core
+  models: *models
+  profiles: *profiles
+  evidence: V
+  source: "R01 p.19; ADR-0009 amendment 1 point 2; s12-14-model-audit.md B08 (2026-11-14)"
+  hardware_status: early architectural description
+  note: Hardware stream tracking within small pages, shared by siblings; streams are not L2 MSHR slots or compiler-pass slots.
+
+r01_combined_outstanding_requests:
+  value: 38
+  unit: combined requests
+  scope: core
+  models: *models
+  profiles: *profiles
+  evidence: V
+  source: "R01 p.19; s12-14-model-audit.md B08/K03 (2026-11-14)"
+  hardware_status: early architectural description, not a qualified production queue measurement
+  note: Approximate combined count in the guide; not interchangeable with demand slots, prefetch streams, L2 MSHRs or compiler bookkeeping.
+
+r08_l1_misses:
+  value: 8
+  unit: outstanding L1 misses
+  scope: core
+  models: []
+  profiles: []
+  evidence: R
+  source: "R08 slides 23,28, as reported in knc-memory-bandwidth.md Concurrency calculation"
+  hardware_status: SE10P, stepping and production qualification unspecified
+  note: Historical concurrency input only; not established as a usable mixed-traffic limit on the project's production card.
+
+r08_l2_prefetched_lines:
+  value: 24
+  unit: outstanding prefetched lines
+  scope: core
+  models: []
+  profiles: []
+  evidence: R
+  source: "R08 slides 23,28, as reported in knc-memory-bandwidth.md Concurrency calculation"
+  hardware_status: SE10P, stepping and production qualification unspecified
+  note: Approximate historical count, not an additional independent pool to sum with combined requests.
+
+r06_l2_mshr_capacity:
+  value: {min: 56, max: 60}
+  unit: L2 miss status entries
+  scope: core
+  models: []
+  profiles: []
+  evidence: R
+  source: "R06 Table V p.55:19 and hardware description p.55:10, as reported in knc-memory-bandwidth.md Concurrency calculation"
+  hardware_status: pre-production engineering sample, 1 GHz, Linux 2.6.38.8, ICC 13.0.1
+  note: Range from that sample only. Cannot become a production 7120/5110P/3120 queue constant.
+
+production_usable_outstanding_lines:
+  value: null
+  unit: lines by request class
+  scope: core
+  models: *models
+  profiles: *profiles
+  evidence: E
+  source: "R06 Table V p.55:19; R08 slides 23,28; s12-14-model-audit.md K03"
+  note: No proven usable production limit for mixed demand/prefetch traffic. Do not add historical queue counts or multiply shared resources by threads.
+
+gather_dependency_endpoints:
+  value: {one_line: 15.10, sixteen_lines: 183.58}
+  unit: TSC ticks per complete gather
+  scope: thread
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "knc-characterization.md, Full table gather_all.lat/gather_scattered.lat, one-thread column, S6-03, 2026-11-06; R05 Table II p.4 for completion/residence distinction"
+  hardware_status: production project card, stepping unspecified
+  note: All active lanes in tested endpoints, including completion. Intermediate line counts, masks and other residence are not established by interpolation.
+
+gather_core_reciprocal_throughput_endpoints:
+  value: {one_line: 7.02, sixteen_lines: 126.70}
+  unit: TSC ticks per complete gather
+  scope: core
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "knc-characterization.md, Full table gather_all.rt/gather_scattered.rt, per-core-at-four column, S6-03, 2026-11-06; R05 Table II p.4"
+  hardware_status: production project card, stepping unspecified
+  note: Four active threads; do not confuse one gather instruction with completion, or transfer these costs to scatter.
+
+scatter_completion_cost:
+  value: {one_thread_cycles_per_additional_line: 11.2}
+  unit: core cycles per additional completion line
+  scope: thread
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "window-10 B-scatter-t1.out, scatter_scattered/scatter_all one-thread rows (card-7120-measured); corroborated by knc-twin references/validation.md w10-scatter one-thread rows"
+  hardware_status: production project card, stepping unspecified
+  note: TSC ticks treated as core cycles. Marginal service per additional completion line, not total completion cost; excludes the first-line/base occupancy and mask/index/retry setup. Window-10's 2- and 4-context scattered rows exceed twin predictions by 44.1% and 47.6%; shared gather/scatter unit arbitration is not modeled, and fitted per-context values do not resolve this discrepancy.
+
+near_prefetch_hot_reciprocal_throughput:
+  value: {threads_1: 1.07, threads_2: 1.09, threads_4: 2.13}
+  unit: TSC ticks per hint per thread
+  scope: thread
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "knc-characterization.md, C2 vprefetch0 row, S8-01, 2026-11-07/08; R02 pp.34,56 for pairing restrictions"
+  hardware_status: production project card, stepping unspecified
+  note: Hot targets only; pairing with the tested vector op does not make every near prefetch free.
+
+far_prefetch_hot_reciprocal_throughput:
+  value: {threads_1: 1.92, threads_2: 4.52, threads_4: 9.01}
+  unit: TSC ticks per hint per thread
+  scope: thread
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "knc-characterization.md, C2 vprefetch1 row, S8-01, 2026-11-07/08; R02 pp.34,56 for pairing restrictions"
+  hardware_status: production project card, stepping unspecified
+  note: Hot targets, not miss latency. Four-thread value divided by density is measured effective cost, not a general fixed instruction latency.
+
+c5_padded_many_stream_distance:
+  value: {near: 8, far: 32}
+  unit: loop iterations of lookahead
+  scope: thread
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "knc-characterization.md, C5 corrected S8-12 padded row7/row8/row9 table, 2026-11-08"
+  hardware_status: production project card, stepping unspecified
+  note: Reported chosen near/far pair for eight padded streams at densities two/four, one launch each. Nearby cells can be faster; not a universal optimum or loaded-latency measurement.
+
+c5_stream_stencil_distance:
+  value: {near: 16, far: 32}
+  unit: loop iterations of lookahead
+  scope: thread
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "knc-characterization.md, C5 stream/stencil four-thread table, S8-01, 2026-11-07/08"
+  hardware_status: production project card, stepping unspecified
+  note: Selected pair in the original sweep only. S8-12's rerun found 32/64 faster for these four-thread cases; two-thread original samples were noisy. Not a universal optimum or loaded-latency measurement.
+
+prefetch_distance_from_loaded_latency:
+  value: null
+  unit: loop iterations of lookahead
+  scope: thread
+  models: *models
+  profiles: *profiles
+  evidence: E
+  source: "knc-characterization.md C5; R08 slides 23-25,28; s12-14-model-audit.md B08/B10"
+  note: Workload-dependent ceiling of loaded latency divided by iteration time; missing loaded latency prevents a numeric machine default. Compiler presets and noisy/aliased historical cases are not replacements.
+
+openmp_barrier_cost:
+  value: null
+  unit: ns per completed barrier
+  scope: card
+  models: *models
+  profiles: *profiles
+  evidence: E
+  source: "R22 sections II-III pp.1-7; R20 pp.2-6; s12-14-model-audit.md B21 (2026-11-14)"
+  hardware_status: R22 production-model 7120P; R20 explicitly pre-production KNC
+  note: No general barrier constant. Use autopar_runtime_costs.value.barrier for its measured configuration. Runtime, team, placement and arrival skew matter; count mandatory synchronization only once.
+
+c10_branch_pattern_delta:
+  value: {threads_1: 5.05, threads_4: 10.74}
+  unit: TSC ticks per branch per thread
+  scope: thread
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "knc-characterization.md, C10 difference row and S12-13 correction, S8-01, 2026-11-07/08; R10 p.14"
+  hardware_status: production project card, stepping unspecified
+  note: Pseudorandom-minus-fixed pattern difference, not an isolated misprediction penalty; miss fraction was not measured.
+
+branch_mispredict_penalty:
+  value: null
+  unit: core cycles per misprediction
+  scope: thread
+  models: *models
+  profiles: *profiles
+  evidence: E
+  source: "knc-characterization.md C10 correction; R10 p.14; knc-twin parameters.md card-7120-measured C10 row"
+  note: Twin's value 5 is the one-thread pseudorandom-minus-fixed pattern delta in cycles/branch, not per-misprediction penalty; the miss fraction is unmeasured. Window-10 has no branch calibration row separating miss rate, so no numeric penalty per misprediction is established.
+
+# Reconciliation: twin latency.x87_compare remains 3 (assumed), while the
+# window-10 rows measure the full compare/status-transfer chain (about 7 ticks
+# per site at one thread and 13 at two). They do not identify isolated compare
+# latency; the twin validation rows retain x87_compare as assumed.
+
+x87_compare_chain:
+  value: {threads_1: 7.076, threads_2: 13.106}
+  unit: TSC ticks per compare/status-transfer site (full chain, not isolated compare latency)
+  scope: thread
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "window-10 C2-x87-t1.out and C2-x87-t2.out, x87_fcoms_fnstsw.lat rows (card-7120-measured); knc-twin references/validation.md x87 compare validation rows"
+  hardware_status: production project card, stepping unspecified
+  note: Window-10 measured 7.076 TSC ticks/site at one thread and 13.106 at two for the complete compare/status-transfer chain. These sequence costs do not replace the twin's assumed latency.x87_compare=3 cycles because they do not isolate compare latency.
+
+c7_reduction_update_time:
+  value: {accumulators_1: 4.13, accumulators_2: 4.13}
+  unit: TSC ticks per vector update per thread
+  scope: thread
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "knc-characterization.md, C7 one/two-accumulator table, S8-01, 2026-11-07/08"
+  hardware_status: production project card, stepping unspecified
+  note: Four threads on one core, spreads 0.2%/0.0%, one launch. Does not measure a benefit at lower density or authorize FP reassociation.
+
+vpmadd231d_reciprocal_throughput:
+  value: {"1_thread": 2.07, "2_threads_per_core": 1.038, "4_threads_per_core": 1.053}
+  unit: TSC ticks per instruction per core
+  scope: core
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "intdot-baseline.md Card results X1, S15-67, lead run 2026-11-20, boot 7947cfd6; 1 thread from S8-07"
+  hardware_status: production project card, Turbo on, TSC 1.330 ticks/ns
+  note: Register form, eight destinations. Full rate, same as vfmadd213ps. 16 int32 MACs per instruction (R27 p.490).
+
+vpmadd231d_folded_narrow_operand_throughput:
+  value: {"1_thread": 2.077, "2_threads_per_core": 1.038, "4_threads_per_core": 1.036}
+  unit: TSC ticks per instruction per core
+  scope: core
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "intdot-baseline.md Card results X1, S15-67, lead run 2026-11-20, boot 7947cfd6"
+  hardware_status: production project card, Turbo on
+  note: "Same for full, {uint8}, {sint8} and {1to16} memory operands; L1-hot, 64-byte aligned. vpmulhud, vpandd, vpsrld, vpsrad memory forms measure the same."
+
+int32_mac_core_ceiling:
+  value: {"1_thread": 7.7, "4_threads": 15.2}
+  unit: int32 MACs per TSC tick per core
+  scope: core
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "16 / the vpmadd231d_reciprocal_throughput rows; S15-67"
+  hardware_status: production project card, Turbo on
+  note: Shares the one vector issue slot with float FMA (X1 mix row 1.051 per instruction at 4 threads); integer and float MACs do not add. A dot product needs a second issue for its other load, so it is bounded at half this.
+
+int_vector_op_issue_and_latency:
+  value: {"rt_4_threads_per_core": 1.05, "lat_1_thread": 4.02}
+  unit: TSC ticks per instruction per core
+  scope: core
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "intdot-baseline.md Card results X1, S15-67, lead run 2026-11-20, boot 7947cfd6"
+  hardware_status: production project card, Turbo on
+  note: vpmulhud, vpsrld, vpsrad, vpandd register forms; range 1.051-1.054 rt and 4.022-4.027 lat.
+
+autopar_runtime_costs:
+  value:
+    fork_parked:
+      contexts_1: {fixed_ns: 0.000, per_thread_ns: 616.733, rows: {cores_15: {repeats: 21, min_ns: 9763.938, median_ns: 10005.344, max_ns: 10686.281}, cores_30: {repeats: 21, min_ns: 15842.594, median_ns: 16257.969, max_ns: 19774.844}, cores_60: {repeats: 21, min_ns: 35356.250, median_ns: 37937.406, max_ns: 44776.875}}}
+      contexts_2: {fixed_ns: 0.000, per_thread_ns: 549.001, rows: {cores_15: {repeats: 21, min_ns: 12196.250, median_ns: 12349.156, max_ns: 14165.906}, cores_30: {repeats: 21, min_ns: 29147.938, median_ns: 29571.594, max_ns: 65854.625}, cores_60: {repeats: 21, min_ns: 64500.781, median_ns: 68594.531, max_ns: 83073.656}}}
+      contexts_3: {fixed_ns: 0.000, per_thread_ns: 504.113, rows: {cores_15: {repeats: 21, min_ns: 18676.250, median_ns: 18993.938, max_ns: 21627.281}, cores_30: {repeats: 21, min_ns: 43546.156, median_ns: 44812.344, max_ns: 48511.531}, cores_60: {repeats: 21, min_ns: 87931.938, median_ns: 91941.969, max_ns: 96997.375}}}
+      contexts_4: {fixed_ns: 0.000, per_thread_ns: 487.503, rows: {cores_15: {repeats: 21, min_ns: 26471.625, median_ns: 26791.906, max_ns: 28642.969}, cores_30: {repeats: 21, min_ns: 57146.688, median_ns: 57681.875, max_ns: 66740.406}, cores_60: {repeats: 21, min_ns: 116796.375, median_ns: 118024.438, max_ns: 126312.844}}}
+    fork_cold:
+      contexts_1: {fixed_ns: 6986.500, per_thread_ns: 44251.071, rows: {cores_15: {repeats: 21, min_ns: 651343.000, median_ns: 691631.000, max_ns: 770508.000}, cores_30: {repeats: 21, min_ns: 1200003.000, median_ns: 1303201.000, max_ns: 1420676.000}, cores_60: {repeats: 21, min_ns: 2566861.000, median_ns: 2672490.000, max_ns: 2818164.000}}}
+      contexts_2: {fixed_ns: 91179.500, per_thread_ns: 25154.193, rows: {cores_15: {repeats: 21, min_ns: 771892.000, median_ns: 858640.000, max_ns: 935519.000}, cores_30: {repeats: 21, min_ns: 1480163.000, median_ns: 1581179.000, max_ns: 1691064.000}, cores_60: {repeats: 21, min_ns: 2951425.000, median_ns: 3116100.000, max_ns: 3274480.000}}}
+      contexts_3: {fixed_ns: 298494.500, per_thread_ns: 17353.379, rows: {cores_15: {repeats: 21, min_ns: 1020254.000, median_ns: 1071081.000, max_ns: 1143525.000}, cores_30: {repeats: 21, min_ns: 1817205.000, median_ns: 1872772.000, max_ns: 1954274.000}, cores_60: {repeats: 21, min_ns: 3339705.000, median_ns: 3417945.000, max_ns: 3633246.000}}}
+      contexts_4: {fixed_ns: 126323.000, per_thread_ns: 17071.421, rows: {cores_15: {repeats: 21, min_ns: 1109788.000, median_ns: 1157738.000, max_ns: 1208883.000}, cores_30: {repeats: 21, min_ns: 2058497.000, median_ns: 2164199.000, max_ns: 2254690.000}, cores_60: {repeats: 21, min_ns: 4074896.000, median_ns: 4227029.000, max_ns: 4277178.000}}}
+    static_n1:
+      contexts_1: {fixed_ns: 5138.969, per_thread_ns: 655.009, rows: {cores_15: {repeats: 21, min_ns: 14835.438, median_ns: 15944.938, max_ns: 18062.438}, cores_30: {repeats: 21, min_ns: 22392.781, median_ns: 23318.000, max_ns: 27354.625}, cores_60: {repeats: 21, min_ns: 41398.594, median_ns: 44929.938, max_ns: 50651.531}}}
+      contexts_2: {fixed_ns: 0.000, per_thread_ns: 657.180, rows: {cores_15: {repeats: 21, min_ns: 16900.500, median_ns: 17178.312, max_ns: 19015.094}, cores_30: {repeats: 21, min_ns: 35734.125, median_ns: 36819.938, max_ns: 45375.250}, cores_60: {repeats: 21, min_ns: 77180.125, median_ns: 80801.250, max_ns: 93587.500}}}
+      contexts_3: {fixed_ns: 2236.344, per_thread_ns: 507.410, rows: {cores_15: {repeats: 21, min_ns: 22080.688, median_ns: 22672.250, max_ns: 29532.562}, cores_30: {repeats: 21, min_ns: 50465.500, median_ns: 51499.500, max_ns: 55558.062}, cores_60: {repeats: 21, min_ns: 88746.781, median_ns: 92371.312, max_ns: 100533.656}}}
+      contexts_4: {fixed_ns: 0.000, per_thread_ns: 512.987, rows: {cores_15: {repeats: 21, min_ns: 30176.719, median_ns: 30566.031, max_ns: 40024.781}, cores_30: {repeats: 21, min_ns: 57714.531, median_ns: 58497.094, max_ns: 62596.281}, cores_60: {repeats: 21, min_ns: 122820.969, median_ns: 124701.000, max_ns: 125882.375}}}
+    static_n240:
+      contexts_1: {fixed_ns: 6557.500, per_thread_ns: 601.793, rows: {cores_15: {repeats: 21, min_ns: 15307.625, median_ns: 16227.094, max_ns: 19804.312}, cores_30: {repeats: 21, min_ns: 23031.688, median_ns: 23647.250, max_ns: 28134.781}, cores_60: {repeats: 21, min_ns: 40740.750, median_ns: 42986.438, max_ns: 51457.344}}}
+      contexts_2: {fixed_ns: 0.000, per_thread_ns: 678.235, rows: {cores_15: {repeats: 21, min_ns: 17098.438, median_ns: 17265.188, max_ns: 17961.281}, cores_30: {repeats: 21, min_ns: 36297.719, median_ns: 37134.625, max_ns: 48412.281}, cores_60: {repeats: 21, min_ns: 76712.312, median_ns: 83938.344, max_ns: 94205.906}}}
+      contexts_3: {fixed_ns: 2251.750, per_thread_ns: 515.738, rows: {cores_15: {repeats: 21, min_ns: 22082.812, median_ns: 22933.812, max_ns: 28348.062}, cores_30: {repeats: 21, min_ns: 50838.281, median_ns: 52457.406, max_ns: 61079.781}, cores_60: {repeats: 21, min_ns: 89505.531, median_ns: 93821.531, max_ns: 103058.031}}}
+      contexts_4: {fixed_ns: 0.000, per_thread_ns: 511.247, rows: {cores_15: {repeats: 21, min_ns: 29989.875, median_ns: 30769.969, max_ns: 31722.781}, cores_30: {repeats: 21, min_ns: 57678.062, median_ns: 58292.281, max_ns: 59978.844}, cores_60: {repeats: 21, min_ns: 123085.938, median_ns: 124204.156, max_ns: 131628.094}}}
+    static_n4096:
+      contexts_1: {fixed_ns: 5296.516, per_thread_ns: 639.154, rows: {cores_15: {repeats: 21, min_ns: 15079.438, median_ns: 15406.094, max_ns: 16741.594}, cores_30: {repeats: 21, min_ns: 22875.562, median_ns: 23687.750, max_ns: 27849.406}, cores_60: {repeats: 21, min_ns: 40823.750, median_ns: 43906.906, max_ns: 53676.469}}}
+      contexts_2: {fixed_ns: 0.000, per_thread_ns: 671.598, rows: {cores_15: {repeats: 21, min_ns: 17054.562, median_ns: 17405.000, max_ns: 18240.312}, cores_30: {repeats: 21, min_ns: 36529.562, median_ns: 37220.094, max_ns: 49367.125}, cores_60: {repeats: 21, min_ns: 77304.000, median_ns: 82815.344, max_ns: 95418.562}}}
+      contexts_3: {fixed_ns: 1943.875, per_thread_ns: 514.168, rows: {cores_15: {repeats: 21, min_ns: 21849.781, median_ns: 22227.000, max_ns: 24025.656}, cores_30: {repeats: 21, min_ns: 51016.594, median_ns: 52500.688, max_ns: 58020.406}, cores_60: {repeats: 21, min_ns: 88342.375, median_ns: 93066.938, max_ns: 102799.156}}}
+      contexts_4: {fixed_ns: 0.000, per_thread_ns: 511.216, rows: {cores_15: {repeats: 21, min_ns: 29968.750, median_ns: 30606.219, max_ns: 31878.688}, cores_30: {repeats: 21, min_ns: 57622.125, median_ns: 58203.250, max_ns: 60211.562}, cores_60: {repeats: 21, min_ns: 123046.344, median_ns: 124279.875, max_ns: 132458.344}}}
+    barrier:
+      contexts_1: {fixed_ns: 0.000, per_thread_ns: 246.251, rows: {cores_15: {repeats: 21, min_ns: 3110.379, median_ns: 3148.742, max_ns: 3307.555}, cores_30: {repeats: 21, min_ns: 5362.582, median_ns: 5471.363, max_ns: 6185.086}, cores_60: {repeats: 21, min_ns: 14521.023, median_ns: 15869.418, max_ns: 17602.930}}}
+      contexts_2: {fixed_ns: 0.000, per_thread_ns: 123.833, rows: {cores_15: {repeats: 21, min_ns: 2616.363, median_ns: 2635.461, max_ns: 2898.387}, cores_30: {repeats: 21, min_ns: 8371.715, median_ns: 8981.594, max_ns: 11340.125}, cores_60: {repeats: 21, min_ns: 11701.504, median_ns: 14353.969, max_ns: 17124.191}}}
+      contexts_3: {fixed_ns: 1200.973, per_thread_ns: 63.279, rows: {cores_15: {repeats: 21, min_ns: 2854.539, median_ns: 2973.852, max_ns: 3119.141}, cores_30: {repeats: 21, min_ns: 8241.469, median_ns: 8508.137, max_ns: 9295.781}, cores_60: {repeats: 21, min_ns: 11237.902, median_ns: 12053.895, max_ns: 12955.977}}}
+      contexts_4: {fixed_ns: 2119.725, per_thread_ns: 50.363, rows: {cores_15: {repeats: 21, min_ns: 5255.422, median_ns: 5356.293, max_ns: 5466.133}, cores_30: {repeats: 21, min_ns: 7792.355, median_ns: 7841.098, max_ns: 8999.246}, cores_60: {repeats: 21, min_ns: 14178.227, median_ns: 14314.234, max_ns: 15472.355}}}
+    nested_max_1:
+      contexts_1: {fixed_ns: 1726.405, per_thread_ns: 150.255, rows: {cores_15: {repeats: 21, min_ns: 4708.121, median_ns: 4734.461, max_ns: 66161.668}, cores_30: {repeats: 21, min_ns: 5072.344, median_ns: 5102.688, max_ns: 145224.676}, cores_60: {repeats: 21, min_ns: 11029.922, median_ns: 11118.801, max_ns: 293052.809}}}
+      contexts_2: {fixed_ns: 3531.381, per_thread_ns: 63.915, rows: {cores_15: {repeats: 21, min_ns: 5722.793, median_ns: 5834.711, max_ns: 79685.078}, cores_30: {repeats: 21, min_ns: 6720.398, median_ns: 6787.438, max_ns: 164598.141}, cores_60: {repeats: 21, min_ns: 11244.770, median_ns: 11394.098, max_ns: 357730.453}}}
+      contexts_3: {fixed_ns: 5004.240, per_thread_ns: 40.127, rows: {cores_15: {repeats: 21, min_ns: 7387.168, median_ns: 7479.402, max_ns: 90010.246}, cores_30: {repeats: 21, min_ns: 7566.895, median_ns: 7611.578, max_ns: 210807.824}, cores_60: {repeats: 21, min_ns: 12362.699, median_ns: 12561.902, max_ns: 535985.918}}}
+      contexts_4: {fixed_ns: 7363.160, per_thread_ns: 28.680, rows: {cores_15: {repeats: 21, min_ns: 9314.215, median_ns: 9391.527, max_ns: 138296.488}, cores_30: {repeats: 21, min_ns: 10168.465, median_ns: 10343.430, max_ns: 291487.934}, cores_60: {repeats: 21, min_ns: 14254.305, median_ns: 14400.164, max_ns: 543226.117}}}
+    nested_max_2:
+      contexts_1: {fixed_ns: 1739.886, per_thread_ns: 150.226, rows: {cores_15: {repeats: 21, min_ns: 4694.016, median_ns: 4735.281, max_ns: 4918.047}, cores_30: {repeats: 21, min_ns: 5065.914, median_ns: 5133.652, max_ns: 5325.602}, cores_60: {repeats: 21, min_ns: 11073.906, median_ns: 11124.441, max_ns: 11219.102}}}
+      contexts_2: {fixed_ns: 3427.562, per_thread_ns: 64.435, rows: {cores_15: {repeats: 21, min_ns: 5644.812, median_ns: 5711.016, max_ns: 5868.902}, cores_30: {repeats: 21, min_ns: 6707.324, median_ns: 6768.066, max_ns: 6914.484}, cores_60: {repeats: 21, min_ns: 11262.590, median_ns: 11334.973, max_ns: 11632.996}}}
+      contexts_3: {fixed_ns: 4972.760, per_thread_ns: 40.342, rows: {cores_15: {repeats: 21, min_ns: 7364.250, median_ns: 7443.379, max_ns: 8227.570}, cores_30: {repeats: 21, min_ns: 7525.445, median_ns: 7620.758, max_ns: 8064.582}, cores_60: {repeats: 21, min_ns: 12410.609, median_ns: 12561.996, max_ns: 12702.973}}}
+      contexts_4: {fixed_ns: 7280.978, per_thread_ns: 28.990, rows: {cores_15: {repeats: 21, min_ns: 9300.086, median_ns: 9337.570, max_ns: 9510.055}, cores_30: {repeats: 21, min_ns: 10145.012, median_ns: 10284.043, max_ns: 10451.219}, cores_60: {repeats: 21, min_ns: 14175.402, median_ns: 14397.227, max_ns: 14552.859}}}
+    overlap_guard:
+      contexts_1: {fixed_ns: 13.766, per_thread_ns: 0.000, rows: {cores_15: {repeats: 21, min_ns: 13.766, median_ns: 13.766, max_ns: 13.931}, cores_30: {repeats: 21, min_ns: 13.766, median_ns: 13.766, max_ns: 13.954}, cores_60: {repeats: 21, min_ns: 13.766, median_ns: 13.766, max_ns: 13.917}}}
+      contexts_2: {fixed_ns: 13.963, per_thread_ns: 0.000, rows: {cores_15: {repeats: 21, min_ns: 13.962, median_ns: 13.962, max_ns: 14.138}, cores_30: {repeats: 21, min_ns: 13.962, median_ns: 13.963, max_ns: 15.178}, cores_60: {repeats: 21, min_ns: 13.962, median_ns: 13.963, max_ns: 14.985}}}
+      contexts_3: {fixed_ns: 14.434, per_thread_ns: 0.000, rows: {cores_15: {repeats: 21, min_ns: 13.962, median_ns: 14.453, max_ns: 14.599}, cores_30: {repeats: 21, min_ns: 13.962, median_ns: 14.454, max_ns: 14.871}, cores_60: {repeats: 21, min_ns: 13.963, median_ns: 14.396, max_ns: 14.554}}}
+      contexts_4: {fixed_ns: 14.893, per_thread_ns: 0.000, rows: {cores_15: {repeats: 21, min_ns: 14.165, median_ns: 14.453, max_ns: 17.037}, cores_30: {repeats: 21, min_ns: 14.266, median_ns: 15.162, max_ns: 15.344}, cores_60: {repeats: 21, min_ns: 14.170, median_ns: 15.063, max_ns: 15.373}}}
+    indirect_read_check: {status: not_emitted, fixed_ns: 0, per_thread_ns: 0, source: "tree-parloops.cc lambda_transform_legal_p (S15-96)"}
+  unit: ns
+  scope: card
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  compiler_commit: "7fabe5e308c"
+  job_ids: ["claude-33893828a6a3476a856798c2e2d7778c"]
+  source: "S16-67, 2026-11-28, docs/research/autopar-runtime-costs.md"
+  hardware_status: production project card, stepping unspecified
+  note: >-
+    Use fixed_ns + per_thread_ns times (cores times contexts) for the matching density.
+    The static rows include fork and join. Ranges give the minimum and maximum repeat averages.
+    The indirect-read entry describes compiler lowering.
+
+autopar_useful_time:
+  value:
+    cores_1_contexts_1: {stream_centi_ps_per_byte: 19281, compute_issue_cost_permille: 1000, gather_ps_per_element: 45084, ready_ns: 0}
+    cores_15_contexts_1: {stream_centi_ps_per_byte: 1481, compute_issue_cost_permille: 1056, gather_ps_per_element: 3190, ready_ns: 10005, paired_creation_us: 2890}
+    cores_15_contexts_2: {stream_centi_ps_per_byte: 1554, compute_issue_cost_permille: 1287, gather_ps_per_element: 2785, ready_ns: 14264, paired_creation_us: 5153}
+    cores_15_contexts_3: {stream_centi_ps_per_byte: 1565, compute_issue_cost_permille: 1064, gather_ps_per_element: 2890, ready_ns: 19739, paired_creation_us: 7848}
+    cores_15_contexts_4: {stream_centi_ps_per_byte: 1585, compute_issue_cost_permille: 975, gather_ps_per_element: 2726, ready_ns: 28416, paired_creation_us: 10940}
+    cores_30_contexts_1: {stream_centi_ps_per_byte: 952, compute_issue_cost_permille: 900, gather_ps_per_element: 1579, ready_ns: 16258, paired_creation_us: 6190}
+    cores_30_contexts_2: {stream_centi_ps_per_byte: 956, compute_issue_cost_permille: 1160, gather_ps_per_element: 1292, ready_ns: 31688, paired_creation_us: 11100}
+    cores_30_contexts_3: {stream_centi_ps_per_byte: 1012, compute_issue_cost_permille: 891, gather_ps_per_element: 1487, ready_ns: 49203, paired_creation_us: 17920}
+    cores_30_contexts_4: {stream_centi_ps_per_byte: 1010, compute_issue_cost_permille: 868, gather_ps_per_element: 1294, ready_ns: 60838, paired_creation_us: 28438}
+    cores_60_contexts_1: {stream_centi_ps_per_byte: 701, compute_issue_cost_permille: 1047, gather_ps_per_element: 708, ready_ns: 41489, paired_creation_us: 16319}
+    cores_60_contexts_2: {stream_centi_ps_per_byte: 739, compute_issue_cost_permille: 1039, gather_ps_per_element: 601, ready_ns: 65578, paired_creation_us: 25855}
+    cores_60_contexts_3: {stream_centi_ps_per_byte: 793, compute_issue_cost_permille: 936, gather_ps_per_element: 687, ready_ns: 90828, paired_creation_us: 48027}
+    cores_60_contexts_4: {stream_centi_ps_per_byte: 822, compute_issue_cost_permille: 694, gather_ps_per_element: 631, ready_ns: 125494, paired_creation_us: 66229}
+    creation_us_by_workers: {workers_1: 0, workers_15: 2890, workers_30: 5671, workers_45: 7848, workers_60: 12464, workers_90: 17920, workers_120: 27147, workers_180: 48027, workers_240: 66229}
+  unit: "per-field units as named"
+  scope: card
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  compiler_commit: "9f33cba6b8d"
+  job_ids: ["claude-5c1433f93a8a433b96949404979b36d6", "claude-44b0bccea2ab4ad2946f8fa98c7600a7", "claude-db7336d5f4714f40b84e18f71edb91ed", "claude-dec28658072e4c7cac2739b227c0452a", "claude-21ec8f4b295943308f26d9fed104978d"]
+  source: "S16-102, 2026-12-01, docs/research/s16-102-selector.md"
+  hardware_status: production project card, stepping unspecified
+  note: >-
+    Round 5 supplies the serial, 60x1 and dense rows. The 15x1 and 30x1 rows retain four rotated rounds at caf2f8a96c8 and S16-67 ready dispatch. Subtract settled dispatch from each eleven-call kernel median.
+    Compute cost is 1,000 times useful time divided by same-round serial time per ideal issue slot (cores times min(density, 2)). Above density two the selector uses its density-two penalty, with a floor of 1,000 for all placements.
+    Creation takes the median paired first-minus-second binding time at equal worker counts, including the earlier density-one controls. Sleeping dispatch comes from autopar_runtime_costs.fork_cold.
+
+x87_latency_s16_283:
+  value:
+    fadd_fsub: 3.01
+    fmul: 3.02
+    mem_operand_add_mul: 3.02
+    fdiv: 39.26
+    fsqrt: 70.47
+    fchs_fabs_extra: 1.08
+    reg_move_fxch: "at most 1, hidden by the 2-cycle issue gap"
+    fld_m32_m64_m80_int_to_use: "hidden at one thread (adjacent fld then faddp 8.12 per 4 issues)"
+    fldcw: 7.0
+    spill_roundtrip_m32_m64: 8.04
+    spill_roundtrip_m80: 9.06
+    fistp_m32_with_fld_per_sequence: 7.10
+    fix_trunc_per_sequence: 21.11
+    fcom_fnstsw_test_jne_per_sequence: 10.12
+    compare_after_fadd_extra: 3.01
+    x87_int_x87_roundtrip: 19.13
+  unit: TSC ticks per dependent link; keys ending _per_sequence are repeat costs of one independent sequence (.rt rows)
+  scope: thread
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "S16-283, docs/research/s16-283-x87-schedule.md; .work/_shared/S16-283/out/t1x.txt (exclusive, one thread), boot b5e1dacd, 2026-12-06"
+  hardware_status: production project card, Turbo on
+  note: One thread, exclusive rerun. The fcom chain includes test and jne, so it is longer than x87_compare_chain.
+
+x87_core_occupancy_s16_283:
+  value:
+    fadd: 1.03
+    fmul: 2.01
+    fdiv: 38.0
+    fsqrt: 69
+    fst_m32_m64: 2.04
+    fstpt_m80: 3
+    fldt_m80: 3.0
+    fistp_m32: 6
+    fix_trunc_per_sequence: 11.1
+    fcom_fnstsw_test_jne_per_sequence: 8.46
+    imulq_r64: 9.06
+  unit: core cycles per operation at four threads
+  scope: core
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "S16-283, docs/research/s16-283-x87-schedule.md; .work/_shared/S16-283/out/t2.txt and t4.txt (exclusive), boot b5e1dacd"
+  hardware_status: production project card, Turbo on
+  note: fldt_m80 is (32.25/4 - 2 x 1.03)/2 from ld_use.adjacent_t at four threads, consistent with spill80 6.05 = fstpt 3.03 + fldt 3.02.
+
+x87_issue_s16_283:
+  value:
+    pairs_with: none
+    fxch_cost: "one issue, no latency"
+    imul_blocks_x87: true
+    int_under_fdiv: free
+    fadd_under_fdiv: 0.8
+  unit: issue rules (fadd_under_fdiv in TSC ticks per fadd)
+  scope: thread
+  models: ["7120"]
+  profiles: [full]
+  evidence: R
+  source: "S16-283, docs/research/s16-283-x87-schedule.md; .work/_shared/S16-283/out/t1x.txt, boot b5e1dacd"
+  hardware_status: production project card, Turbo on
+  note: x87 never pairs with integer ops (either order), vaddps or fxch. imulq holds the x87 unit about 9 cycles.

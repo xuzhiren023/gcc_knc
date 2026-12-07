@@ -1,0 +1,36 @@
+{
+  "HPCG": {
+    "description": "HPCG 3.1, 104³ with grids 104/52/26/13 and one CG set. Sparse SpMV rows read values and indirect x, reducing in source order. SYMGS updates x in place in two ordered sweeps per visit. Sources are S15-09 hpcg-3.1/src/{CG,ComputeSPMV_ref,ComputeSYMGS_ref,GenerateCoarseProblem,GenerateProblem_ref}.cpp and docs/research/s16-79-symgs-levels.md.",
+    "regions": {
+      "SpMV entry at 120": {"iterations": 658, "parallel": true},
+      "SpMV entry at 60": {"iterations": 1, "parallel": true},
+      "SYMGS fine-grid divides": {"iterations": 704164864, "parallel": false},
+      "SYMGS barriers, fine": {"iterations": 451346, "parallel": true},
+      "SYMGS barriers, middle": {"iterations": 223482, "parallel": true},
+      "SYMGS barriers, coarse": {"iterations": 109550, "parallel": true},
+      "SpMV audited reads": {"iterations": 51, "parallel": true},
+      "SYMGS audited reads": {"iterations": 1, "parallel": true}
+    },
+    "audit": "One benchmark CG chain includes an initial fine SpMV and at least 50 ordered SpMVs. Each reads 12 × (3×104−2)³ stored bytes (values and indices) in the frozen sparse representation. For SYMGS count only the coefficients of one fine forward sweep, 8 × (3×104−2)³ bytes. Subtract 34 MiB per sweep, a generous cache allowance from knc-machine.yaml l1_data_capacity and l2_physical_capacity (R01 pp.19,22–23, verified early architecture description). Use the raw interface ceiling and assume each ordered sweep accesses its stored inputs. Exclude x, allocation, writebacks, team barriers, divisions, extra passes and compiler-specific instructions. The host matrix-free rewrite is input-specialized and has a different storage contract."
+  },
+  "NPB-EP": {
+    "description": "NPB 3.4.2 class A, 4,096 independent batches, 2^29 uniform draws, 2^28 candidate pairs and 210,832,767 accepted pairs. The modulo-2^46 stream feeds radius rejection, log, divide, sqrt, binning and ordered sums. Sources are S16-65/build/NPB-EP-large/C/{ep.f90:157–213,npbparams.h} and S15-90 NPB common/randi8.f90 and EP/verify.f90:31–35.",
+    "regions": {
+      "RNG pairs": {"iterations": 268435456, "parallel": false},
+      "Gaussian radii": {"iterations": 268435456, "parallel": false},
+      "Accepted Gaussian pairs": {"iterations": 210832767, "parallel": false},
+      "RNG audited advance": {"iterations": 536870912, "parallel": true}
+    },
+    "audit": "Under the fixed-work contract the RNG advances the stream for each draw. Allow 16 draw advances per instruction and two instructions per bundle, granting ideal vector packing, pairing and perfect whole-card distribution. Exclude Gaussian work, the serial recurrence of the current inner loop, library calls and the current x87 sequence. A different implementation could overlap the regions."
+  },
+  "STREAM": {
+    "description": "16,777,216 binary64 elements per array, 20 timed passes each of copy, scale, add and triad. The copy and triad bodies read one and two arrays respectively and write one. The whole launch includes validation and writing all three arrays. Sources are S16-65/build/STREAM-large/C/{build.log:3,stream.c:309–358} and S16-64 tools/corpus/stream_capture.c.",
+    "regions": {
+      "Copy": {"iterations": 41943040, "visits": 20, "parallel": true},
+      "Triad": {"iterations": 41943040, "visits": 20, "parallel": true},
+      "Copy audited reads": {"iterations": 20, "parallel": true},
+      "Triad audited reads": {"iterations": 20, "parallel": true}
+    },
+    "audit": "The benchmark requires separate timed Copy and Triad passes. Count only the input footprint of each pass, subtracting the same generous 34 MiB cache allowance for every pass. Exclude output traffic, cache-line acquisition, scale, add, validation and serialization. The documented raw interface ceiling applies at the selected core clock."
+  }
+}

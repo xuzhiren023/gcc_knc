@@ -1,0 +1,167 @@
+m01 scan lowering          c   m01_c                FIRES
+m01 scan lowering          cc  m01_foreach          no
+m01 scan lowering          cc  m01_iter             no
+m01 scan lowering          cc  m01_ptr              FIRES
+m01 scan lowering          cc  m01_rangefor         no
+m01 scan lowering          cc  m01_str              no
+m01 scan lowering          cc  m01_string           no
+m01 scan lowering          cc  m01_sview            no
+m01 scan lowering          cc  m01_vecidx           FIRES
+m01 scan lowering          cc  m01_vecit            no
+m01 scan lowering          f90 m01_assum            no
+m01 scan lowering          f90 m01_chr              no
+m01 scan lowering          f90 m01_expl             no
+m01 scan lowering          f90 m01_int4             no
+m01 scan lowering          f90 m01_ptr              no
+m01 scan lowering          f90 m01_zero             no
+m02 phinix autopar         c   m02_c                FIRES
+m02 phinix autopar         cc  m02_generate         FIRES
+m02 phinix autopar         cc  m02_iota             FIRES
+m02 phinix autopar         cc  m02_ptr              FIRES
+m02 phinix autopar         cc  m02_rangefor         FIRES
+m02 phinix autopar         cc  m02_vecidx           FIRES
+m02 phinix autopar         f90 m02_assum            FIRES
+m02 phinix autopar         f90 m02_dc               FIRES
+m02 phinix autopar         f90 m02_expl             FIRES
+m02 phinix autopar         f90 m02_ptr              FIRES
+m03 O2 vectorizer          c   m03_c                FIRES
+m03 O2 vectorizer          cc  m03_array            FIRES
+m03 O2 vectorizer          cc  m03_ptr              FIRES
+m03 O2 vectorizer          cc  m03_transform        FIRES
+m03 O2 vectorizer          cc  m03_vecidx           FIRES
+m03 O2 vectorizer          cc  m03_vecit            FIRES
+m03 O2 vectorizer          f90 m03_arr              FIRES
+m03 O2 vectorizer          f90 m03_assum            FIRES
+m03 O2 vectorizer          f90 m03_dc               FIRES
+m03 O2 vectorizer          f90 m03_expl             FIRES
+m03 O2 vectorizer          f90 m03_ptr              FIRES
+m04 fast-math reduction    c   m04_c                FIRES
+m04 fast-math reduction    cc  m04_accumulate       FIRES
+m04 fast-math reduction    cc  m04_ptr              FIRES
+m04 fast-math reduction    cc  m04_rangefor         FIRES
+m04 fast-math reduction    cc  m04_reduce           FIRES
+m04 fast-math reduction    cc  m04_vecidx           FIRES
+m04 fast-math reduction    f90 m04_assum            FIRES
+m04 fast-math reduction    f90 m04_expl             FIRES
+m04 fast-math reduction    f90 m04_ptr              no
+m04 fast-math reduction    f90 m04_sum              FIRES
+m05 gather                 c   m05_c                FIRES
+m05 gather                 cc  m05_ptr              FIRES
+m05 gather                 cc  m05_transform        no
+m05 gather                 cc  m05_vecidx           no
+m05 gather                 f90 m05_assum            FIRES
+m05 gather                 f90 m05_expl             FIRES
+m05 gather                 f90 m05_vsub             FIRES
+m06 scatter                c   m06_c                FIRES
+m06 scatter                cc  m06_ptr              FIRES
+m06 scatter                cc  m06_vecidx           no
+m06 scatter                f90 m06_assum            FIRES
+m06 scatter                f90 m06_expl             FIRES
+m06 scatter                f90 m06_vsub             FIRES
+m07 masked tail            c   m07_c                FIRES
+m07 masked tail            cc  m07_ptr              FIRES
+m07 masked tail            cc  m07_transform        FIRES
+m07 masked tail            cc  m07_vecidx           FIRES
+m07 masked tail            f90 m07_arr              FIRES
+m07 masked tail            f90 m07_assum            FIRES
+m07 masked tail            f90 m07_expl             FIRES
+m07 masked tail            f90 m07_ptr              no
+m08 prefetch               c   m08_c                FIRES
+m08 prefetch               cc  m08_ptr              FIRES
+m08 prefetch               cc  m08_transform        FIRES
+m08 prefetch               cc  m08_vecidx           FIRES
+m08 prefetch               f90 m08_arr              FIRES
+m08 prefetch               f90 m08_assum            FIRES
+m08 prefetch               f90 m08_expl             FIRES
+m08 prefetch               f90 m08_ptr              FIRES
+m09 vmath                  c   m09_c                FIRES
+m09 vmath                  cc  m09_ptr              FIRES
+m09 vmath                  cc  m09_transform        FIRES
+m09 vmath                  cc  m09_vecidx           FIRES
+m09 vmath                  f90 m09_arr              no
+m09 vmath                  f90 m09_assum            no
+m09 vmath                  f90 m09_expl             FIRES
+m10 fp max                 c   m10_c                FIRES
+m10 fp max                 cc  m10_fmax             FIRES
+m10 fp max                 cc  m10_ptr              FIRES
+m10 fp max                 cc  m10_transform        FIRES
+m10 fp max                 cc  m10_vecidx           FIRES
+m10 fp max                 f90 m10_arr              FIRES
+m10 fp max                 f90 m10_assum            FIRES
+m10 fp max                 f90 m10_expl             FIRES
+m10 fp max                 f90 m10_merge            FIRES
+m11 copy stays vector      c   m11_c                FIRES
+m11 copy stays vector      cc  m11_arraycopy        no
+m11 copy stays vector      cc  m11_assign           no
+m11 copy stays vector      cc  m11_copy             no
+m11 copy stays vector      cc  m11_ptr              FIRES
+m11 copy stays vector      cc  m11_rangefor         FIRES
+m11 copy stays vector      cc  m11_stdarray         FIRES
+m11 copy stays vector      cc  m11_vecidx           FIRES
+m11 copy stays vector      f90 m11_arr              no
+m11 copy stays vector      f90 m11_expl             FIRES
+m11 copy stays vector      f90 m11_sect             no
+m12 parloops histogram     c   m12_c                FIRES
+m12 parloops histogram     cc  m12_array            no
+m12 parloops histogram     cc  m12_ptr              FIRES
+m12 parloops histogram     cc  m12_rangefor         FIRES
+m12 parloops histogram     cc  m12_vecidx           FIRES
+m12 parloops histogram     f90 m12_assum            no
+m12 parloops histogram     f90 m12_expl             no
+m13 parloops int sum       c   m13_c                FIRES
+m13 parloops int sum       cc  m13_accumulate       FIRES
+m13 parloops int sum       cc  m13_ptr              FIRES
+m13 parloops int sum       cc  m13_rangefor         FIRES
+m13 parloops int sum       cc  m13_vecidx           FIRES
+m13 parloops int sum       f90 m13_assum            no
+m13 parloops int sum       f90 m13_expl             FIRES
+m13 parloops int sum       f90 m13_sum              no
+m14 parloops rows          c   m14_c                FIRES
+m14 parloops rows          cc  m14_ptr              FIRES
+m14 parloops rows          cc  m14_rangefor         FIRES
+m14 parloops rows          cc  m14_vecflat          FIRES
+m14 parloops rows          cc  m14_vecvec           FIRES
+m14 parloops rows          f90 m14_arr              FIRES
+m14 parloops rows          f90 m14_assum            FIRES
+m14 parloops rows          f90 m14_expl             FIRES
+m15 byte convert           c   m15_c                FIRES
+m15 byte convert           c   m15_c_s8             FIRES
+m15 byte convert           cc  m15_copy             FIRES
+m15 byte convert           cc  m15_ptr              FIRES
+m15 byte convert           cc  m15_rangefor         FIRES
+m15 byte convert           cc  m15_s8               FIRES
+m15 byte convert           cc  m15_stdarray         FIRES
+m15 byte convert           cc  m15_transform        FIRES
+m15 byte convert           f90 m15_arr              FIRES
+m15 byte convert           f90 m15_expl             FIRES
+m15 byte convert           f90 m15_int              FIRES
+m16 NGO store              c   m16_c                FIRES
+m16 NGO store              c   m16_c_plain          no
+m16 NGO store              c   m16_c_ptr            FIRES
+m16 NGO store              cc  m16_global           FIRES
+m16 NGO store              cc  m16_ptr              FIRES
+m16 NGO store              cc  m16_stdarray         FIRES
+m16 NGO store              cc  m16_vecidx           no
+m16 NGO store              f90 m16_arr              FIRES
+m16 NGO store              f90 m16_dummy            no
+m16 NGO store              f90 m16_expl             FIRES
+m17 permute loops          c   m17_c                FIRES
+m17 permute loops          cc  m17_ptr              FIRES
+m17 permute loops          cc  m17_revcopy          FIRES
+m17 permute loops          cc  m17_reverse          FIRES
+m17 permute loops          cc  m17_vecidx           FIRES
+m17 permute loops          f90 m17_assum            FIRES
+m17 permute loops          f90 m17_expl             FIRES
+m17 permute loops          f90 m17_sect             FIRES
+m18 column walk            c   m18_c                FIRES
+m18 column walk            cc  m18_ref              FIRES
+m18 column walk            cc  m18_stdarray         FIRES
+m18 column walk            cc  m18_vecvec           no
+m18 column walk            f90 m18_assum            no
+m18 column walk            f90 m18_expl             FIRES
+m19 small products         c   m19_c                FIRES
+m19 small products         cc  m19_2d               no
+m19 small products         cc  m19_ptr              FIRES
+m19 small products         cc  m19_stdarray         no
+m19 small products         f90 m19_expl             FIRES
+m19 small products         f90 m19_matmul           FIRES

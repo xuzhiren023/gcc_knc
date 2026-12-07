@@ -1,0 +1,11 @@
+program	scalar_file	scalar_line	compiler_line	compiler_col	scalar_function	selector	simd_sibling
+N13	minimp3.h	926	926	14	L3_midside_stereo	MINIMP3_NO_SIMD disables HAVE_SIMD	minimp3.h:907-925
+N13	minimp3.h	1061	1061	17	L3_antialias	MINIMP3_NO_SIMD disables HAVE_SIMD	minimp3.h:1047-1059
+N13	minimp3.h	1158	1158	18	L3_imdct36	MINIMP3_NO_SIMD disables HAVE_SIMD	minimp3.h:1141-1157
+N13	minimp3.h	1393	1393	14	mp3d_DCT_II	MINIMP3_NO_SIMD disables HAVE_SIMD	minimp3.h:1305-1389
+N13	minimp3.h	1397	1397	33	mp3d_DCT_II	MINIMP3_NO_SIMD disables HAVE_SIMD	minimp3.h:1311-1325
+N13	minimp3.h	1624	1624	20	mp3d_synth	MINIMP3_NO_SIMD disables HAVE_SIMD	minimp3.h:1543-1620
+B2	c/blake3_portable.c	132	132	17	hash_one_portable	BLAKE3_SIMD_TYPE=none	c/blake3_sse2.c:521-537
+B2	c/blake3_portable.c	150	150	21	blake3_hash_many_portable	BLAKE3_SIMD_TYPE=none	c/blake3_dispatch.c:281-297 and c/blake3_sse2.c:541-565
+B10	picohttpparser.c	156	156	12	get_token_to_eol	__SSE4_2__ selects findchar_fast	picohttpparser.c:113-132 and picohttpparser.c:146-155
+B10	picohttpparser.c	272	280	9	parse_token	findchar_fast inactive without __SSE4_2__	picohttpparser.c:113-132 and picohttpparser.c:253-281

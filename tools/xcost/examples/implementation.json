@@ -1,0 +1,14 @@
+{
+  "build": "hand-counted triad scenario",
+  "regions": {
+    "triad": {
+      "memory_pattern": "triad_useful_ngo",
+      "per_iteration": {"issue_bundles": 0.5, "memory_bytes": 24},
+      "assumptions": [
+        "Four bundles cover eight elements in the modeled vector body.",
+        "Memory traffic counts useful bytes with streaming stores.",
+        "Only steady-state issue and memory service are modeled."
+      ]
+    }
+  }
+}

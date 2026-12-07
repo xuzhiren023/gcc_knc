@@ -1,0 +1,18 @@
+{
+  "exactness_round": 0,
+  "timed_round_order": ["forward", "reverse", "reverse", "forward"],
+  "timed_round_order_overrides": {"HPCG-large": ["forward", "reverse"]},
+  "forward": ["C", "E15", "E30", "E60", "E120", "E240", "Eauto", "F"],
+  "arms": {
+    "C": {"autopar": "off", "cores": 1, "contexts_per_core": 1},
+    "E15": {"autopar": "-ftree-parallelize-loops=15", "cores": 15, "contexts_per_core": 1},
+    "E30": {"autopar": "-ftree-parallelize-loops=30", "cores": 30, "contexts_per_core": 1},
+    "E60": {"autopar": "-ftree-parallelize-loops=60", "cores": 60, "contexts_per_core": 1},
+    "E120": {"autopar": "-ftree-parallelize-loops=120", "cores": 60, "contexts_per_core": 2},
+    "E240": {"autopar": "-ftree-parallelize-loops=240", "cores": 60, "contexts_per_core": 4},
+    "Eauto": {"autopar": "-ftree-parallelize-loops", "cores": 60, "contexts_per_core": 4},
+    "F": {"autopar": "adaptive", "cores": 60, "contexts_per_core": 4}
+  },
+  "fixed": ["E15", "E30", "E60", "E120", "E240"],
+  "regret_candidates": ["C", "E15", "E30", "E60", "E120", "E240"]
+}

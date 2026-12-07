@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent monitor</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+    --hair: #e1e0d9; --border: rgba(11, 11, 11, 0.10); --accent: #2a78d6; --track: #cde2fb;
+    --good: #0ca30c; --critical: #d03b3b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+      --hair: #2c2c2a; --border: rgba(255, 255, 255, 0.10); --accent: #3987e5; --track: #0d366b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 20px 16px 40px; }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 16px; }
+  h1 { font-size: 20px; font-weight: 600; margin: 0; }
+  #stamp { color: var(--ink-2); margin-right: auto; }
+  #stamp.stale { color: var(--critical); font-weight: 600; }
+  button { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+  button:hover { border-color: var(--muted); }
+  button:focus-visible, th button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .tile { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; min-width: 0; }
+  .tile .label { color: var(--ink-2); font-size: 13px; }
+  .tile .value { font-size: 30px; font-weight: 600; line-height: 1.2; margin: 2px 0; }
+  .tile .sub { color: var(--ink-2); font-size: 12.5px; }
+
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 16px; }
+  section > .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 12px 14px 8px; }
+  h2 { font-size: 15px; font-weight: 600; margin: 0; }
+  .head .sum { color: var(--ink-2); font-size: 13px; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 7px 14px; border-top: 1px solid var(--hair); vertical-align: top; white-space: nowrap; }
+  th { color: var(--ink-2); font-size: 12.5px; font-weight: 500; }
+  th button { all: unset; cursor: pointer; }
+  th .hint { color: var(--muted); font-weight: 400; }
+  td.name { white-space: normal; min-width: 240px; max-width: 420px; }
+  td.name .title { font-weight: 500; overflow-wrap: anywhere; }
+  td.name .sub, td .sub { color: var(--ink-2); font-size: 12.5px; overflow-wrap: anywhere; }
+  td.num, th.num { text-align: right; }
+  td.second { white-space: normal; max-width: 220px; overflow-wrap: anywhere; }
+  td.shared { color: var(--muted); }
+  .empty td { color: var(--muted); }
+  .cpu { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; }
+  .meter { width: 72px; height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; flex: none; }
+  .meter i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+  .state { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
+  .dot.busy { background: var(--accent); }
+  .dot.idle { background: transparent; box-shadow: inset 0 0 0 1.5px var(--muted); }
+  footer { color: var(--ink-2); font-size: 12.5px; margin-top: 20px; }
+  footer p { margin: 4px 0; max-width: 900px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Agent monitor</h1>
+    <span id="stamp" role="status">Loading…</span>
+    <button id="pause" type="button" aria-pressed="false">Pause</button>
+  </header>
+  <div class="tiles" id="tiles"></div>
+  <div id="groups"></div>
+  <footer id="notes"></footer>
+</main>
+<script>
+"use strict";
+const GROUPS = [
+  { key: "claude_sessions", title: "Claude sessions", second: "State" },
+  { key: "claude_subagents", title: "Claude subagents", second: "Runs in" },
+  { key: "codex_subagents", title: "Codex subagents", second: "Project" },
+  { key: "detached", title: "Detached work", second: "Why" },
+  { key: "other", title: "Also running, not counted", second: "Role" },
+];
+const COLUMNS = [
+  { key: "name", label: "Name" },
+  { key: "second", label: null },
+  { key: "cpu", label: "CPU", hint: "100% = 1 core", num: true },
+  { key: "mem", label: "Memory", num: true },
+  { key: "runtime", label: "Run time", num: true },
+  { key: "procs", label: "Processes", num: true },
+  { key: "pid", label: "PID", num: true },
+];
+const sortState = {};   // group key -> { key, dir }
+let paused = false, timer = null, lastData = null, lastOk = 0;
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined && text !== null) node.textContent = text;
+  return node;
+}
+function fmtCpu(value) {
+  if (value === null || value === undefined) return "–";
+  return (value < 10 ? value.toFixed(1) : Math.round(value).toString()) + "%";
+}
+function fmtMem(bytes) {
+  if (bytes === null || bytes === undefined) return "–";
+  const mb = bytes / 1048576;
+  return mb < 1000 ? Math.round(mb) + " MB" : (mb / 1024).toFixed(mb < 10240 ? 2 : 1) + " GB";
+}
+function fmtTime(seconds) {
+  if (seconds === null || seconds === undefined) return "–";
+  const s = Math.max(0, Math.floor(seconds));
+  const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+  if (d) return d + "d " + h + "h";
+  if (h) return h + "h " + String(m).padStart(2, "0") + "m";
+  return m ? m + "m " + String(s % 60).padStart(2, "0") + "s" : s + "s";
+}
+function plural(n, word) { return n + " " + word + (n === 1 ? "" : word.endsWith("s") ? "es" : "s"); }
+
+function tile(label, value, sub) {
+  const box = el("div", "tile");
+  box.append(el("div", "label", label), el("div", "value", value), el("div", "sub", sub));
+  return box;
+}
+function renderTiles(data) {
+  const g = data.groups, m = data.machine;
+  const sessions = g.claude_sessions.rows;
+  const busy = sessions.filter(r => r.status === "busy").length;
+  const idle = sessions.filter(r => r.status === "idle").length;
+  const subs = g.claude_subagents.rows;
+  const inproc = subs.filter(r => r.kind === "inprocess").length;
+  const stateText = (busy || idle) ? busy + " busy · " + idle + " idle" : "state not reported";
+  const tiles = document.getElementById("tiles");
+  tiles.replaceChildren(
+    tile("Claude sessions", String(g.claude_sessions.count), stateText),
+    tile("Claude subagents", String(g.claude_subagents.count), inproc + " inside a session · " + (subs.length - inproc) + " own process"),
+    tile("Codex subagents", String(g.codex_subagents.count), plural(g.codex_subagents.procs, "process") + " in their trees"),
+    tile("CPU, all agents", fmtCpu(data.total.cpu), (data.total.cpu / 100).toFixed(1) + " of " + m.logical_cpus + " cores · machine " + Math.round(m.cpu_percent) + "% busy"),
+    tile("Memory, all agents", fmtMem(data.total.mem), plural(data.total.procs, "process") + " · machine " + fmtMem(m.mem_total - m.mem_available) + " of " + fmtMem(m.mem_total) + " used"),
+  );
+}
+
+function sortRows(rows, state) {
+  if (!state) return rows;
+  const sign = state.dir === "desc" ? -1 : 1;
+  return rows.slice().sort((a, b) => {
+    const x = a[state.key], y = b[state.key];
+    if (x === y) return 0;
+    if (x === null || x === undefined) return 1;      // missing values last, either direction
+    if (y === null || y === undefined) return -1;
+    return (typeof x === "string" ? x.localeCompare(y) : x - y) * sign;
+  });
+}
+function renderRow(row, scale) {
+  const tr = el("tr");
+  const name = el("td", "name");
+  name.append(el("div", "title", row.name || "(unnamed)"));
+  if (row.sub) name.append(el("div", "sub", row.sub));
+  tr.append(name);
+
+  const second = el("td", "second");
+  if (row.status) {
+    const state = el("span", "state");
+    state.append(el("span", "dot " + row.status), document.createTextNode(row.status));
+    second.append(state);
+  } else {
+    second.textContent = row.second || "–";
+  }
+  tr.append(second);
+
+  if (row.kind === "inprocess") {
+    const shared = el("td", "num shared", "in its session");
+    shared.colSpan = 2;
+    shared.title = "This subagent runs inside its session's process. Its CPU and memory, and the commands it starts, are counted in that session's row.";
+    tr.append(shared);
+  } else {
+    const cpu = el("td", "num");
+    const wrap = el("span", "cpu");
+    const meter = el("span", "meter");
+    const fill = el("i");
+    fill.style.width = Math.min(100, 100 * (row.cpu || 0) / scale).toFixed(1) + "%";
+    meter.append(fill);
+    wrap.append(document.createTextNode(fmtCpu(row.cpu)), meter);
+    cpu.append(wrap);
+    const mem = el("td", "num", fmtMem(row.mem));
+    if (row.kind === "detached") {
+      cpu.title = mem.title = "Processes whose parent has exited and that could not be tied to one agent.";
+    } else {
+      cpu.title = "Own process " + fmtCpu(row.cpu_self) + " · processes it started " + fmtCpu(Math.max(0, row.cpu - row.cpu_self));
+      mem.title = "Private memory. Own process " + fmtMem(row.mem_self) + " · processes it started " + fmtMem(Math.max(0, row.mem - row.mem_self)) + " · working set incl. shared pages " + fmtMem(row.rss);
+    }
+    tr.append(cpu, mem);
+  }
+  const runtime = el("td", "num", fmtTime(row.runtime));
+  if (row.started) runtime.title = "Started " + new Date(row.started * 1000).toLocaleString();
+  tr.append(runtime, el("td", "num", row.procs ? String(row.procs) : "–"), el("td", "num", row.pid ? String(row.pid) : "–"));
+  return tr;
+}
+function renderGroup(spec, group, scale) {
+  const section = el("section");
+  section.setAttribute("aria-label", spec.title);
+  const head = el("div", "head");
+  head.append(el("h2", null, spec.title));
+  const parts = [plural(group.count, "row")];
+  if (group.procs) parts.push("CPU " + fmtCpu(group.cpu), "memory " + fmtMem(group.mem), plural(group.procs, "process"));
+  head.append(el("span", "sum", parts.join(" · ")));
+  section.append(head);
+
+  const table = el("table"), thead = el("thead"), hr = el("tr");
+  const state = sortState[spec.key];
+  for (const col of COLUMNS) {
+    const th = el("th", col.num ? "num" : null);
+    th.scope = "col";
+    const btn = el("button", null, (col.label || spec.second) + (state && state.key === col.key ? (state.dir === "asc" ? " ▲" : " ▼") : ""));
+    btn.type = "button";
+    btn.addEventListener("click", () => {
+      const current = sortState[spec.key];
+      sortState[spec.key] = { key: col.key, dir: current && current.key === col.key ? (current.dir === "asc" ? "desc" : "asc") : (col.num ? "desc" : "asc") };
+      if (lastData) render(lastData);
+    });
+    th.append(btn);
+    if (col.hint) th.append(el("span", "hint", "  " + col.hint));
+    if (state && state.key === col.key) th.setAttribute("aria-sort", state.dir === "asc" ? "ascending" : "descending");
+    hr.append(th);
+  }
+  thead.append(hr);
+  const tbody = el("tbody");
+  const rows = sortRows(group.rows, state);
+  if (!rows.length) {
+    const tr = el("tr", "empty"), td = el("td", null, "None running");
+    td.colSpan = COLUMNS.length;
+    tr.append(td);
+    tbody.append(tr);
+  }
+  for (const row of rows) tbody.append(renderRow(row, scale));
+  table.append(thead, tbody);
+  const scroll = el("div", "scroll");
+  scroll.append(table);
+  section.append(scroll);
+  return section;
+}
+function render(data) {
+  lastData = data;
+  renderTiles(data);
+  let scale = 100;
+  for (const spec of GROUPS) for (const row of data.groups[spec.key].rows) scale = Math.max(scale, row.cpu || 0);
+  const nodes = [];
+  for (const spec of GROUPS) {
+    const group = data.groups[spec.key];
+    if ((spec.key === "other" || spec.key === "detached") && !group.rows.length) continue;
+    nodes.push(renderGroup(spec, group, scale));
+  }
+  document.getElementById("groups").replaceChildren(...nodes);
+  const notes = data.notes.map(text => el("p", null, text));
+  notes.push(el("p", null, "Machine CPU over the last window: " + fmtCpu(data.machine.cpu_busy) + ", of which " + fmtCpu(data.machine.cpu_unseen)
+    + " was in no process seen at a sample (short-lived processes, interrupts). Some of that is agent work not shown above."));
+  notes.push(el("p", null, "This monitor's own process used " + fmtCpu(data.monitor_cpu) + " of one CPU over the last window."));
+  document.getElementById("notes").replaceChildren(...notes);
+}
+function stamp() {
+  const node = document.getElementById("stamp");
+  if (!lastData) return;
+  const age = Date.now() / 1000 - Math.min(lastOk, lastData.time);   // old data is stale even if the server answers
+  const stale = !paused && age > 3 * lastData.interval + 5;
+  node.className = stale ? "stale" : "";
+  node.textContent = lastData.host + " · " + (stale ? "monitor not responding, last update " : "updated ")
+    + new Date(lastData.time * 1000).toLocaleTimeString() + (paused ? " · paused" : " · CPU averaged over " + lastData.sample_seconds.toFixed(1) + " s");
+}
+async function tick() {
+  clearTimeout(timer);
+  if (paused || document.hidden) return;
+  let wait = 2000;
+  try {
+    const patience = Math.max(5000, 3000 * (lastData ? lastData.interval : 2));   // a hung request must not stop the polling
+    const response = await fetch("api/snapshot", { cache: "no-store", signal: AbortSignal.timeout(patience) });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const data = await response.json();
+    lastOk = Date.now() / 1000;
+    wait = Math.max(1000, data.interval * 1000);
+    render(data);
+  } catch (error) {
+    if (!lastData) document.getElementById("stamp").textContent = "Monitor not responding (" + error.message + ")";
+  }
+  stamp();
+  timer = setTimeout(tick, wait);
+}
+document.getElementById("pause").addEventListener("click", event => {
+  paused = !paused;
+  event.currentTarget.textContent = paused ? "Resume" : "Pause";
+  event.currentTarget.setAttribute("aria-pressed", String(paused));
+  stamp();
+  if (!paused) tick();
+});
+document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
+tick();
+</script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+{
+  "version": 3,
+  "message_prefix": "S17B pre-entry",
+  "pass_order": ["unswitch", "ldist", "parloops2", "ifcvt", "vect", "parloops3", "slp", "runtime", "source"],
+  "buckets": {
+    "P1": {
+      "wording": "Call effects are not known", "owner": "tree-data-ref.cc", "audit_rows": [22, 23, 24, 25, 26, 27],
+      "category": "A", "follow_up": ["S16-111", "S16-175/R13"], "off_the_shelf": ["ICC", "SUIF"],
+      "patterns": ["^statement clobbers memory: (?:[^=;]+ = )?[\\w.$:]+ \\("]
+    },
+    "P2": {
+      "wording": "Integer reduction form is unsupported", "owner": "tree-parloops.cc", "audit_rows": [12, 16, 17, 18],
+      "category": "A", "follow_up": ["S16-112", "S16-123"], "off_the_shelf": ["ICC", "SUIF"],
+      "patterns": []
+    },
+    "P3": {
+      "wording": "Outlining cannot preserve loop-local storage or a value used after the loop", "owner": "tree-parloops.cc", "audit_rows": [8, 9],
+      "category": "A", "follow_up": ["S16-113", "S16-175/R10"], "off_the_shelf": ["ICC", "SUIF"],
+      "patterns": ["^FAILED: it is not a part of reduction\\.$"]
+    },
+    "P4": {
+      "wording": "Dependence analysis could not prove independence", "owner": "tree-data-ref.cc", "audit_rows": [2, 58],
+      "category": "A", "follow_up": ["S16-157", "S16-158", "S16-164"], "off_the_shelf": ["ICC", "SUIF", "Polly"],
+      "patterns": ["^FAILED: (?:cannot analyze data dependencies|data dependencies exist across iterations|scalar dependency between iterations)$"]
+    },
+    "P5": {
+      "wording": "Loop exit or iteration count could not be analyzed", "owner": "tree-ssa-loop-niter.cc", "audit_rows": [45, 60],
+      "category": "A", "follow_up": ["S16-177", "S16-160"], "off_the_shelf": ["Polly"],
+      "patterns": ["^(?:FAILED: number of iterations not known|loop is !single_dom_exit)$",
+                   "^deferred loop \\d+: (?:no dominating exit|iteration count unavailable)$"]
+    },
+    "P6": {
+      "wording": "Potential aliasing prevents parallelization", "owner": "tree-data-ref.cc", "audit_rows": [4, 59],
+      "category": "A", "follow_up": ["S16-160"], "off_the_shelf": ["ICC", "Polly", "LLVM"],
+      "patterns": []
+    },
+    "P7": {
+      "wording": "Range checks inside the loop prevent parallelization", "owner": "tree-parloops.cc", "audit_rows": [61],
+      "category": "A", "follow_up": ["S16-161"], "off_the_shelf": ["LLVM"],
+      "patterns": []
+    },
+    "P8": {
+      "wording": "Outlining would change x87 excess precision", "owner": "tree-parloops.cc", "audit_rows": [63],
+      "category": "A", "follow_up": ["S16-155"], "off_the_shelf": [],
+      "patterns": ["^not parallelized: a value held in excess precision is used in the loop$"]
+    },
+    "P9": {
+      "wording": "The outer loop could not be exposed for parallelization", "owner": "tree-parloops.cc", "audit_rows": [30, 32, 33, 37],
+      "category": "A", "follow_up": ["S14-52", "S16-159", "S16-178"], "off_the_shelf": ["ICC", "SUIF", "Polly"],
+      "patterns": []
+    },
+    "P10": {
+      "wording": "Work is too small to fork profitably", "owner": "tree-parloops.cc", "audit_rows": [49, 52],
+      "category": "A", "follow_up": ["S16-141", "S16-175/R11"], "off_the_shelf": ["ICC"],
+      "patterns": []
+    },
+    "P11": {
+      "wording": "Iterations carry a genuine recurrence", "owner": "tree-data-ref.cc", "audit_rows": [46, 47, 48],
+      "category": "A", "follow_up": ["S16-175/R3", "S16-175/R6"], "off_the_shelf": [],
+      "patterns": []
+    },
+    "P12": {
+      "wording": "Indirect writes require a conflict check", "owner": "tree-data-ref.cc", "audit_rows": [42],
+      "category": "A", "follow_up": ["S16-175/R5"], "off_the_shelf": [],
+      "patterns": []
+    },
+    "P13": {
+      "wording": "An early-exit search requires ordered first-hit selection", "owner": "tree-parloops.cc", "audit_rows": [45],
+      "category": "A", "follow_up": ["S16-110", "S16-175/R1"], "off_the_shelf": [],
+      "patterns": []
+    },
+    "P14": {
+      "wording": "A floating-point reduction must preserve serial order", "owner": "tree-parloops.cc", "audit_rows": [13, 14, 15],
+      "category": "A", "follow_up": ["S16-14", "S16-175/R15"], "off_the_shelf": [],
+      "opt_in": {"category": "B", "follow_up": ["S16-124"], "off_the_shelf": ["ICC", "SUIF"]},
+      "patterns": []
+    },
+    "P15": {
+      "wording": "The work already uses user-managed threads", "owner": "tree-parloops.cc", "audit_rows": [64, "X3", "X7"],
+      "category": "A", "follow_up": ["S16-168"], "off_the_shelf": [],
+      "patterns": []
+    },
+    "V1": {
+      "wording": "Control flow prevents loop vectorization", "owner": "tree-vect-loop.cc", "audit_rows": [39],
+      "category": "A", "follow_up": ["S16-60"], "off_the_shelf": null,
+      "patterns": ["^not vectorized: (?:unsupported control flow in loop|statement can throw an exception)",
+                   "^not vectorized: (?:loop nest containing two or more consecutive inner loops|multiple nested loops|latch block not empty|unsupported outerloop form)",
+                   "^can't safely apply code motion to dependencies to vectorize the early exit"]
+    },
+    "V2": {
+      "wording": "A narrow integer operation has no supported vector form", "owner": "tree-vect-stmts.cc", "audit_rows": ["X8"],
+      "category": "A", "follow_up": ["S16-50"], "off_the_shelf": null,
+      "patterns": []
+    },
+    "V3": {
+      "wording": "The loop uses an unsupported vector memory access pattern", "owner": "tree-vect-data-refs.cc", "audit_rows": [40, "X11"],
+      "category": "A", "follow_up": ["S16-167"], "off_the_shelf": null,
+      "patterns": ["^not vectorized: (?:not suitable for (?:gather load|scatter store|strided load)\\b|complicated access pattern\\.)",
+                   "^(?:failed: evolution of (?:base|offset) is not affine\\.|not consecutive access\\b|unsupported grouped store$|unsupported load permutation$)"]
+    },
+    "V4": {
+      "wording": "Potential aliasing prevents vectorization", "owner": "tree-vect-data-refs.cc", "audit_rows": [4],
+      "category": "A", "follow_up": ["S16-160"], "off_the_shelf": ["ICC", "Polly"],
+      "patterns": ["^possible alias involving gather/scatter\\b", "^number of versioning for alias run-time tests exceeds\\b",
+                   "^versioning for alias required: can't determine dependence between\\b"]
+    },
+    "V5": {
+      "wording": "The KNC vector cost model declines the loop", "owner": "tree-vect-loop.cc", "audit_rows": [49],
+      "category": "A", "follow_up": ["S16-36", "S16-37", "S16-175/R2"], "off_the_shelf": null,
+      "patterns": ["^(?:not vectorized: (?:vectorization (?:is )?not profitable|vector version will never be profitable)|Loop costings (?:may not be|not) worthwhile)\\."]
+    },
+    "V6": {
+      "wording": "Iteration count or loop exits prevent vectorization", "owner": "tree-vect-loop.cc", "audit_rows": [45, 60],
+      "category": "A", "follow_up": ["S16-177"], "off_the_shelf": null,
+      "patterns": ["^not vectorized: (?:Infinite loop detected|inner-loop count not invariant|iteration count smaller than vectorization factor)\\.$"]
+    },
+    "V7": {
+      "wording": "The vector reduction cannot preserve floating-point order", "owner": "tree-vect-loop.cc", "audit_rows": [13, 14, 15],
+      "category": "A", "follow_up": ["S16-175/R14"], "off_the_shelf": null,
+      "patterns": ["^in-order (?:reduction chain without SLP|unchained SLP reductions not supported)\\.$"]
+    },
+    "V8": {
+      "wording": "A call has no usable vector variant", "owner": "tree-vect-stmts.cc", "audit_rows": [27, "X13"],
+      "category": "A", "follow_up": ["S16-111"], "off_the_shelf": null,
+      "patterns": ["^statement clobbers memory: (?:[^=;]+ = )?[\\w.$:]+ \\("]
+    },
+    "V9": {
+      "wording": "The loop needs a compress or expand operation", "owner": "tree-vect-stmts.cc", "audit_rows": [46, 47],
+      "category": "A", "follow_up": ["S16-51"], "off_the_shelf": null,
+      "patterns": []
+    },
+    "V10": {
+      "wording": "Alignment requirements prevent vectorization", "owner": "tree-vect-data-refs.cc", "audit_rows": ["X8", "X11"],
+      "category": "A", "follow_up": ["S16-57"], "off_the_shelf": null,
+      "patterns": ["^(?:unsupported unaligned access|step doesn't divide the vector alignment\\.)$"]
+    },
+    "V11": {
+      "wording": "The outlined worker loop is marked to skip vectorization", "owner": "tree-parloops.cc", "audit_rows": [66, "X4"],
+      "category": "A", "follow_up": ["S16-154"], "off_the_shelf": [],
+      "patterns": []
+    },
+    "V12": {
+      "wording": "Scalar statements or their operands cannot form a supported vector operation", "owner": "tree-vect-stmts.cc / tree-vect-slp.cc", "audit_rows": [],
+      "category": "A", "follow_up": [], "off_the_shelf": null,
+      "patterns": ["^(?:unsupported SLP instances|SLP build failed\\.|not vectorized: unsupported use in stmt\\.)$"]
+    },
+    "V13": {
+      "wording": "The implementation uses x64 intrinsics or assembly", "owner": "source", "audit_rows": ["X2", "X10", "X13"],
+      "category": "A", "follow_up": ["S16-117", "S16-127"], "off_the_shelf": null,
+      "patterns": []
+    },
+    "L0": {
+      "wording": "Time outside attributed loops", "owner": null, "audit_rows": [],
+      "category": null, "follow_up": [], "off_the_shelf": null, "patterns": []
+    },
+    "U": {
+      "wording": "Cause could not be classified", "owner": null, "audit_rows": [57],
+      "category": null, "follow_up": ["S16-121"], "off_the_shelf": null, "patterns": []
+    }
+  },
+  "labels": {
+    "HSF": "Scalar fallback of hand-SIMD"
+  }
+}

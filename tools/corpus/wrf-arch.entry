@@ -1,0 +1,45 @@
+###########################################################
+#ARCH    Linux k1om, GCC k1om cross dm+sm #dm+sm
+#
+DESCRIPTION     =       GNU ($SFC/$SCC) k1om
+DMPARALLEL      =       # 1
+OMPCPP          =       # -D_OPENMP
+OMP             =       # -fopenmp
+OMPCC           =       # -fopenmp
+SFC             =       k1om-mpss-linux-gfortran
+SCC             =       k1om-mpss-linux-gcc
+CCOMP           =       k1om-mpss-linux-gcc
+DM_FC           =       $(SFC) -I@INSTALL@/include@FCINC@
+DM_CC           =       $(SCC) -I@INSTALL@/include
+FC              =       CONFIGURE_FC
+CC              =       CONFIGURE_CC
+LD              =       $(FC)
+RWORDSIZE       =       CONFIGURE_RWORDSIZE
+PROMOTION       =       #-fdefault-real-8
+ARCH_LOCAL      =       -DNONSTANDARD_SYSTEM_SUBR  CONFIGURE_D_CTSM
+CFLAGS_LOCAL    =       -w -O3 -march=knc -DRPC_TYPES=1 -c
+LDFLAGS_LOCAL   =       -march=knc -static-libgcc -static-libgfortran -Wl,--strip-debug @LDEXTRA@
+CPLUSPLUSLIB    =       
+ESMF_LDFLAG     =       $(CPLUSPLUSLIB)
+FCOPTIM         =       -O2 -march=knc -ftree-vectorize -funroll-loops
+FCREDUCEDOPT	=       $(FCOPTIM)
+FCNOOPT		=       -O0 -march=knc
+FCDEBUG         =       # -g $(FCNOOPT)
+FORMAT_FIXED    =       -ffixed-form
+FORMAT_FREE     =       -ffree-form -ffree-line-length-none
+FCSUFFIX        =       
+FCCOMPAT        =       
+BYTESWAPIO      =       -fconvert=big-endian -frecord-marker=4
+FCBASEOPTS_NO_G =       -w $(FORMAT_FREE) $(BYTESWAPIO) $(FCCOMPAT)
+FCBASEOPTS      =       $(FCBASEOPTS_NO_G) $(FCDEBUG)
+MODULE_SRCH_FLAG =     
+TRADFLAG        =      CONFIGURE_TRADFLAG
+CPP             =      /lib/cpp CONFIGURE_CPPFLAGS
+AR              =      k1om-mpss-linux-ar
+ARFLAGS         =      ru
+M4              =      m4 -G
+RANLIB          =      k1om-mpss-linux-ranlib
+RLFLAGS		=	
+CC_TOOLS        =      gcc
+LIB_LOCAL       =      @INSTALL@/lib/libmpifort.a @INSTALL@/lib/libmpi.a -lm -lpthread -lrt
+

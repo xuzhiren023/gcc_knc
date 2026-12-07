@@ -1,0 +1,824 @@
+{
+ "units": {
+  "WRF": {
+   "not_measured": "no M5 WRF unit is merged (S15-02 in review); a WRF build and run is hours per arm"
+  },
+  "PB-gemm": {
+   "o2": {
+    "seconds": 0.897379,
+    "source": ".work/_shared/S15-28/card/out/phinix__PB-gemm.txt"
+   },
+   "mphinix": {
+    "seconds": 0.89874,
+    "ratio": 1.0015,
+    "ratio_of_minima": 1.0049,
+    "exact": true,
+    "source": ".work/_shared/S15-28/card/out/phinix__PB-gemm.txt"
+   },
+   "best": {
+    "settings": "-mphinix --param=knc-threads-per-core=1",
+    "ratio": 0.9764,
+    "ratio_to_mphinix": 0.9749,
+    "ratio_of_minima_to_mphinix": 0.9871,
+    "exact": true,
+    "source": ".work/_shared/S15-28/card/out/tpc1__PB-gemm.txt",
+    "chained": "-O2 median x two paired ratios",
+    "seconds": 0.8761816259999999
+   },
+   "candidates": [
+    {
+     "settings": "-O2 -march=knc",
+     "ratio": 1.0,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/phinix__PB-gemm.txt"
+    },
+    {
+     "settings": "-mphinix",
+     "ratio": 1.0015,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/phinix__PB-gemm.txt"
+    },
+    {
+     "settings": "-mphinix --param=knc-threads-per-core=1",
+     "ratio": 0.9764,
+     "ratio_to_mphinix": 0.9749,
+     "ratio_of_minima_to_mphinix": 0.9871,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/tpc1__PB-gemm.txt",
+     "chained": "-O2 median x two paired ratios"
+    }
+   ]
+  },
+  "PB-atax": {
+   "o2": {
+    "seconds": 0.480711,
+    "source": ".work/_shared/S15-28/card/out/phinix__PB-atax.txt"
+   },
+   "mphinix": {
+    "seconds": 0.480571,
+    "ratio": 0.9997,
+    "ratio_of_minima": 1.0001,
+    "exact": true,
+    "source": ".work/_shared/S15-28/card/out/phinix__PB-atax.txt"
+   },
+   "best": {
+    "settings": "-mphinix --param=knc-threads-per-core=1",
+    "ratio": 0.9616,
+    "ratio_to_mphinix": 0.9619,
+    "ratio_of_minima_to_mphinix": 0.9639,
+    "exact": true,
+    "source": ".work/_shared/S15-28/card/out/tpc1__PB-atax.txt",
+    "chained": "-O2 median x two paired ratios",
+    "seconds": 0.4622612449
+   },
+   "candidates": [
+    {
+     "settings": "-O2 -march=knc",
+     "ratio": 1.0,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/phinix__PB-atax.txt"
+    },
+    {
+     "settings": "-mphinix",
+     "ratio": 0.9997,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/phinix__PB-atax.txt"
+    },
+    {
+     "settings": "-mphinix --param=knc-threads-per-core=1",
+     "ratio": 0.9616,
+     "ratio_to_mphinix": 0.9619,
+     "ratio_of_minima_to_mphinix": 0.9639,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/tpc1__PB-atax.txt",
+     "chained": "-O2 median x two paired ratios"
+    }
+   ]
+  },
+  "PB-cholesky": {
+   "o2": {
+    "seconds": 11.15994,
+    "source": ".work/_shared/S15-28/card/out/phinix__PB-cholesky.txt"
+   },
+   "mphinix": {
+    "seconds": 10.874714,
+    "ratio": 0.9744,
+    "ratio_of_minima": 1.003,
+    "exact": true,
+    "source": ".work/_shared/S15-28/card/out/phinix__PB-cholesky.txt"
+   },
+   "best": {
+    "settings": "-O2 -march=knc, linked -mknc-huge-alloc",
+    "ratio": 0.9327,
+    "source": "docs/research/s15-14-huge-alloc.md (six pairs, arrays identical)",
+    "exact": true,
+    "chained": "-O2 median x the earlier paired ratio",
+    "seconds": 10.408597540394974
+   },
+   "candidates": [
+    {
+     "settings": "-O2 -march=knc",
+     "ratio": 1.0,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/phinix__PB-cholesky.txt"
+    },
+    {
+     "settings": "-mphinix",
+     "ratio": 0.9744,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/phinix__PB-cholesky.txt"
+    },
+    {
+     "settings": "-mphinix --param=knc-threads-per-core=1",
+     "ratio": 1.0176,
+     "ratio_to_mphinix": 1.0443,
+     "ratio_of_minima_to_mphinix": 1.0983,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/tpc1__PB-cholesky.txt",
+     "chained": "-O2 median x two paired ratios"
+    },
+    {
+     "settings": "-O2 -march=knc, linked -mknc-huge-alloc",
+     "ratio": 0.9327,
+     "source": "docs/research/s15-14-huge-alloc.md (six pairs, arrays identical)",
+     "exact": true,
+     "chained": "-O2 median x the earlier paired ratio"
+    }
+   ]
+  },
+  "PB-ludcmp": {
+   "o2": {
+    "seconds": 17.553048,
+    "source": ".work/_shared/S15-28/card/out/phinix__PB-ludcmp.txt"
+   },
+   "mphinix": {
+    "seconds": 16.822867,
+    "ratio": 0.9584,
+    "ratio_of_minima": 0.9992,
+    "exact": true,
+    "source": ".work/_shared/S15-28/card/out/phinix__PB-ludcmp.txt"
+   },
+   "best": {
+    "settings": "-mphinix --param=knc-threads-per-core=1",
+    "ratio": 0.8392,
+    "ratio_to_mphinix": 0.8756,
+    "ratio_of_minima_to_mphinix": 0.9396,
+    "exact": true,
+    "source": ".work/_shared/S15-28/card/out/tpc1__PB-ludcmp.txt",
+    "chained": "-O2 median x two paired ratios",
+    "seconds": 14.730102345199999
+   },
+   "candidates": [
+    {
+     "settings": "-O2 -march=knc",
+     "ratio": 1.0,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/phinix__PB-ludcmp.txt"
+    },
+    {
+     "settings": "-mphinix",
+     "ratio": 0.9584,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/phinix__PB-ludcmp.txt"
+    },
+    {
+     "settings": "-mphinix --param=knc-threads-per-core=1",
+     "ratio": 0.8392,
+     "ratio_to_mphinix": 0.8756,
+     "ratio_of_minima_to_mphinix": 0.9396,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/tpc1__PB-ludcmp.txt",
+     "chained": "-O2 median x two paired ratios"
+    },
+    {
+     "settings": "-O2 -march=knc, linked -mknc-huge-alloc",
+     "ratio": 0.9122,
+     "source": "docs/research/s15-14-huge-alloc.md (six pairs, arrays identical)",
+     "exact": true,
+     "chained": "-O2 median x the earlier paired ratio"
+    }
+   ]
+  },
+  "PB-jacobi-2d": {
+   "o2": {
+    "seconds": 0.709147,
+    "source": ".work/_shared/S15-28/card/out/phinix__PB-jacobi-2d.txt"
+   },
+   "mphinix": {
+    "seconds": 0.703317,
+    "ratio": 0.9918,
+    "ratio_of_minima": 0.984,
+    "exact": true,
+    "source": ".work/_shared/S15-28/card/out/phinix__PB-jacobi-2d.txt"
+   },
+   "best": {
+    "settings": "-mphinix",
+    "ratio": 0.9918,
+    "exact": true,
+    "source": ".work/_shared/S15-28/card/out/phinix__PB-jacobi-2d.txt",
+    "seconds": 0.703317
+   },
+   "candidates": [
+    {
+     "settings": "-O2 -march=knc",
+     "ratio": 1.0,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/phinix__PB-jacobi-2d.txt"
+    },
+    {
+     "settings": "-mphinix",
+     "ratio": 0.9918,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/phinix__PB-jacobi-2d.txt"
+    },
+    {
+     "settings": "-mphinix --param=knc-threads-per-core=1",
+     "ratio": 0.9935,
+     "ratio_to_mphinix": 1.0017,
+     "ratio_of_minima_to_mphinix": 1.0013,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/tpc1__PB-jacobi-2d.txt",
+     "chained": "-O2 median x two paired ratios"
+    },
+    {
+     "settings": "-mphinix -fno-prefetch-loop-arrays",
+     "ratio": 0.9922,
+     "ratio_to_mphinix": 1.0004,
+     "ratio_of_minima_to_mphinix": 1.0027,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/noprefetch__PB-jacobi-2d.txt",
+     "chained": "-O2 median x two paired ratios"
+    }
+   ]
+  },
+  "PB-heat-3d": {
+   "o2": {
+    "seconds": 0.518291,
+    "source": ".work/_shared/S15-28/card/out/phinix__PB-heat-3d.txt"
+   },
+   "mphinix": {
+    "seconds": 0.395113,
+    "ratio": 0.7623,
+    "ratio_of_minima": 0.7656,
+    "exact": true,
+    "source": ".work/_shared/S15-28/card/out/phinix__PB-heat-3d.txt"
+   },
+   "best": {
+    "settings": "-mphinix",
+    "ratio": 0.7623,
+    "exact": true,
+    "source": ".work/_shared/S15-28/card/out/phinix__PB-heat-3d.txt",
+    "seconds": 0.395113
+   },
+   "candidates": [
+    {
+     "settings": "-O2 -march=knc",
+     "ratio": 1.0,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/phinix__PB-heat-3d.txt"
+    },
+    {
+     "settings": "-mphinix",
+     "ratio": 0.7623,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/phinix__PB-heat-3d.txt"
+    },
+    {
+     "settings": "-mphinix --param=knc-threads-per-core=1",
+     "ratio": 0.7691,
+     "ratio_to_mphinix": 1.0089,
+     "ratio_of_minima_to_mphinix": 1.0076,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/tpc1__PB-heat-3d.txt",
+     "chained": "-O2 median x two paired ratios"
+    },
+    {
+     "settings": "-mphinix -fno-prefetch-loop-arrays",
+     "ratio": 1.0027,
+     "ratio_to_mphinix": 1.3153,
+     "ratio_of_minima_to_mphinix": 1.3192,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/noprefetch__PB-heat-3d.txt",
+     "chained": "-O2 median x two paired ratios"
+    }
+   ]
+  },
+  "STREAM": {
+   "o2": {
+    "seconds": 9.452029,
+    "source": ".work/_shared/S15-28/card/out/phinix__STREAM.txt; results: .work/_shared/S15-28/card/out/exact__STREAM.txt"
+   },
+   "mphinix": {
+    "seconds": 9.622298,
+    "ratio": 1.018,
+    "ratio_of_minima": 1.0389,
+    "exact": true,
+    "source": ".work/_shared/S15-28/card/out/phinix__STREAM.txt; results: .work/_shared/S15-28/card/out/exact__STREAM.txt"
+   },
+   "best": {
+    "settings": "-O2 -march=knc",
+    "ratio": 1.0,
+    "exact": true,
+    "source": ".work/_shared/S15-28/card/out/phinix__STREAM.txt; results: .work/_shared/S15-28/card/out/exact__STREAM.txt",
+    "seconds": 9.452029
+   },
+   "candidates": [
+    {
+     "settings": "-O2 -march=knc",
+     "ratio": 1.0,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/phinix__STREAM.txt; results: .work/_shared/S15-28/card/out/exact__STREAM.txt"
+    },
+    {
+     "settings": "-mphinix",
+     "ratio": 1.018,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/phinix__STREAM.txt; results: .work/_shared/S15-28/card/out/exact__STREAM.txt"
+    },
+    {
+     "settings": "-mphinix --param=knc-threads-per-core=1",
+     "ratio": 1.1017,
+     "ratio_to_mphinix": 1.0822,
+     "ratio_of_minima_to_mphinix": 1.1037,
+     "exact": false,
+     "source": ".work/_shared/S15-28/card/out/tpc1__STREAM.txt",
+     "chained": "-O2 median x two paired ratios"
+    }
+   ]
+  },
+  "NPB-CG": {
+   "o2": {
+    "seconds": 27.947911,
+    "source": ".work/_shared/S15-28/card/out/phinix__NPB-CG.txt; results: .work/_shared/S15-28/card/out/exact__NPB-CG.txt"
+   },
+   "mphinix": {
+    "seconds": 28.24623,
+    "ratio": 1.0107,
+    "ratio_of_minima": 1.0129,
+    "exact": true,
+    "source": ".work/_shared/S15-28/card/out/phinix__NPB-CG.txt; results: .work/_shared/S15-28/card/out/exact__NPB-CG.txt"
+   },
+   "best": {
+    "settings": "-O2 -march=knc",
+    "ratio": 1.0,
+    "exact": true,
+    "source": ".work/_shared/S15-28/card/out/phinix__NPB-CG.txt; results: .work/_shared/S15-28/card/out/exact__NPB-CG.txt",
+    "seconds": 27.947911
+   },
+   "candidates": [
+    {
+     "settings": "-O2 -march=knc",
+     "ratio": 1.0,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/phinix__NPB-CG.txt; results: .work/_shared/S15-28/card/out/exact__NPB-CG.txt"
+    },
+    {
+     "settings": "-mphinix",
+     "ratio": 1.0107,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/phinix__NPB-CG.txt; results: .work/_shared/S15-28/card/out/exact__NPB-CG.txt"
+    },
+    {
+     "settings": "-mphinix --param=knc-threads-per-core=1",
+     "ratio": 1.0375,
+     "ratio_to_mphinix": 1.0265,
+     "ratio_of_minima_to_mphinix": 0.9968,
+     "exact": false,
+     "source": ".work/_shared/S15-28/card/out/tpc1__NPB-CG.txt",
+     "chained": "-O2 median x two paired ratios"
+    }
+   ]
+  },
+  "NPB-EP": {
+   "o2": {
+    "seconds": 97.515638,
+    "source": ".work/_shared/S15-28/card/out/phinix__NPB-EP.txt; results: .work/_shared/S15-28/card/out/exact__NPB-EP.txt"
+   },
+   "mphinix": {
+    "seconds": 100.25721,
+    "ratio": 1.0281,
+    "ratio_of_minima": 1.028,
+    "exact": true,
+    "source": ".work/_shared/S15-28/card/out/phinix__NPB-EP.txt; results: .work/_shared/S15-28/card/out/exact__NPB-EP.txt"
+   },
+   "best": {
+    "settings": "-O2 -march=knc",
+    "ratio": 1.0,
+    "exact": true,
+    "source": ".work/_shared/S15-28/card/out/phinix__NPB-EP.txt; results: .work/_shared/S15-28/card/out/exact__NPB-EP.txt",
+    "seconds": 97.515638
+   },
+   "candidates": [
+    {
+     "settings": "-O2 -march=knc",
+     "ratio": 1.0,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/phinix__NPB-EP.txt; results: .work/_shared/S15-28/card/out/exact__NPB-EP.txt"
+    },
+    {
+     "settings": "-mphinix",
+     "ratio": 1.0281,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/phinix__NPB-EP.txt; results: .work/_shared/S15-28/card/out/exact__NPB-EP.txt"
+    }
+   ]
+  },
+  "NPB-MG": {
+   "o2": {
+    "seconds": 21.444152,
+    "source": ".work/_shared/S15-28/card/out/phinix__NPB-MG.txt; results: .work/_shared/S15-28/card/out/exact__NPB-MG.txt"
+   },
+   "mphinix": {
+    "seconds": 21.381438,
+    "ratio": 0.9971,
+    "ratio_of_minima": 0.9984,
+    "exact": true,
+    "source": ".work/_shared/S15-28/card/out/phinix__NPB-MG.txt; results: .work/_shared/S15-28/card/out/exact__NPB-MG.txt"
+   },
+   "best": {
+    "settings": "-mphinix",
+    "ratio": 0.9971,
+    "exact": true,
+    "source": ".work/_shared/S15-28/card/out/phinix__NPB-MG.txt; results: .work/_shared/S15-28/card/out/exact__NPB-MG.txt",
+    "seconds": 21.381438
+   },
+   "candidates": [
+    {
+     "settings": "-O2 -march=knc",
+     "ratio": 1.0,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/phinix__NPB-MG.txt; results: .work/_shared/S15-28/card/out/exact__NPB-MG.txt"
+    },
+    {
+     "settings": "-mphinix",
+     "ratio": 0.9971,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/phinix__NPB-MG.txt; results: .work/_shared/S15-28/card/out/exact__NPB-MG.txt"
+    },
+    {
+     "settings": "-mphinix --param=knc-threads-per-core=1",
+     "ratio": 1.0825,
+     "ratio_to_mphinix": 1.0857,
+     "ratio_of_minima_to_mphinix": 1.0865,
+     "exact": false,
+     "source": ".work/_shared/S15-28/card/out/tpc1__NPB-MG.txt",
+     "chained": "-O2 median x two paired ratios"
+    },
+    {
+     "settings": "-mphinix -fno-prefetch-loop-arrays",
+     "ratio": 1.0215,
+     "ratio_to_mphinix": 1.0245,
+     "ratio_of_minima_to_mphinix": 1.0245,
+     "exact": false,
+     "source": ".work/_shared/S15-28/card/out/noprefetch__NPB-MG.txt",
+     "chained": "-O2 median x two paired ratios"
+    }
+   ]
+  },
+  "NPB-IS": {
+   "o2": {
+    "seconds": 11.55528,
+    "source": ".work/_shared/S15-28/card/out/phinix__NPB-IS.txt; results: .work/_shared/S15-28/card/out/exact__NPB-IS.txt"
+   },
+   "mphinix": {
+    "seconds": 11.551513,
+    "ratio": 0.9997,
+    "ratio_of_minima": 0.9998,
+    "exact": true,
+    "source": ".work/_shared/S15-28/card/out/phinix__NPB-IS.txt; results: .work/_shared/S15-28/card/out/exact__NPB-IS.txt"
+   },
+   "best": {
+    "settings": "-mphinix",
+    "ratio": 0.9997,
+    "exact": true,
+    "source": ".work/_shared/S15-28/card/out/phinix__NPB-IS.txt; results: .work/_shared/S15-28/card/out/exact__NPB-IS.txt",
+    "seconds": 11.551513
+   },
+   "candidates": [
+    {
+     "settings": "-O2 -march=knc",
+     "ratio": 1.0,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/phinix__NPB-IS.txt; results: .work/_shared/S15-28/card/out/exact__NPB-IS.txt"
+    },
+    {
+     "settings": "-mphinix",
+     "ratio": 0.9997,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/phinix__NPB-IS.txt; results: .work/_shared/S15-28/card/out/exact__NPB-IS.txt"
+    }
+   ]
+  },
+  "HPCG": {
+   "o2": {
+    "seconds": 712.783254,
+    "source": ".work/_shared/S15-28/card/out/phinix__HPCG.txt"
+   },
+   "mphinix": {
+    "seconds": 705.207789,
+    "ratio": 0.9894,
+    "ratio_of_minima": 0.9894,
+    "exact": true,
+    "source": ".work/_shared/S15-28/card/out/phinix__HPCG.txt"
+   },
+   "best": {
+    "settings": "-mphinix",
+    "ratio": 0.9894,
+    "exact": true,
+    "source": ".work/_shared/S15-28/card/out/phinix__HPCG.txt",
+    "seconds": 705.207789
+   },
+   "candidates": [
+    {
+     "settings": "-O2 -march=knc",
+     "ratio": 1.0,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/phinix__HPCG.txt"
+    },
+    {
+     "settings": "-mphinix",
+     "ratio": 0.9894,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/phinix__HPCG.txt"
+    }
+   ]
+  },
+  "zlib": {
+   "o2": {
+    "seconds": 1.266796,
+    "source": ".work/_shared/S15-28/card/out/phinix__zlib.txt"
+   },
+   "mphinix": {
+    "seconds": 1.242468,
+    "ratio": 0.9808,
+    "ratio_of_minima": 0.9831,
+    "exact": true,
+    "source": ".work/_shared/S15-28/card/out/phinix__zlib.txt"
+   },
+   "best": {
+    "settings": "-mphinix -flto",
+    "ratio": 0.977,
+    "ratio_to_mphinix": 0.9961,
+    "ratio_of_minima_to_mphinix": 0.9936,
+    "exact": true,
+    "source": ".work/_shared/S15-28/card/out/lto__zlib.txt",
+    "chained": "-O2 median x two paired ratios",
+    "seconds": 1.2376223748
+   },
+   "candidates": [
+    {
+     "settings": "-O2 -march=knc",
+     "ratio": 1.0,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/phinix__zlib.txt"
+    },
+    {
+     "settings": "-mphinix",
+     "ratio": 0.9808,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/phinix__zlib.txt"
+    },
+    {
+     "settings": "-mphinix -flto",
+     "ratio": 0.977,
+     "ratio_to_mphinix": 0.9961,
+     "ratio_of_minima_to_mphinix": 0.9936,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/lto__zlib.txt",
+     "chained": "-O2 median x two paired ratios"
+    },
+    {
+     "settings": "-O2 -march=knc -fprofile-use (training run on other data)",
+     "ratio": 0.9917,
+     "source": "docs/research/s9-18-pgo.md (S11-17, ten pairs, 7120)",
+     "exact": true,
+     "chained": "-O2 median x the earlier paired ratio"
+    }
+   ]
+  },
+  "SQLite": {
+   "o2": {
+    "seconds": 1.748356,
+    "source": ".work/_shared/S15-28/card/out/phinix__SQLite.txt"
+   },
+   "mphinix": {
+    "seconds": 1.786275,
+    "ratio": 1.0217,
+    "ratio_of_minima": 1.0387,
+    "exact": true,
+    "source": ".work/_shared/S15-28/card/out/phinix__SQLite.txt"
+   },
+   "best": {
+    "settings": "-O2 -march=knc",
+    "ratio": 1.0,
+    "exact": true,
+    "source": ".work/_shared/S15-28/card/out/phinix__SQLite.txt",
+    "seconds": 1.748356
+   },
+   "candidates": [
+    {
+     "settings": "-O2 -march=knc",
+     "ratio": 1.0,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/phinix__SQLite.txt"
+    },
+    {
+     "settings": "-mphinix",
+     "ratio": 1.0217,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/phinix__SQLite.txt"
+    },
+    {
+     "settings": "-mphinix -flto",
+     "ratio": 1.031,
+     "ratio_to_mphinix": 1.0091,
+     "ratio_of_minima_to_mphinix": 1.0127,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/lto__SQLite.txt",
+     "chained": "-O2 median x two paired ratios"
+    }
+   ]
+  },
+  "Q1/Q2": {
+   "o2": {
+    "seconds": 10.971248999999998,
+    "source": ".work/_shared/S15-28/card/out/phinix__Q1.txt and .work/_shared/S15-28/card/out/phinix__Q2.txt"
+   },
+   "mphinix": {
+    "seconds": 9.860441,
+    "ratio": 0.8988,
+    "ratio_of_minima": 0.8991,
+    "exact": true,
+    "source": ".work/_shared/S15-28/card/out/phinix__Q1.txt and .work/_shared/S15-28/card/out/phinix__Q2.txt"
+   },
+   "best": {
+    "settings": "-mphinix -flto",
+    "ratio": 0.8971,
+    "ratio_to_mphinix": 0.9982,
+    "ratio_of_minima_to_mphinix": 0.9997,
+    "exact": true,
+    "source": ".work/_shared/S15-28/card/out/lto__Q1.txt and .work/_shared/S15-28/card/out/lto__Q2.txt",
+    "chained": "-O2 median x two paired ratios",
+    "seconds": 9.84242500490407
+   },
+   "candidates": [
+    {
+     "settings": "-O2 -march=knc",
+     "ratio": 1.0,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/phinix__Q1.txt and .work/_shared/S15-28/card/out/phinix__Q2.txt"
+    },
+    {
+     "settings": "-mphinix",
+     "ratio": 0.8988,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/phinix__Q1.txt and .work/_shared/S15-28/card/out/phinix__Q2.txt"
+    },
+    {
+     "settings": "-mphinix -flto",
+     "ratio": 0.8971,
+     "ratio_to_mphinix": 0.9982,
+     "ratio_of_minima_to_mphinix": 0.9997,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/lto__Q1.txt and .work/_shared/S15-28/card/out/lto__Q2.txt",
+     "chained": "-O2 median x two paired ratios"
+    }
+   ]
+  },
+  "Q4": {
+   "o2": {
+    "seconds": 0.046572,
+    "source": ".work/_shared/S15-28/card/out/phinix__Q4.txt"
+   },
+   "mphinix": {
+    "seconds": 0.046428,
+    "ratio": 0.9969,
+    "ratio_of_minima": 1.0026,
+    "exact": true,
+    "source": ".work/_shared/S15-28/card/out/phinix__Q4.txt"
+   },
+   "best": {
+    "settings": "-mphinix --param=knc-threads-per-core=1",
+    "ratio": 0.9826,
+    "ratio_to_mphinix": 0.9856,
+    "ratio_of_minima_to_mphinix": 0.9973,
+    "exact": true,
+    "source": ".work/_shared/S15-28/card/out/tpc1__Q4.txt",
+    "chained": "-O2 median x two paired ratios",
+    "seconds": 0.0457594368
+   },
+   "candidates": [
+    {
+     "settings": "-O2 -march=knc",
+     "ratio": 1.0,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/phinix__Q4.txt"
+    },
+    {
+     "settings": "-mphinix",
+     "ratio": 0.9969,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/phinix__Q4.txt"
+    },
+    {
+     "settings": "-mphinix --param=knc-threads-per-core=1",
+     "ratio": 0.9826,
+     "ratio_to_mphinix": 0.9856,
+     "ratio_of_minima_to_mphinix": 0.9973,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/tpc1__Q4.txt",
+     "chained": "-O2 median x two paired ratios"
+    },
+    {
+     "settings": "-mphinix -fno-prefetch-loop-arrays",
+     "ratio": 0.9941,
+     "ratio_to_mphinix": 0.9972,
+     "ratio_of_minima_to_mphinix": 0.99,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/noprefetch__Q4.txt",
+     "chained": "-O2 median x two paired ratios"
+    }
+   ]
+  },
+  "Q6": {
+   "o2": {
+    "seconds": 0.004624,
+    "source": ".work/_shared/S15-28/card/out/phinix__Q6.txt"
+   },
+   "mphinix": {
+    "seconds": 0.004511,
+    "ratio": 0.9755,
+    "ratio_of_minima": 1.0292,
+    "exact": true,
+    "source": ".work/_shared/S15-28/card/out/phinix__Q6.txt"
+   },
+   "best": {
+    "settings": "-mphinix",
+    "ratio": 0.9756,
+    "exact": true,
+    "source": ".work/_shared/S15-28/card/out/phinix__Q6.txt",
+    "seconds": 0.004511
+   },
+   "candidates": [
+    {
+     "settings": "-O2 -march=knc",
+     "ratio": 1.0,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/phinix__Q6.txt"
+    },
+    {
+     "settings": "-mphinix",
+     "ratio": 0.9756,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/phinix__Q6.txt"
+    }
+   ]
+  },
+  "MilkyWay-Nbody": {
+   "o2": {
+    "seconds": 159.347548,
+    "source": ".work/_shared/S15-28/card/out/phinix__MilkyWay-Nbody.txt"
+   },
+   "mphinix": {
+    "seconds": 153.268376,
+    "ratio": 0.9618,
+    "ratio_of_minima": 0.9619,
+    "exact": true,
+    "source": ".work/_shared/S15-28/card/out/phinix__MilkyWay-Nbody.txt"
+   },
+   "best": {
+    "settings": "-mphinix -flto",
+    "ratio": 0.8786,
+    "ratio_to_mphinix": 0.9134,
+    "ratio_of_minima_to_mphinix": 0.9122,
+    "exact": true,
+    "source": ".work/_shared/S15-28/card/out/lto__MilkyWay-Nbody.txt",
+    "chained": "-O2 median x two paired ratios",
+    "seconds": 139.9953346384
+   },
+   "candidates": [
+    {
+     "settings": "-O2 -march=knc",
+     "ratio": 1.0,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/phinix__MilkyWay-Nbody.txt"
+    },
+    {
+     "settings": "-mphinix",
+     "ratio": 0.9618,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/phinix__MilkyWay-Nbody.txt"
+    },
+    {
+     "settings": "-mphinix -flto",
+     "ratio": 0.8786,
+     "ratio_to_mphinix": 0.9134,
+     "ratio_of_minima_to_mphinix": 0.9122,
+     "exact": true,
+     "source": ".work/_shared/S15-28/card/out/lto__MilkyWay-Nbody.txt",
+     "chained": "-O2 median x two paired ratios"
+    }
+   ]
+  }
+ }
+}

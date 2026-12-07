@@ -1,0 +1,17 @@
+{
+  "machine": "KNC 7120",
+  "state": {
+    "clock": "1.238 GHz",
+    "cores": 60,
+    "threads_per_core": 1,
+    "placement": "spread",
+    "pages": "huge"
+  },
+  "team": {"fork_join_seconds": 0, "imbalance_seconds": 0},
+  "startup_seconds": 0,
+  "io_seconds": 0,
+  "timing_boundary": "balanced steady-state region inside an existing team",
+  "assumptions": [
+    "The S11-06 case 3 useful-byte rate prices the complete triad at the selected operating state."
+  ]
+}

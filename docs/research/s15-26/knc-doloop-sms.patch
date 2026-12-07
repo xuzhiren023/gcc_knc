@@ -1,0 +1,85 @@
+diff --git a/gcc/config/i386/i386.opt b/gcc/config/i386/i386.opt
+index 0648534e4ed..d7d247f8e0f 100644
+--- a/gcc/config/i386/i386.opt
++++ b/gcc/config/i386/i386.opt
+@@ -1425,6 +1425,10 @@ KNC minimum row count of a nest, or trip count of a lone loop, for bounded indir
+ Target Joined UInteger Var(knc_indirect_prefetch_min_span_kib) Init(0) IntegerRange(0, 1048576) Param Optimization
+ KNC smallest span in KiB of the sampled first indices for bounded indirect prefetch to run (0, the default, selects the built-in value).
+ 
++mknc-doloop
++Target Var(ix86_knc_doloop) Init(0)
++KNC only: end counted loops with a decrement and branch (a doloop pattern), so that -fmodulo-sched can schedule them (default off).
++
+ mphinix
+ Target Driver RejectNegative Condition({defined (KNC_DRIVER_OPTIONS)})
+ KNC only: -O3 and the measured GCC-KNC defaults in one flag, with a banner and a progress bar on a terminal; IEEE semantics stay.
+diff --git a/gcc/config/i386/imci.md b/gcc/config/i386/imci.md
+index 7c202e07eee..a4091cb7118 100644
+--- a/gcc/config/i386/imci.md
++++ b/gcc/config/i386/imci.md
+@@ -2565,3 +2565,35 @@
+    vfnmsub231<knc_short_fp_suffix>\t%g2, %g1, %g0
+    vfnmsub213<knc_short_fp_suffix>\t%g3, %g2, %g0"
+   [(set_attr "type" "ssemuladd") (set_attr "mode" "XI")])
++
++;; S15-26: counted-loop end for KNC, behind -mknc-doloop (default off).
++;; GCC's modulo scheduler (modulo-sched.cc) only handles loops that end in a
++;; decrement-and-branch that doloop_condition_get recognizes.  KNC has no
++;; branch-on-count instruction, so this is the two-instruction form 3 of
++;; loop-doloop.cc (as Arm uses): a flag-setting subtract of one, then a jump
++;; if not zero.  Both are ordinary i386 instructions (*add<mode>_2, *jcc),
++;; so nothing new reaches register allocation and no jump needs a reload.
++(define_expand "doloop_end"
++  [(use (match_operand 0 "register_operand"))
++   (use (label_ref (match_operand 1)))]
++  "TARGET_KNC && ix86_knc_doloop"
++{
++  machine_mode mode = GET_MODE (operands[0]);
++  if (mode != SImode && mode != DImode)
++    FAIL;
++  rtx flags = gen_rtx_REG (CCZmode, FLAGS_REG);
++  rtx dec = gen_rtx_PLUS (mode, operands[0], constm1_rtx);
++  emit_insn (gen_rtx_PARALLEL
++	     (VOIDmode,
++	      gen_rtvec (2,
++			 gen_rtx_SET (flags,
++				      gen_rtx_COMPARE (CCZmode, dec,
++						       const0_rtx)),
++			 gen_rtx_SET (operands[0], copy_rtx (dec)))));
++  rtx cond = gen_rtx_NE (VOIDmode, flags, const0_rtx);
++  rtx label = gen_rtx_LABEL_REF (VOIDmode, operands[1]);
++  emit_jump_insn (gen_rtx_SET (pc_rtx,
++			       gen_rtx_IF_THEN_ELSE (VOIDmode, cond, label,
++						     pc_rtx)));
++  DONE;
++})
+diff --git a/gcc/modulo-sched.cc b/gcc/modulo-sched.cc
+index b908d0f1f2b..204ee5a64f8 100644
+--- a/gcc/modulo-sched.cc
++++ b/gcc/modulo-sched.cc
+@@ -344,7 +344,9 @@ doloop_register_get (rtx_insn *head, rtx_insn *tail)
+   if (!JUMP_P (tail))
+     return NULL_RTX;
+ 
+-  if (!targetm.code_for_doloop_end)
++  /* Ask whether the pattern is enabled, not only whether it exists: KNC's
++     doloop_end is behind a switch and never enabled for other x86.  */
++  if (!targetm.have_doloop_end ())
+     return NULL_RTX;
+ 
+   /* TODO: Free SMS's dependence on doloop_condition_get.  */
+@@ -357,8 +359,12 @@ doloop_register_get (rtx_insn *head, rtx_insn *tail)
+   else if (GET_CODE (XEXP (condition, 0)) == PLUS
+ 	   && REG_P (XEXP (XEXP (condition, 0), 0)))
+     {
+-      if (CONST_INT_P (XEXP (condition, 1))
+-	  && INTVAL (XEXP (condition, 1)) == -1)
++      /* The decrement is the addend of the PLUS.  The right-hand side of
++	 the condition is 1 for the two-instruction doloop forms, which
++	 doloop_condition_get returns as (ne (plus reg -1) 1); testing it
++	 against -1 rejected every such loop.  */
++      if (CONST_INT_P (XEXP (XEXP (condition, 0), 1))
++	  && INTVAL (XEXP (XEXP (condition, 0), 1)) == -1)
+ 	reg = XEXP (XEXP (condition, 0), 0);
+       else
+ 	return NULL_RTX;

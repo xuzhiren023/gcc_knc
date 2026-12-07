@@ -1,0 +1,1858 @@
+#!/usr/bin/env python3
+"""Shared-card runner; see docs/card-run.md. Fake transport never uses SSH.
+
+Turn-row protocol: before a multi-job benchmark window, append a ledger row with
+event=queued, project=gcc-knc, a unique jobId beginning claude-turn-, cores=[],
+timingValid=true, and queuedTime as an ISO-8601 timestamp with timezone. While
+live (age under three hours), that row keeps our benchmark turn ahead of foreign
+queues with later queuedTime values. Running jobs must still drain. Close the
+window by appending event=finish with the same jobId and project; ordinary
+round-robin yielding then resumes. A later turn row cannot jump an older queue.
+"""
+import argparse
+from collections import deque
+from datetime import datetime, timedelta, timezone
+import getpass
+import json
+import math
+import os
+from pathlib import Path
+import queue
+import re
+import shlex
+import subprocess
+import sys
+import threading
+import time
+import uuid
+import tempfile
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import card_dma
+
+
+ROOT = Path(__file__).resolve().parent.parent
+RUN_DIR = re.compile(r"/tmp/claude/claude-[0-9a-f]{32}\Z")
+REFUSED_EXIT, TIMEOUT_EXIT, INFRA_EXIT = 125, 124, 126
+MEMORY_BUDGET_MIB = 10240  # Owner, 2026-11-04: the other project rarely uses more than 7 GB.
+# Owner, 2026-11-10: in our exclusive turns the budget is MemFree less this margin; the 10 GiB
+# budget and the other project's cores apply only while one of its jobs runs.
+MEMORY_MARGIN_MIB = 1536
+CARD_MEMORY_MIB = 16384  # 7120P: 16 GB GDDR5, the most any one job can declare.
+# S9-14 (owner 2026-11-10, ADR-0012): run as a smaller card on our 7120P. Compute cores are the
+# card's cores less its OS core (3120: 57, 5110P: 60, 7120: 61, Intel product specifications),
+# so cores 0-55, 0-58 or 0-59 here. Memory is the card's usable memory (the 6 and 8 GB cards
+# less 0.5 GiB for the card OS); None means MemFree less MEMORY_MARGIN_MIB, as for any
+# exclusive job.
+PROFILE_CORES = {"3100": 56, "5100": 59, "7100": 60, "full": 60}
+PROFILE_MEMORY_MIB = {"3100": 5632, "5100": 7680, "7100": None, "full": None}
+PROFILE_HELP = ("run as that card would: its compute cores, and sampled resident plus swap memory. "
+                "A profile cannot stand in for the clock (1.1, 1.053, 1.238 GHz) or the memory "
+                "bandwidth per core (about 4.2, 5.3, 5.8 GB/s): fewer active cores each get more "
+                "bandwidth, so it is a fair test of correctness, memory size and core count, and "
+                "only a rough test of memory-bound speed")
+PROJECT = "gcc-knc"
+OWN_JOB = re.compile(r"claude-[0-9a-f]{32}\Z")
+STAGE_TIMEOUT = 120.0  # S5-04: no start row of ours stays open through a slow upload.
+# S15-82 (owner 2026-11-21): at a deadline, a step whose progress sample still changes over a probe window gets
+# grace in steps, up to GRACE_FACTOR times its limit; a stuck step, or one at the cap, is stopped as before.
+GRACE_FACTOR, PROBE_WINDOW = 2.0, 15.0
+# An SSH upload's limit follows its size: half the slowest upload rate in the S15-57 receipts (1.16 MiB/s,
+# a 7 MB pack), and at least a minute.
+UPLOAD_MIB_PER_SECOND, UPLOAD_FLOOR = 0.5, 60.0
+PACK_MAGIC = b"claude-pack 1\n"
+STAGING_RESERVED = {"claude-program", "claude-pin", "claude-watchdog.sh",
+                    "claude-pinned", "stdout", "stderr", "status", "claude-transfer",
+                    "claude-dma-active", "claude-pack", "memory-ready", "memory-report",
+                    "memory-error", "memory-monitor"}
+# S15-81 (owner 2026-11-20, S15-79 evidence): --pack runs compute-bound serial jobs one per core.
+PACK_MAX, PACK_JOBS_MAX = 30, 120
+MEMORY_PACK_MAX, MEMORY_PACK_CAP_MIB = 20, 4096
+MEMORY_PACK_BUDGET_MIB = PROFILE_MEMORY_MIB["3100"]  # S16-63 owner's footprint limit.
+SIDECAR_MEMORY_MIB, SIDECAR_TIMEOUT = 256, 30
+SIDECAR_OUTPUT_BYTES = 4096
+SIDECAR_OUTPUT_BLOCKS = SIDECAR_OUTPUT_BYTES // 512  # BusyBox ulimit -f counts 512-byte blocks
+PACK_NAME = re.compile(r"[A-Za-z0-9._+-]+\Z")
+
+
+# MPSS has no enabled memory controller (lead answer, S11-29). One persistent
+# awk reader samples the entire tree, retaining identities across reparenting.
+# Shell globbing lists PIDs without ls; only candidate descendants need stat.
+PROFILE_START = r'''
+start_job() {
+    guard_boot && [ -f claude-watchdog.sh ] && [ -x claude-pin ] || return 92
+    job_limit=$1; job_cpus=$2; shift 3
+    mkdir memory-monitor || return 92
+    : > stdout; : > stderr
+    (trap '' HUP; exec sh ./claude-watchdog.sh "$run_dir" "$boot_id" "$job_limit") \
+        > /dev/null 2>&1 < /dev/null &
+    (trap '' HUP
+     (while [ ! -f memory-ready ]; do usleep 10000 2>/dev/null || sleep 1; done
+      exec ./claude-pin "$job_cpus" 0 ./claude-program "$@") &
+     root=$!
+     # Isolate claude-pin's marker from the program's exec-success marker.
+     (cd memory-monitor && exec ../claude-pin 0 0 /bin/sh -c \
+         'cd .. && exec awk "$@"' memory-monitor \
+         -v root="$root" -v limit="$profile_memory_kib" -v boot="$boot_id" '
+     function identity(pid,    f,line,n,a) {
+         f="/proc/" pid "/stat"
+         n=(getline line < f); close(f)
+         if (n<=0) return ""
+         sub(/^.*\) /,"",line); split(line,a," ")
+         parent[pid]=a[2]; state[pid]=a[1]
+         return a[20]
+     }
+     function report(    line,a,f) {
+         f="/proc/self/stat"; getline line < f; close(f)
+         sub(/^.*\) /,"",line); split(line,a," ")
+         # Include reaped listing-shell/sleep CPU, in kernel clock ticks.
+         printf "%d %d %d %d\n", peakrss, peakmem, a[12]+a[13]+a[14]+a[15], exceeded > "memory-report"
+         close("memory-report")
+     }
+     BEGIN {
+         known[root]=identity(root)
+         while (1) {
+             f="/proc/sys/kernel/random/boot_id"; getline current < f; close(f)
+             if (current!=boot) exit 92
+             fullscan=(!sampled || iteration%10==0 || child_change)
+             if (fullscan) {
+             for (p in ids) delete ids[p]
+             cmd="printf \047%s\\n\047 /proc/[0-9]*"
+             while ((cmd | getline path)>0) {
+                 sub(/^.*\//,"",path); ids[path]=""
+                 # PIDs normally grow. A new low PID means wraparound:
+                 # from then on inspect every PID, preserving ancestry checks.
+                 if (path+0<root+0) {
+                     if (sampled && !(path in initial_low)) wrapped=1
+                     if (!sampled) initial_low[path]=1
+                 }
+             }
+             close(cmd)
+             for (p in ids)
+                 if (wrapped || p+0>=root+0) ids[p]=identity(p)
+             sampled=1
+             } else {
+                 for (p in known) ids[p]=identity(p)
+             }
+             # Discover grandchildren regardless of PID/directory ordering.
+             do {
+                 changed=0
+                 for (p in ids)
+                     if (ids[p]!="" && !(p in known) && parent[p] in known &&
+                         ids[parent[p]]==known[parent[p]]) {
+                         known[p]=ids[p]; changed=1
+                     }
+             } while (changed)
+             rss=0; swap=0; live=0; children=0
+             for (p in known) {
+                 if (ids[p]!=known[p] || ids[p]=="" || state[p]=="Z") {
+                     delete known[p]; continue
+                 }
+                 live++
+                 children++
+                 f="/proc/" p "/status"
+                 while ((getline line < f)>0) {
+                     split(line,a,/[ \t]+/)
+                     if (a[1]=="VmRSS:") rss+=a[2]
+                     if (a[1]=="VmSwap:") swap+=a[2]
+                 }
+                 close(f)
+             }
+             if (rss>peakrss) peakrss=rss
+             if (rss+swap>peakmem) peakmem=rss+swap
+             if (limit>0 && rss+swap>limit) exceeded=1
+             report()
+             child_change=(children!=previous_children)
+             previous_children=children
+             iteration++
+             if (exceeded) {
+                 f="/proc/sys/kernel/random/boot_id"; getline current < f; close(f)
+                 if (current!=boot) exit 92
+                 # Recheck start time immediately before signalling, including
+                 # descendants that changed cwd/executable or were reparented.
+                 for (p in known)
+                     if (identity(p)==known[p]) system("kill -KILL " p " 2>/dev/null")
+             }
+             if (!live) exit
+             print "ready" > "memory-ready"; close("memory-ready")
+             system("usleep 100000 2>/dev/null || sleep 1")
+         }
+     }') &
+     reader=$!
+     echo "$reader" > memory-monitor/pid  # S15-82: progress() leaves the monitor out
+     wait "$root"; code=$?
+     wait "$reader" || { code=126; echo failed > memory-error; }
+     printf '%s\n' "$code" > status) > stdout 2> stderr < /dev/null &
+}
+'''
+
+
+class Refused(OSError):
+    pass
+
+
+class TransportError(ConnectionError):
+    """Connection ended or exceeded its deadline, rather than a remote exit."""
+
+
+class OutputReadTimeout(TransportError):
+    """A fresh SSH child timed out while reading a chunk of program output."""
+
+
+def upload_limit(size):
+    return max(UPLOAD_FLOOR, size / 1048576 / UPLOAD_MIB_PER_SECOND)
+
+
+class Deadline:
+    """S15-82: a step's limit. expired() is True when the step must stop; .reason is then "stuck" or "cap"."""
+
+    def __init__(self, step, limit, sample, factor, events, finished=None):
+        self.step, self.limit, self.sample, self.events, self.finished = step, limit, sample, events, finished
+        self.start = time.monotonic()
+        self.end, self.cap, self.reason = self.start + limit, self.start + factor * limit, None
+
+    def expired(self):
+        now = time.monotonic()
+        if now < self.end:
+            return False
+        if now < self.cap:
+            window = min(PROBE_WINDOW, self.limit / 2)
+            before = self.sample()
+            time.sleep(min(window, self.cap - now))
+            after, now = self.sample(), time.monotonic()
+            if before == after and self.finished is not None and self.finished():
+                self.end = now + window  # It ended during the probe: let the caller collect it.
+                self.note("extended", now, "it ended during the probe", grant_seconds=round(window, 3))
+                return False
+            if before == after:
+                self.reason = "stuck"
+            elif now < self.cap:
+                grant = min(max(window, self.limit / 4), self.cap - now)
+                self.end = now + grant
+                self.note("extended", now, "still progressing; %.0f s more" % grant, grant_seconds=round(grant, 3))
+                return False
+        self.reason = self.reason or "cap"
+        if self.cap > self.start + self.limit:  # Without grace (factor 1) nothing is logged.
+            self.note(self.reason, now, "stopped: " + self.reason)
+        return True
+
+    def note(self, event, now, text, **extra):
+        self.events.append(dict(step=self.step, event=event, after_seconds=round(now - self.start, 3),
+                                limit_seconds=self.limit, cap_seconds=round(self.cap - self.start, 3), **extra))
+        print("card_run: %s deadline after %.0f s (limit %.0f s, cap %.0f s): %s" %
+              (self.step, now - self.start, self.limit, self.cap - self.start, text), file=sys.stderr)
+
+
+def staging_name(name):
+    if not name or name in (".", "..") or any(c in name for c in ("/", "\\", "\0")):
+        raise Refused("unsafe staging filename: %r" % name)
+    return name
+
+
+def watchdog_bytes(sidecar=False):
+    scope = br'''
+if [ "$#" = 4 ]; then
+    case "$4" in w.*) ;; *) exit 92 ;; esac
+    case "$4" in *[!w.0-9]*) exit 92 ;; esac
+    slot=$4
+    guard_boot() {
+        guard_dir sidecars && check_boot || return 92
+        physical_run_dir=$physical_run_dir/sidecars/$slot
+    }
+    cd sidecars || exit 92
+    # The pack shell writes end.SLOT when its sidecar finishes; poll so no sleep outlives it.
+    begin=$(date +%s)
+    while [ "$(($(date +%s) - begin))" -lt "$3" ] && [ ! -e "end.$slot" ]; do
+        sleep 1 || exit 95
+    done
+    [ ! -e "end.$slot" ] || exit 0
+    [ ! -d "$slot" ] || stop_owned
+    exit $?
+fi
+''' if sidecar else b""
+    remote = (ROOT / "tools/card_run_remote.sh").read_bytes().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+    return (remote + b'\nrun_dir=$1\nboot_id=$2\n'
+            b'printf claude-watchdog > /proc/self/comm\nguard_boot || exit 92\n' + scope +
+            b'sleep "$3" || exit 95\ncleanup\n')
+
+
+def check_staging(program, files, max_stage_mib, overhead, packed=False):
+    if not isinstance(max_stage_mib, int) or isinstance(max_stage_mib, bool) or max_stage_mib <= 0:
+        raise Refused("maxStageMiB must be a positive integer")
+    names = set(STAGING_RESERVED) | ({"claude-unpack"} if packed else set())
+    for path in files:
+        name = staging_name(path.name)
+        if packed and "\n" in name:
+            raise Refused("pack entry names cannot contain a newline: %r" % name)
+        if name in names:
+            raise Refused("duplicate or reserved staging filename: " + name)
+        names.add(name)
+    total = overhead
+    for path in [Path(program)] + files:
+        if not path.is_file():
+            raise Refused("staged input is not a regular file: %s" % path)
+        total += path.stat().st_size
+    if total > max_stage_mib * 1024 * 1024:
+        raise Refused("total staged size exceeds maxStageMiB (%s)" % max_stage_mib)
+
+
+def pack_stream(entries):
+    """One stream for tools/claude-unpack.c: per file "<600|700> <size> <name>\\n", then its bytes."""
+    parts = [PACK_MAGIC]
+    for name, data in entries:
+        mode = b"700" if data.startswith(b"\x7fELF") else b"600"
+        parts += [mode, b" %d " % len(data), staging_name(name).encode("utf8"), b"\n", data]
+    parts.append(b"end %d\n" % len(entries))
+    return b"".join(parts)
+
+
+def pack_manifest(path, *, sidecar=False):
+    """Read the homogeneous class and names from NAME|CLASS|PROGRAM ARGS|LINKS lines."""
+    text = Path(path).read_text(encoding="utf8")
+    names, pack_class = [], None
+    if text.count("\n") > PACK_JOBS_MAX:
+        raise Refused("a pack manifest holds at most %d jobs" % PACK_JOBS_MAX)
+    for line in (text[:-1] if text.endswith("\n") else text).split("\n"):
+        fields = line.split("|")
+        if (len(fields) != 4 or "\r" in line or not PACK_NAME.fullmatch(fields[0]) or fields[0] in names
+                or not fields[2].strip()):
+            raise Refused("pack manifest line is not NAME|CLASS|PROGRAM ARGS|LINKS with a unique name: %r" % line)
+        if fields[1] not in ("compute", "memory"):
+            raise Refused("job %s has unsupported pack class %r" % (fields[0], fields[1]))
+        if pack_class is not None and fields[1] != pack_class:
+            raise Refused("a pack manifest must contain one class")
+        if sidecar and any(len(parts) != 2 or any(not PACK_NAME.fullmatch(p) or p in (".", "..")
+                                                   for p in parts)
+                           for parts in (link.split(":") for link in fields[3].split())):
+            raise Refused("sidecar links must use staged basenames: %r" % fields[3])
+        pack_class = fields[1]
+        names.append(fields[0])
+    return pack_class, names
+
+
+def pack_results(text):
+    """tools/card_pack.sh output by name: (status, start, end, output, peak KiB)."""
+    found, name, start, out = {}, None, None, []
+    for line in text.splitlines(keepends=True):
+        begin = re.fullmatch(r"PACK begin (\S+) cpu=\d+ start=(\d+)", line.rstrip())
+        end = re.fullmatch(r"PACK end (\S+) status=(\d+) end=(\d+)(?: peak=(\d+))?", line.rstrip())
+        if begin:
+            name, start, out = begin[1], int(begin[2]), []
+        elif end and end[1] == name:
+            peak = int(end[4]) if end[4] is not None else None
+            found[name], name = (int(end[2]), start, int(end[3]), "".join(out), peak), None
+        elif name is not None:
+            out.append(line)
+    return found
+
+
+def sidecar_results(data):
+    """Read complete slot reports, including when a separate SSH read times out."""
+    reports = {}
+    while data:
+        header, newline, data = data.partition(b"\n")
+        fields = header.replace(b".", b" ", 1).split()
+        if not newline or len(fields) != 6 or not all(x.isdigit() for x in fields):
+            break
+        wave, slot, status, start, end, size = map(int, fields)
+        if size > min(len(data), SIDECAR_OUTPUT_BYTES):
+            break
+        reports[wave, slot] = (status, start, end, data[:size].decode("utf8", "replace"))
+        data = data[size:]
+    return reports
+
+
+class StdoutCopy:
+    """--pack: the card's output still reaches our stdout, and run() keeps a copy to split by job."""
+
+    def __init__(self, stream):
+        self.stream, self.data, self.buffer = stream, bytearray(), self
+
+    def write(self, data):
+        if isinstance(data, str):
+            return self.stream.write(data)
+        self.data += data
+        return self.stream.buffer.write(data)
+
+    def flush(self):
+        self.stream.flush()
+
+
+def staged_files(files, file_list, root=ROOT):
+    """--file paths as given, --file-list lines under this checkout; a relative .work/_shared/ path missing
+    there comes from the main checkout, so a ticket worktree's card_run stages shared files (S15-81)."""
+    def find(path, first):
+        shared = path.parts[:2] == (".work", "_shared")
+        return first if path.is_absolute() or first.exists() or not shared else main_root(root) / path
+    paths = [find(Path(path), Path(path)) for path in files]
+    if file_list is not None:
+        lines = Path(file_list).read_text(encoding="utf8").split("\n")
+        paths += [find(Path(line.rstrip("\r")), Path(root) / line.rstrip("\r"))
+                  for line in lines if line.rstrip("\r")]
+    return paths
+
+
+def inside(path, directory):
+    return isinstance(path, str) and (path == directory or path.startswith(directory + "/"))
+
+
+def main_root(root):
+    # Project worktrees live at <main>/.work/<ticket>, like storage.main_root's
+    # fallback. Both main and every ticket must contend on this one state file.
+    root = Path(root).resolve()
+    return root.parent.parent if root.parent.name == ".work" else root
+
+
+RECEIPT_DIR = main_root(ROOT) / ".work/_state/card"
+
+
+def retain_receipt(result):
+    RECEIPT_DIR.mkdir(parents=True, exist_ok=True)
+    path = RECEIPT_DIR / (result["job_id"] + ".json")
+    path.write_text(json.dumps(result, sort_keys=True) + "\n", encoding="utf8")
+    receipts = []
+    for candidate in RECEIPT_DIR.glob("claude-*.json"):
+        try:
+            receipts.append((candidate.stat().st_mtime_ns, candidate.name, candidate))
+        except FileNotFoundError:
+            continue  # Another runner may have pruned it already.
+    for _, _, candidate in sorted(receipts, reverse=True)[200:]:
+        candidate.unlink(missing_ok=True)
+
+
+def default_lock(root):
+    return main_root(root) / ".work/_state/card.lock"
+
+
+def foreign_processes(snapshot, run_dir, baseline_names):
+    baseline_names = set(baseline_names) | {
+        "init", "sshd", "udevd", "getty", "klogd", "syslogd", "portmap", "coi_daemon"
+    }
+    directories = [run_dir]
+    if snapshot.get("physical_run_dir"):
+        directories.append(snapshot["physical_run_dir"])
+    processes = snapshot["processes"]
+    # Ours: the control shell's children (never listed themselves), processes in the run
+    # directory, and every descendant of either, whatever exe and cwd it shows.
+    ours = {str(pid) for pid in snapshot.get("own_pids", ())} | {
+        str(p.get("pid")) for p in processes
+        if any(inside(p.get(field), directory) for directory in directories for field in ("exe", "cwd"))}
+    while True:
+        children = {str(p.get("pid")) for p in processes if str(p.get("ppid")) in ours} - ours
+        if not children:
+            break
+        ours |= children
+    return [p for p in processes
+               if str(p.get("pid")) not in ours
+               and str(p.get("pid")) != "2" and str(p.get("ppid")) != "2"
+               and (not p.get("name") or p["name"] not in baseline_names)]
+
+
+def read_ledger(path):
+    # Never repair/truncate another agent's ledger, including malformed lines.
+    return [json.loads(line) for line in Path(path).read_text(encoding="utf8").splitlines()]
+
+
+def append_ledger(path, record):
+    # One append syscall per complete JSON line, on the shared local filesystem.
+    data = (json.dumps(record, sort_keys=True) + "\n").encode("utf8")
+    fd = os.open(str(path), os.O_WRONLY | os.O_APPEND)
+    try:
+        if os.write(fd, data) != len(data):
+            raise OSError("short ledger append")
+    finally:
+        os.close(fd)
+
+
+def active_jobs(lines):
+    active = {}
+    for line in lines:
+        if line.get("event") in ("start", "queued"):
+            active[ledger_job_id(line)] = line
+        elif line.get("event") in ("finish", "end", "superseded"):
+            active.pop(ledger_job_id(line), None)
+    now = datetime.now(timezone.utc)
+    return {key: row for key, row in active.items()
+            if row.get("event") != "queued" or live_queue(row, now)}
+
+
+def live_queue(row, now):
+    if row.get("timingValid") is not True:
+        return False
+    try:
+        age = now - datetime.fromisoformat(row["queuedTime"].replace("Z", "+00:00"))
+        return timedelta(0) <= age < timedelta(hours=3)
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
+def ledger_job_id(line):
+    # Read old runner history without rewriting it; all new lines use jobId.
+    return line["jobId"] if "jobId" in line else line["job_id"]
+
+
+def is_ours(job):
+    """Tagged rows, or legacy rows (no project) with one of our job IDs; PhiWeather rows are not ours."""
+    if "project" in job:
+        return job["project"] == PROJECT
+    return bool(OWN_JOB.fullmatch(str(job.get("jobId", job.get("job_id", "")))))
+
+
+def refuse_if_timed_job_open(active):
+    """S5-04: a timed whole-card job of another project or agent is spoiled by any job of ours."""
+    for job in active.values():
+        if job.get("event") != "queued" and not is_ours(job) and job.get("timingValid") is True:
+            raise Refused("timed job %s is open until %s; not staging"
+                          % (ledger_job_id(job), job.get("expectedEnd")))
+
+
+def cpu_binding(cpuinfo):
+    mapping = {}
+    for block in cpuinfo.strip().split("\n\n"):
+        fields = dict(line.split(":", 1) for line in block.splitlines() if ":" in line)
+        fields = {key.strip(): value.strip() for key, value in fields.items()}
+        if "processor" in fields and "core id" in fields:
+            core = int(fields["core id"])
+            if 0 <= core <= 59:
+                mapping[int(fields["processor"])] = core
+    if not mapping:
+        raise Refused("no CPUs mapped to physical cores 0-59")
+    return mapping
+
+
+def run(program, argv, *, lock_path, external_locks, baseline_names, timeout,
+        transport_timeout, receipt_path, transport, ledger_path, memory_mb=None,
+        monotonic=time.monotonic, files=(), max_stage_mib=64, packed=False, stage_timeout=STAGE_TIMEOUT,
+        threads=None, cores=None, benchmark=False, profile=None, pack=None, pack_memory_mib=None,
+        sidecar=None, sidecar_memory_mib=SIDECAR_MEMORY_MIB, sidecar_timeout=SIDECAR_TIMEOUT, sidecar_files=()):
+    result = dict(result_class="infrastructure", exit_code=INFRA_EXIT,
+                  program_exit_code=None, boot_id_before=None, boot_id_after=None,
+                  card_minutes=0.0, detail="", foreign_processes=[], overlapping_jobs=[],
+                  reaped=[], stale_kept=[], skipped_processes=[])
+    if sidecar is not None:
+        result["sidecar_pack"] = Path(sidecar).name  # lets the queue tie this receipt to its claim (S16-227)
+    result["transfers"] = getattr(transport, "transfers", [])
+    if hasattr(transport, "deadlines"):
+        result["deadlines"] = transport.deadlines  # S15-82: upload rates, grace and stop reasons
+    session, acquired, execution_started, execution_finished = None, False, False, False
+    job_id = "claude-" + uuid.uuid4().hex
+    run_dir = "/tmp/claude/" + job_id
+    result.update(job_id=job_id, run_dir=run_dir, memory_mb=memory_mb, profile=profile)
+    if profile is not None:
+        result.update(profile_memory_limit_mib=PROFILE_MEMORY_MIB.get(profile),
+                      peak_resident_kib=None, peak_memory_kib=None, monitor_cpu_ticks=None)
+    recorded, card_fault, ledger_offset = False, False, 0
+    admission_lock = None
+    overlaps = set()
+    cpuinfo = None
+    queued = False
+    refused_sandbox = False
+    pack_jobs, children, card_output = None, [], None
+    pack_cap, pack_reservation = None, None
+    sidecar_jobs, sidecar_output, sidecar_error = [], {}, None
+    sidecar_path, alone_files = sidecar, None
+
+    def drop_sidecar(reason):
+        # S16-227: a refusal caused only by the sidecar drops it; the main job goes on in this attempt.
+        nonlocal sidecar, sidecar_jobs, files
+        result["sidecar_dropped"] = reason
+        sidecar, sidecar_jobs, files = None, [], alone_files
+    sidecar_wait, sidecar_budget, sidecar_deadline, sidecar_seconds = 0, 0, None, 0
+
+    def failure(kind, code, detail):
+        result.update(result_class=kind, exit_code=code, detail=str(detail))
+
+    def finish_sidecars():
+        nonlocal sidecar_deadline, sidecar_output, sidecar_error, sidecar_seconds
+        if sidecar_deadline is not None:
+            before = monotonic()
+            stop = result["result_class"] != "program" or result["exit_code"] != 0 or sidecar_error is not None
+            try:
+                limit = transport_timeout if stop else max(transport_timeout, sidecar_deadline - before)
+                sidecar_output = sidecar_results(session.read_sidecar(timeout=limit, stop=stop))
+                if not stop and len(sidecar_output) < len(sidecar_jobs):
+                    sidecar_error = "sidecar wait expired"
+            except (OSError, subprocess.TimeoutExpired) as error:
+                sidecar_error = str(error)
+            except KeyboardInterrupt:
+                sidecar_error = "host interrupted during sidecar collection"
+            finally:
+                sidecar_deadline = None
+                sidecar_seconds = monotonic() - before
+
+    def snapshot():
+        nonlocal card_fault, cpuinfo
+        snap = session.snapshot(timeout=transport_timeout, include_cpuinfo=cpuinfo is None)
+        boot = snap.get("boot_id")
+        if not isinstance(boot, str) or not boot.strip():
+            raise OSError("unknown boot ID; cannot establish card state")
+        result["boot_id_after"] = boot
+        if result["boot_id_before"] is None:
+            result["boot_id_before"] = boot
+        elif result["boot_id_before"] != boot:
+            card_fault = True
+            raise OSError("card boot ID changed; no signalling or cleanup permitted")
+        # CPU topology belongs to the established boot. Preserve it through
+        # admission waits and the one cleanup reconnect; memory stays fresh.
+        if cpuinfo is None:
+            cpuinfo = snap["cpuinfo"]
+        else:
+            snap["cpuinfo"] = cpuinfo
+        for process in foreign_processes(snap, run_dir, baseline_names):
+            if process not in result["foreign_processes"]:
+                result["foreign_processes"].append(process)
+        for skipped in snap.get("skipped_processes", []):
+            if skipped not in result["skipped_processes"]:
+                result["skipped_processes"].append(skipped)
+        return snap
+
+    def refuse_foreign_workload(snap):
+        if benchmark:
+            names = sorted({str(process.get("name") or "unknown")
+                            for process in foreign_processes(snap, run_dir, baseline_names)})
+            if names:
+                raise Refused("foreign workload running: " + ", ".join(names))
+
+    try:
+        username = os.environ.get("USERNAME") or getpass.getuser()
+        # Engineer sessions, Codex or Claude (owner, 2026-11-07), never start card jobs.
+        if username.startswith("CodexSandbox") or os.environ.get("PM_ROLE") == "engineer":
+            refused_sandbox = True
+            raise Refused("card jobs are lead-only; leave the binaries for the lead")
+        dma_latch = getattr(transport, "dma_latch", None)
+        if dma_latch is not None and dma_latch.exists():
+            raise Refused("DMA cleanup unresolved; lead must inspect " + str(dma_latch))
+        if any(not math.isfinite(n) or n <= 0 for n in (timeout, transport_timeout)):
+            raise ValueError("limits must be finite and positive")
+        if sidecar is not None:
+            if benchmark:
+                raise Refused("--benchmark cannot be combined with --sidecar")
+            if pack is not None or profile is not None:
+                raise Refused("--sidecar needs a main program without --pack or --profile")
+            if threads is None and cores is None:
+                raise Refused("--sidecar needs the main job to declare --threads or --cores")
+            if (type(sidecar_memory_mib) is not int or not 1 <= sidecar_memory_mib <= MEMORY_PACK_CAP_MIB
+                    or type(sidecar_timeout) is not int or sidecar_timeout < 1):
+                raise Refused("invalid sidecar memory cap or watchdog timeout")
+            sidecar = Path(sidecar)
+            _, sidecar_jobs = pack_manifest(sidecar, sidecar=True)
+            sidecar_reservation = len(sidecar_jobs) * sidecar_memory_mib
+            if len(sidecar_jobs) > MEMORY_PACK_MAX or sidecar_reservation > MEMORY_PACK_BUDGET_MIB:
+                raise Refused("sidecar needs at most %d jobs and %d MiB of caps"
+                              % (MEMORY_PACK_MAX, MEMORY_PACK_BUDGET_MIB))
+        threads = 1 if threads is None else threads
+        if profile is not None:
+            if profile not in PROFILE_CORES:
+                raise Refused("profile must be one of " + ", ".join(PROFILE_CORES))
+            if cores is not None:
+                raise Refused("a profile sets its own cores; cannot combine with explicit cores")
+            memory_mb = PROFILE_MEMORY_MIB[profile]
+        if memory_mb is not None and (not isinstance(memory_mb, int) or isinstance(memory_mb, bool)
+                                      or not 0 < memory_mb <= CARD_MEMORY_MIB):
+            raise Refused("memory limit must be 1..%d MB (the card's memory)" % CARD_MEMORY_MIB)
+        if not isinstance(threads, int) or isinstance(threads, bool) or not 1 <= threads <= 240:
+            raise Refused("threads must be an integer from 1 through 240")
+        if cores is not None:
+            if (not cores or any(not isinstance(c, int) or isinstance(c, bool) or not 0 <= c < 60
+                                 for c in cores) or len(set(cores)) != len(cores)):
+                raise Refused("cores must be a nonempty list of distinct physical cores 0-59")
+            if benchmark:
+                raise Refused("benchmark takes all cores; cannot combine with explicit cores")
+        files = [Path(path) for path in files]
+        if sidecar is not None:
+            if "sidecars" in {Path(f).name for f in [*files, *sidecar_files, sidecar]}:
+                raise Refused("sidecars is a reserved staging name with --sidecar")
+            alone_files = list(files)  # the main job's own files; --sidecar-file inputs go only with the sidecar
+            staged = {f.name: f for f in files}
+            conflict = None
+            for f in map(Path, sidecar_files):
+                if staged.setdefault(f.name, f).resolve() != f.resolve():
+                    conflict = f.name
+                elif f.resolve() not in {x.resolve() for x in files}:
+                    files = [*files, f]
+            if conflict is not None:  # the entries would run against another file: the sidecar goes, the main stays
+                drop_sidecar("--sidecar-file %s has the name of a different staged file" % conflict)
+            else:
+                files.extend([sidecar, ROOT / "tools/card_pack.sh"])
+        elif sidecar_files:
+            raise Refused("--sidecar-file requires --sidecar")
+        if pack_memory_mib is not None and pack is None:
+            raise Refused("--pack-memory-mib requires a memory pack")
+        if pack is not None:
+            if not benchmark or profile is not None or threads != 1:
+                raise Refused("--pack runs inside one exclusive --benchmark job, without a profile or threads")
+            if not isinstance(pack, int) or isinstance(pack, bool) or not 1 <= pack <= PACK_MAX:
+                raise Refused("--pack takes 1 to %d slots" % PACK_MAX)
+            pack_class, pack_jobs = pack_manifest(program)
+            files.append(Path(program))
+            program, argv = ROOT / "tools/card_pack.sh", [Path(program).name]
+            if pack_class == "memory":
+                if pack > MEMORY_PACK_MAX:
+                    raise Refused("a memory pack takes at most %d slots" % MEMORY_PACK_MAX)
+                default_cap = min(MEMORY_PACK_CAP_MIB, MEMORY_PACK_BUDGET_MIB // pack)
+                pack_cap = default_cap if pack_memory_mib is None else pack_memory_mib
+                if (not isinstance(pack_cap, int) or isinstance(pack_cap, bool)
+                        or not 1 <= pack_cap <= MEMORY_PACK_CAP_MIB):
+                    raise Refused("--pack-memory-mib must be 1..%d MiB" % MEMORY_PACK_CAP_MIB)
+                pack_reservation = pack * pack_cap
+                if pack_reservation > MEMORY_PACK_BUDGET_MIB:
+                    raise Refused("memory pack caps total %d MiB, above the %d MiB footprint limit"
+                                  % (pack_reservation, MEMORY_PACK_BUDGET_MIB))
+                argv[:0] = ["--memory-mib", str(pack_cap)]
+            elif pack_memory_mib is not None:
+                raise Refused("--pack-memory-mib requires a memory pack")
+        overhead = getattr(transport, "stage_overhead", lambda **kwargs: 0)
+        try:
+            check_staging(program, files, max_stage_mib, overhead(**({"packed": True} if packed else {}),
+                          **({"sidecar": True} if sidecar is not None else {})), packed)
+        except Refused as error:
+            if sidecar is None:
+                raise
+            # A refusal of the main job alone stays a refusal; only a sidecar that does not fit is dropped.
+            check_staging(program, alone_files, max_stage_mib, overhead(**({"packed": True} if packed else {})), packed)
+            drop_sidecar(str(error))
+        read_ledger(ledger_path)  # Required before any connection/job.
+        lock_path = Path(lock_path).absolute()
+        if lock_path.resolve() != default_lock(ROOT):
+            lock_path.parent.resolve().relative_to(ROOT.resolve())
+        # O_EXCL is intentional: stale locks require an owner's intervention.
+        try:
+            fd = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        except FileExistsError:
+            raise Refused("own lock present: %s" % lock_path)
+        acquired = True
+        os.close(fd)
+        # Mandatory for all our invocations sharing this ledger, even if callers
+        # override their local --lock. Other agents never need to take this lock.
+        candidate = Path(ledger_path).resolve().parent / "claude-admission.lock"
+        try:
+            fd = os.open(str(candidate), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        except FileExistsError:
+            raise Refused("our ledger admission lock present: %s" % candidate)
+        admission_lock = candidate
+        os.close(fd)
+        if not benchmark:
+            refuse_if_timed_job_open(active_jobs(read_ledger(ledger_path)))
+        session = transport.connect(run_dir, timeout=transport_timeout)
+        deadline = monotonic() + timeout
+        declared_mb = pack_reservation if pack_reservation is not None else memory_mb
+        while True:
+            snap = snapshot()
+            refuse_foreign_workload(snap)
+            # Transports may report known unavailability. SSH establishes actual
+            # affinity at execution, via claude-pin and its completion marker.
+            if snap.get("pinning") is False:
+                raise Refused("CPU pinning unavailable; refusing unpinned job")
+            topology = cpu_binding(snap["cpuinfo"])
+            lines = read_ledger(ledger_path)
+            active = active_jobs(lines)
+            active.pop(job_id, None)  # Our queue is replaced by our start, never a reservation.
+            if not benchmark:
+                refuse_if_timed_job_open(active)  # Their chain may start while we wait for memory.
+            foreign_queues = [j for j in active.values()
+                              if j.get("event") == "queued" and not is_ours(j)]
+            foreign_queue = bool(foreign_queues)
+            first_foreign_queue = min((datetime.fromisoformat(j["queuedTime"].replace("Z", "+00:00"))
+                                       for j in foreign_queues), default=None)
+            # active_jobs has already removed closed and non-live queues.
+            own_turn = first_foreign_queue is not None and any(
+                j.get("event") == "queued" and j.get("project") == PROJECT
+                and str(j.get("jobId", "")).startswith("claude-turn-") and j.get("cores") == []
+                and datetime.fromisoformat(j["queuedTime"].replace("Z", "+00:00")) < first_foreign_queue
+                for j in active.values())
+            last_timed = next((j for j in reversed(lines) if j.get("event") in ("finish", "end")
+                               and j.get("timingValid") is True), None)
+            their_turn = (benchmark and foreign_queue and not own_turn
+                          and last_timed is not None and is_ours(last_timed))
+            # Job queues do not reserve cores: running jobs must drain even
+            # when an open turn row keeps our multi-job window.
+            running = [j for j in active.values() if j.get("event") == "start"]
+            shared = any(not is_ours(j) for j in running)
+            occupied = {c for j in (running if benchmark else active.values())
+                        for c in j.get("cores", [])}
+            available = [c for c in range(59, -1, -1) if c not in occupied
+                         and sum(value == c for value in topology.values()) == 4]
+            fixed = (list(range(PROFILE_CORES[profile])) if profile is not None
+                     else None if benchmark else cores)
+            selected = (list(fixed) if fixed is not None else list(range(60)) if benchmark
+                        else available[:math.ceil(threads / 4)])
+            core_ready = (not running and all(c in available for c in selected) if benchmark else
+                          not foreign_queue and (fixed is not None or len(selected) >= math.ceil(threads / 4))
+                          and all(c in available for c in selected))
+            reserved = sum(int(j.get("memoryLimitMiB", j.get("memory_mb", 7 * 1024)) or 0)
+                           for j in active.values() if is_ours(j) and j.get("event") != "queued")
+            free = dict(line.split(":", 1) for line in snap["meminfo"].splitlines() if ":" in line)
+            free_kb = int(free["MemFree"].split()[0])
+            budget = MEMORY_BUDGET_MIB if shared else free_kb // 1024 - MEMORY_MARGIN_MIB
+            unlimited = declared_mb is None and not shared
+            job_memory = (declared_mb if declared_mb is not None else
+                          128 if shared else 0)
+            memory_ready = (budget > 0 if unlimited else
+                            job_memory > 0 and reserved + job_memory <= budget
+                            and free_kb - job_memory * 1024 >= MEMORY_MARGIN_MIB * 1024)
+            if pack_reservation is not None and not running and not their_turn and not memory_ready:
+                raise Refused("memory admission: pack needs %d MiB, exclusive budget is %d MiB"
+                              % (pack_reservation, budget))
+            if core_ready and memory_ready and not their_turn:
+                if sidecar is not None:
+                    spare = sorted(set(available) - set(selected))[:len(sidecar_jobs)]
+                    required = job_memory + sidecar_reservation
+                    if not spare:
+                        drop_sidecar("sidecar needs a spare core outside the main job")
+                    elif reserved + required > budget or free_kb < (required + MEMORY_MARGIN_MIB) * 1024:
+                        drop_sidecar("memory admission: sidecar caps do not fit beside the main job")
+                if sidecar is not None:
+                    slots = [min(cpu for cpu, core in topology.items() if core == c and cpu != 0)
+                             for c in spare]
+                    sidecar_wait = math.ceil(len(sidecar_jobs) / len(slots)) * (sidecar_timeout + 5)
+                    # The remote read ends tt + 5 s before its SSH timeout, so the host waits that much longer.
+                    sidecar_budget = sidecar_wait + 2 * transport_timeout + 5
+                mapping = {cpu: core for cpu, core in topology.items() if core in selected}
+                # S9-23 (owner 2026-11-10): an exclusive job with no declared limit gets no
+                # RLIMIT_AS; the admission check above still ran on MemFree and the margin.
+                memory_mb = result["memory_mb"] = (None if unlimited else job_memory)
+                break
+            if benchmark and not queued:
+                append_ledger(ledger_path, dict(agent="claude", project=PROJECT, jobId=job_id,
+                              event="queued", timingValid=True, cores=list(range(60)),
+                              queuedTime=datetime.now(timezone.utc).isoformat()))
+                queued = True
+            if monotonic() >= deadline:
+                reason = ("their turn" if their_turn else "memory admission" if not memory_ready
+                          else "core admission")
+                raise Refused(reason + " wait expired; job was not staged")
+            time.sleep(min(1.0, deadline - monotonic()))
+        result.update(session.reap_stale(result["boot_id_before"], timeout=transport_timeout))
+        now = datetime.now(timezone.utc)
+        ledger_offset = len(lines)
+        # Overlap means another job running: not a queue row, nor our own turn reservation.
+        overlaps.update(key for key, job in active.items() if job.get("event") == "start")
+        # A timed job keeps the whole card to itself even when its profile uses fewer cores.
+        ledger_job = dict(agent="claude", project=PROJECT, jobId=job_id,
+                          cores=(list(range(60)) if benchmark else sorted(set(mapping.values()) | set(spare))
+                                if sidecar is not None else sorted(set(mapping.values()))),
+                          logicalCpus=sorted(set(mapping) | (set(slots) if sidecar is not None else set())),
+                          profile=profile,
+                          memoryLimitMiB=(memory_mb + sidecar_reservation
+                                          if sidecar is not None and memory_mb is not None else memory_mb),
+                          startTime=now.isoformat(),
+                          expectedEnd=(now + timedelta(seconds=timeout + sidecar_wait)).isoformat(), timingValid=benchmark)
+        append_ledger(ledger_path, dict(ledger_job, event="start"))
+        recorded = True
+        if pack_jobs is not None:
+            # Slot i on core i*60/K, on one logical CPU that is never CPU 0 (the card OS's).
+            k = min(pack, len(pack_jobs))
+            slots = [(core, min(cpu for cpu, c in topology.items() if c == core and cpu != 0))
+                     for core in (i * 60 // k for i in range(k))]
+            argv = argv + [str(cpu) for _, cpu in slots]
+            for j, name in enumerate(pack_jobs):
+                core, cpu = slots[j % k]
+                children.append(dict(agent="claude", project=PROJECT, jobId="claude-" + uuid.uuid4().hex,
+                                     parentJobId=job_id, packName=name, cores=[core], logicalCpus=[cpu],
+                                     memoryLimitMiB=pack_cap, profile=None, startTime=now.isoformat(),
+                                     expectedEnd=ledger_job["expectedEnd"], timingValid=True))
+                if pack_cap is not None:
+                    children[-1].update(packClass="packed_memory", peakMemoryKiB=None)
+                append_ledger(ledger_path, dict(children[-1], event="start"))
+        queued = False  # The start event closes the queued event with the same jobId.
+        result["cpus"] = sorted(mapping)
+        staging_started = monotonic()
+        if sidecar is not None:
+            session.sidecar = True
+        session.stage(run_dir, program, timeout=transport_timeout,
+                      **({"files": files} if files else {}), **({"packed": True} if packed else {}))
+        # S15-82: uploads have their own size-based limits; the stage limit covers the rest.
+        if monotonic() - staging_started - getattr(session, "upload_seconds", 0.0) > stage_timeout:
+            raise OSError("staging took longer than %g s; stopped" % stage_timeout)
+        snap = snapshot()
+        refuse_foreign_workload(snap)
+        if sidecar is not None:
+            launched = monotonic()
+            try:
+                session.start_sidecar(sidecar.name, slots, memory_mib=sidecar_memory_mib, timeout=sidecar_timeout)
+                result["overlapping"] = "sidecar"
+            except (OSError, subprocess.TimeoutExpired) as error:
+                sidecar_error = str(error)
+            sidecar_deadline = monotonic() + sidecar_budget  # counted from the launch, so a slow RPC cannot eat the wait
+            result["sidecar_launch_seconds"] = round(monotonic() - launched, 3)  # start_sidecar RPC (S16-227)
+        started = monotonic()
+        execution_started = True
+        session.profile = profile
+        session.memory_pack = pack_cap is not None
+        if children:
+            card_output = sys.stdout = StdoutCopy(sys.stdout)
+        try:
+            status = session.execute(run_dir, argv, timeout=timeout,
+                                     # A dead-man switch: never before the host's last legitimate moment.
+                                     card_timeout=math.ceil(GRACE_FACTOR * timeout + max(5.0, 2 * transport_timeout)
+                                                            + (sidecar_budget if sidecar is not None else 0)),
+                                     cpus=sorted(mapping), memory_mb=None if pack_cap is not None else memory_mb)
+            result.update(result_class="program", exit_code=status, program_exit_code=status)
+            if getattr(transport, "collect_names", ()):
+                finish_sidecars()
+                session.sidecar = False  # Stop all owned processes before activating SCIF.
+                # No SCIF endpoint may overlap the execution watchdog. Uploads
+                # precede start_job; collection follows guarded termination of
+                # the completed job's watchdog and any remaining children.
+                session.signal_owned(run_dir, result["boot_id_before"], timeout=transport_timeout)
+                session.collect(transport.collect_names, transport.collect_dir,
+                                timeout=stage_timeout)
+        except TimeoutError as error:
+            failure("timeout", TIMEOUT_EXIT, error)
+        finally:
+            if card_output is not None:
+                sys.stdout = card_output.stream
+            result["card_minutes"] = (monotonic() - started - sidecar_seconds) / 60.0
+            if profile is not None:
+                report = getattr(session, "memory_report", {})
+                result.update(report)
+                peak = report.get("peak_memory_kib")
+                limit = PROFILE_MEMORY_MIB[profile]
+                if limit is not None and peak is not None and peak > limit * 1024:
+                    failure("resource", 137, "peak resident plus swap %d KiB exceeds limit %d KiB" %
+                            (peak, limit * 1024))
+        execution_finished = True
+    except Refused as error:
+        failure("refused", REFUSED_EXIT, error)
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        failure("infrastructure", INFRA_EXIT, error)
+    except KeyboardInterrupt:
+        failure("infrastructure", INFRA_EXIT, "host interrupted")
+    finally:
+        result["transfer_stop"] = bool(getattr(session, "transfer_stop", False) or
+                                      (getattr(transport, "dma_latch", None) is not None and
+                                       transport.dma_latch.exists()))
+        if session is not None:
+            try:
+                # This check runs after success, refusal, timeout, or partial staging.
+                if result["boot_id_before"] is None:
+                    raise OSError("initial boot ID unknown; no cleanup permitted")
+
+                def finish_remote():
+                    if execution_finished and result["result_class"] != "timeout":
+                        finish_sidecars()  # Our sidecar processes are gone before the final snapshot.
+                    snapshot()
+                    if execution_started and (not execution_finished or result["result_class"] == "timeout"):
+                        session.signal_owned(run_dir, result["boot_id_before"], timeout=transport_timeout)
+                    finish_sidecars()
+                    session.cleanup(run_dir, result["boot_id_before"], timeout=transport_timeout)
+
+                try:
+                    finish_remote()
+                except OSError as error:
+                    if card_fault:  # Confirmed reboot: never clean another boot.
+                        raise
+                    failure("infrastructure", INFRA_EXIT,
+                            "%s; finalization failed: %s" % (result["detail"], error))
+                    finish_sidecars()
+                    # Exactly one reconnect, for state/cleanup only. No replay of
+                    # admission, staging, start_job or program execution.
+                    session.close()
+                    session = None
+                    try:
+                        session = transport.connect(run_dir, timeout=transport_timeout)
+                    except ConnectionError:
+                        card_fault = True
+                        raise
+                    # Only a failed connect establishes unreachability. A later
+                    # deadline on this session is infrastructure; snapshot()
+                    # independently records a confirmed boot-ID change.
+                    finish_remote()
+            except (OSError, ValueError) as error:
+                failure("infrastructure", INFRA_EXIT, "%s; cleanup incomplete: %s" % (result["detail"], error))
+            except KeyboardInterrupt:  # S15-82: the ledger rows below are still finished.
+                failure("infrastructure", INFRA_EXIT, "%s; host interrupted during finalization" % result["detail"])
+            finally:
+                try:
+                    if session is not None:
+                        session.close()
+                except OSError as error:
+                    failure("infrastructure", INFRA_EXIT, "session close failed: %s" % error)
+        if card_fault:
+            try:
+                append_ledger(ledger_path, dict(agent="claude", project=PROJECT, jobId=job_id, event="card-fault",
+                              detail=result["detail"], boot_id_before=result["boot_id_before"],
+                              boot_id_after=result["boot_id_after"], timingValid=False))
+            except OSError as error:
+                failure("infrastructure", INFRA_EXIT, "fault ledger write failed: %s" % error)
+        if recorded:
+            if sidecar is not None:
+                result["sidecar"] = []
+                for i, name in enumerate(sidecar_jobs):
+                    wave, k = divmod(i, len(slots))
+                    code, start, end, stdout = sidecar_output.get((wave, k), (None, None, None, None))
+                    result["sidecar"].append(dict(name=name, exit_code=code, stdout=stdout,
+                                                  result_class="not-run" if code is None else "program",
+                                                  detail=sidecar_error if code is None else None,
+                                                  cpu=slots[k], core=spare[k], card_start=start, card_end=end,
+                                                  run_dir=f"{run_dir}/sidecars/w.{wave}.{k}.0"))
+                result["sidecar_collect_seconds"] = round(sidecar_seconds, 3)  # wait + read after main ended
+                if sidecar_output:
+                    result["overlapping"] = "sidecar"
+                if "overlapping" in result:
+                    ledger_job["overlapping"] = result["overlapping"]
+            try:
+                lines = read_ledger(ledger_path)
+                overlaps.update(ledger_job_id(line) for line in lines[ledger_offset:]
+                                if line.get("event") == "start" and line.get("parentJobId") != job_id)
+                overlaps.discard(job_id)
+                result["overlapping_jobs"] = sorted(overlaps)
+            except (OSError, ValueError, KeyError) as error:
+                failure("infrastructure", INFRA_EXIT, "ledger completion failed: %s" % error)
+            if children:
+                errors = finish_pack(children, card_output, result, ledger_path,
+                                     Path(receipt_path).parent / "pack" if receipt_path is not None else None)
+                if errors:
+                    failure("infrastructure", INFRA_EXIT, "%s; pack: %s" % (result["detail"], "; ".join(errors)))
+            try:
+                append_ledger(ledger_path, dict(ledger_job, event="finish",
+                              endTime=datetime.now(timezone.utc).isoformat(),
+                              outcome=("success" if result["result_class"] == "program" and
+                                       result["exit_code"] == 0 else result["result_class"] + "-failure"),
+                              result_class=result["result_class"], exit_code=result["exit_code"],
+                              detail=result["detail"][:300]))
+            except OSError as error:
+                failure("infrastructure", INFRA_EXIT, "ledger finish failed: %s" % error)
+        if queued:
+            try:
+                append_ledger(ledger_path, dict(agent="claude", project=PROJECT, jobId=job_id,
+                              event="superseded", timingValid=True,
+                              endTime=datetime.now(timezone.utc).isoformat(), outcome="cancelled"))
+            except OSError as error:
+                failure("infrastructure", INFRA_EXIT, "queue close failed: %s" % error)
+        if admission_lock is not None:
+            try:
+                admission_lock.unlink()
+            except OSError as error:
+                failure("infrastructure", INFRA_EXIT, "admission lock release failed: %s" % error)
+        if acquired:
+            try:
+                lock_path.unlink()
+            except OSError as error:
+                failure("infrastructure", INFRA_EXIT, "own lock release failed: %s" % error)
+    # An optional caller copy must not prevent retaining the job diagnostic.
+    if receipt_path is not None and not refused_sandbox:
+        try:
+            receipt_path = Path(receipt_path)
+            receipt_path.parent.mkdir(parents=True, exist_ok=True)
+            receipt_path.write_text(json.dumps(result, sort_keys=True) + "\n", encoding="utf8")
+        except OSError as error:
+            failure("infrastructure", INFRA_EXIT, "cannot write result: %s" % error)
+    if sidecar_path is not None and ("sidecar" in result or "sidecar_dropped" in result):
+        try:  # Only the card_run that carries this pack writes its result (S16-227: no shared receipt to misread).
+            outcome = Path(str(sidecar_path) + ".result.json")
+            temp = outcome.with_name(outcome.name + ".tmp")
+            temp.write_text(json.dumps(dict(pack=Path(sidecar_path).name, sidecar=result.get("sidecar", []),
+                                            sidecar_dropped=result.get("sidecar_dropped")), sort_keys=True) + "\n",
+                            encoding="utf8")
+            os.replace(temp, outcome)
+        except OSError as error:
+            failure("infrastructure", INFRA_EXIT, "cannot write sidecar result: %s" % error)
+    if not refused_sandbox:
+        try:
+            retain_receipt(result)
+        except OSError as error:
+            failure("infrastructure", INFRA_EXIT, "cannot write result: %s" % error)
+    return result
+
+
+def finish_pack(children, card_output, result, ledger_path, out_dir):
+    """Every child's finish row first, each guarded, so no timed row of ours stays open; then per child its
+    output and receipt in out_dir (beside --receipt, outside the shared receipt retention). Returns errors."""
+    found = pack_results(card_output.data.decode("utf8", "replace") if card_output is not None else "")
+    errors, result["packed"] = [], []
+    for child in children:
+        name = child["packName"]
+        status, start, end, _, peak = found.get(name, (None, None, None, None, None))
+        kind, code = ("program", status) if status is not None else ("infrastructure", INFRA_EXIT)
+        receipt = dict(job_id=child["jobId"], parent_job_id=child["parentJobId"], name=name,
+                       core=child["cores"][0], cpu=child["logicalCpus"][0], result_class=kind,
+                       exit_code=code, card_start=start, card_end=end, output=None)
+        if child.get("packClass") == "packed_memory":
+            child["peakMemoryKiB"] = peak
+            receipt.update(pack_class=child["packClass"], memory_limit_mib=child["memoryLimitMiB"],
+                           peak_memory_kib=peak)
+            if peak is None and (status is not None or result["result_class"] == "program"):
+                kind, code = "infrastructure", INFRA_EXIT
+                receipt.update(result_class=kind, exit_code=code)
+                errors.append("%s missing %s" % (name, "job report" if status is None else "peak memory"))
+        result["packed"].append(receipt)
+        try:
+            append_ledger(ledger_path, dict(child, event="finish", endTime=datetime.now(timezone.utc).isoformat(),
+                          outcome="success" if code == 0 else kind + "-failure", result_class=kind,
+                          exit_code=code, cardStart=start, cardEnd=end))
+        except OSError as error:
+            errors.append("%s finish row: %s" % (name, error))
+    for receipt in result["packed"] if out_dir is not None else ():
+        report = found.get(receipt["name"])
+        text = report[3] if report is not None else None
+        output = out_dir / (receipt["name"] + ".txt")
+        try:
+            out_dir.mkdir(parents=True, exist_ok=True)
+            output.unlink(missing_ok=True)
+            if text is not None:
+                output.write_text(text, encoding="utf8")
+                receipt["output"] = str(output)
+            (out_dir / (receipt["name"] + ".json")).write_text(json.dumps(receipt, sort_keys=True) + "\n",
+                                                                encoding="utf8")
+        except OSError as error:
+            errors.append("%s output: %s" % (receipt["name"], error))
+    return errors
+
+
+class SSHTransport:
+    """Bounded OpenSSH shell; run() permits one state/cleanup reconnect."""
+
+    def __init__(self, config, transport_timeout, stage_timeout=STAGE_TIMEOUT,
+                 transfer="auto", threshold_bytes=1048576, collect=(), collect_dir=None):
+        self.config = config
+        self.transport_timeout = transport_timeout
+        self.stage_timeout = stage_timeout
+        self.transfer, self.threshold_bytes = transfer, threshold_bytes
+        self.transfers, self.deadlines = [], []
+        self.collect_names, self.collect_dir = collect, collect_dir
+        self.dma_latch = main_root(ROOT) / ".work/_state/card-dma-active.lock"
+        self.helper_free = transfer == "ssh" or not all(
+            self.helper(key, name).is_file() for key, name in
+            (("transferHelper", "claude-transfer.mic"), ("transferHost", self.host_helper_name())))
+        if self.helper_free and (transfer == "dma" or collect):
+            raise Refused("DMA/--collect requires both transfer helpers and --transfer auto or dma")
+
+    def helper(self, key, name):
+        return Path(self.config.get(key, str(main_root(ROOT) / ".work/_shared" / name)))
+
+    @staticmethod
+    def host_helper_name():
+        return "claude-transfer.exe" if os.name == "nt" else "claude-transfer"
+
+    def stage_overhead(self, packed=False, sidecar=False):
+        unpack = self.helper("unpackHelper", "claude-unpack.mic").stat().st_size if packed else 0
+        return (self.helper("pinHelper", "claude-pin.mic").stat().st_size + len(watchdog_bytes(sidecar)) + unpack
+                + (0 if self.helper_free else self.helper("transferHelper", "claude-transfer.mic").stat().st_size))
+
+    def connect(self, run_dir, *, timeout):
+        if not RUN_DIR.fullmatch(run_dir):
+            raise OSError("invalid private directory")
+        c = self.config
+        host = c["host"]
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9.:-]*", host):
+            raise OSError("invalid card hostname/address")
+        ssh = "C:/Windows/System32/OpenSSH/ssh.exe" if os.name == "nt" else "ssh"
+        null = "NUL" if os.name == "nt" else os.devnull
+        command = [ssh, "-F", null, "-i", c["identity"],
+                   "-o", "IdentitiesOnly=yes", "-o", "BatchMode=yes",
+                   "-o", "StrictHostKeyChecking=yes", "-o", "GlobalKnownHostsFile=" + null,
+                   "-o", "UserKnownHostsFile=" + c["knownHosts"],
+                   "-o", "HostKeyAlgorithms=ssh-ed25519", "-o", "ConnectTimeout=5",
+                   "-o", "ServerAliveInterval=5", "-o", "ServerAliveCountMax=3",
+                   "root@" + host, "exec sh"]
+        session = SSHSession(command, run_dir, self.transport_timeout)
+        try:
+            session.rpc("check_tools() { for tool in readlink ls id cat dd chmod sleep mkdir rm rmdir awk mv wc; "
+                        "do command -v \"$tool\" >/dev/null || { echo \"missing required card tool: $tool\"; missing=1; }; done; "
+                        "if [ \"${missing:-0}\" = 1 ]; then "
+                        "return 94; fi; }; check_tools", timeout, step="check-tools")
+            session.rpc("umask 077\nrun_dir=%s\n"
+                        "printf claude-control > /proc/self/comm" %
+                        shlex.quote(run_dir), timeout, step="initialize-control")
+            session.stage_timeout = self.stage_timeout
+            session.pin_helper = self.helper("pinHelper", "claude-pin.mic")
+            session.unpack_helper = self.helper("unpackHelper", "claude-unpack.mic")
+            session.card_helper = self.helper("transferHelper", "claude-transfer.mic")
+            session.host_helper = self.helper("transferHost", self.host_helper_name())
+            session.cygwin_bin = self.helper("cygwinBin", "toolchain/cygwin/bin")
+            session.dma_enabled = c.get("dmaEnabled", True)
+            session.transfer_method, session.threshold_bytes = self.transfer, self.threshold_bytes
+            session.helper_free = self.helper_free
+            session.transfers, session.dma_latch = self.transfers, self.dma_latch
+            session.deadlines, session.grace = self.deadlines, GRACE_FACTOR
+            session.transfer_stop = False
+            if not session.pin_helper.is_file():
+                raise OSError("static donor helper missing: %s; see docs/card-run.md" % session.pin_helper)
+            session.rpc((ROOT / "tools/card_run_remote.sh").read_text(encoding="utf8"), timeout,
+                        step="load-helpers")
+            return session
+        except BaseException:
+            session.close()
+            raise
+
+
+class SSHSession:
+    stage_timeout = STAGE_TIMEOUT
+    grace, upload_seconds = 1.0, 0.0  # S15-82: SSHTransport.connect sets GRACE_FACTOR
+    helper_free = True
+    transfer_method = "ssh"
+
+    def __init__(self, command, run_dir, transport_timeout):
+        self.transfers = []
+        self.run_dir, self.transport_timeout = run_dir, transport_timeout
+        self.command = command
+        self.process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                        stderr=subprocess.PIPE)
+        self.lines = queue.Queue()
+        self.token = uuid.uuid4().hex.encode("ascii")
+        self.boot_id = None
+        self.broken = False
+        self.ssh_errors = deque(maxlen=8)
+        threading.Thread(target=self.read_stdout, daemon=True).start()
+        threading.Thread(target=self.read_stderr, daemon=True).start()
+
+    def read_stdout(self):
+        try:
+            for line in iter(self.process.stdout.readline, b""):
+                self.lines.put(line)
+        finally:
+            self.lines.put(None)
+
+    def read_stderr(self):
+        for data in iter(self.process.stderr.readline, b""):
+            self.ssh_errors.append(data[-1000:])
+            sys.stderr.buffer.write(data)
+            sys.stderr.buffer.flush()
+
+    def deadline(self, step, limit, sample, finished=None):
+        return Deadline(step, limit, sample, self.grace, self.__dict__.setdefault("deadlines", []), finished)
+
+    def progress(self):
+        """Card-side progress sample: CPU ticks of our processes and bytes in our directory (last line)."""
+        command = "progress main" if getattr(self, "sidecar", False) else "progress"
+        return self.rpc(command, self.transport_timeout, step="progress", grace=True).rsplit(b"\n", 1)[-1]
+
+    def rpc(self, script, timeout, *, step="remote-command", grace=False):
+        if self.broken:
+            raise TransportError("%s: SSH session unavailable" % step)
+        # Use a writer thread so a full SSH input pipe is bounded too.
+        # Merge command stderr before the completion marker, so diagnostics are
+        # ordered and included even when stderr would otherwise stay buffered.
+        payload = ("{\n" + script + "\n} 2>&1\ncard_rc=$?\nprintf '\\n%s:%%s\\n' \"$card_rc\"\n" %
+                   self.token.decode()).encode("utf8")
+        deadline = time.monotonic() + timeout
+        written = queue.Queue()
+
+        def write():
+            try:
+                self.process.stdin.write(payload)
+                self.process.stdin.flush()
+                written.put(None)
+            except OSError as error:
+                written.put(error)
+
+        threading.Thread(target=write, daemon=True).start()
+        output = []
+        # S15-82: with grace, lines still arriving (cleanup's heartbeat) are progress.
+        limit = self.deadline(step, timeout, lambda: len(output) + self.lines.qsize()) if grace else None
+        try:
+            error = written.get(timeout=max(0.001, deadline - time.monotonic()))
+            if error:
+                raise error
+            while True:
+                try:
+                    line = self.lines.get(timeout=max(0.001, (limit.end if limit else deadline) - time.monotonic()))
+                except queue.Empty:
+                    if limit is None or limit.expired():
+                        raise
+                    continue
+                if line is None:
+                    raise OSError("card unreachable: SSH session ended")
+                if line.startswith(self.token + b":"):
+                    status = int(line.split(b":", 1)[1])
+                    if status:
+                        break
+                    return b"".join(output).rstrip(b"\n")
+                output.append(line)
+        except (queue.Empty, OSError, ValueError) as error:
+            self.broken = True
+            reason = ("operation deadline" + (" (%s)" % limit.reason if limit else "")
+                      if isinstance(error, queue.Empty) else str(error))
+            detail = b"".join(output)[-500:] + b"".join(self.ssh_errors)[-500:]
+            raise TransportError("%s: SSH transport failure: %s; %s" %
+                                 (step, reason, detail.decode("utf8", "replace"))) from error
+        # A nonzero remote command keeps the SSH protocol synchronized and usable.
+        raise OSError("%s: remote operation failed (status %s): %s" %
+                      (step, status, b"".join(output).decode("utf8", "replace")[-1000:]))
+
+    def snapshot(self, *, timeout, include_cpuinfo=True):
+        command = "snapshot" if include_cpuinfo else "snapshot skip-cpu"
+        records = []
+        for raw in self.rpc(command, timeout, step="snapshot").rstrip(b"\n").split(b"\n"):
+            try:
+                records.append(raw.decode("utf8", "strict"))
+            except UnicodeError as error:
+                raise OSError("unknown process identity in snapshot: %r" % raw[:200]) from error
+        if not records or not records[0].startswith("BOOT\t"):
+            raise OSError("malformed process/boot snapshot")
+        boot = records[0][5:]
+        processes, skipped, own = [], [], []
+        cpuinfo, meminfo = [], []
+        physical_run_dir = None
+        for line in records[1:]:
+            fields = line.split("\t")
+            if len(fields) == 2 and fields[0] == "RUNDIR":
+                physical_run_dir = fields[1]
+                continue
+            if fields[0] == "CPU":
+                cpuinfo.append(line[4:])
+                continue
+            if fields[0] == "MEM":
+                meminfo.append(line[4:])
+                continue
+            if len(fields) == 2 and fields[0] == "OWN" and fields[1].isdigit():
+                own.append(fields[1])
+                continue
+            diagnostic = "unknown process identity in snapshot: %r" % line.encode("utf8")[:200]
+            # A partial record may still identify one of our own processes.
+            owned = any(inside(value, directory)
+                        for value in fields[3:]
+                        for directory in (getattr(self, "run_dir", None), physical_run_dir) if directory)
+            complete = (len(fields) == 6 and fields[0] == "PROC"
+                        and fields[1].isdigit() and fields[2].isdigit())
+            if owned and (not complete or not all(fields[3:])):
+                raise Refused(diagnostic)
+            if fields[0] == "SKIP" or (fields[0] == "PROC" and len(fields) < 6):
+                skipped.append(repr(line.encode("utf8")[:200]))
+                continue
+            if not complete:
+                raise OSError(diagnostic)
+            processes.append(dict(zip(("pid", "ppid", "name", "exe", "cwd"), fields[1:])))
+        if self.boot_id is None:
+            self.boot_id = boot
+        return dict(boot_id=boot, processes=processes, skipped_processes=skipped, own_pids=own,
+                    physical_run_dir=physical_run_dir,
+                    cpuinfo="\n".join(cpuinfo),
+                    meminfo="\n".join(meminfo))
+
+    def stage(self, run_dir, program, *, timeout, files=(), packed=False):
+        self.validate(run_dir)
+        watchdog = watchdog_bytes(getattr(self, "sidecar", False))
+        # S5-04: all of staging shares one limit; each step gets what is left of it. S15-82: time spent in
+        # uploads, which have their own size-based limits, does not count against it.
+        limit, self.upload_seconds = time.monotonic() + self.stage_timeout, 0.0
+        step_limit = lambda: min(timeout, self.remaining(limit + self.upload_seconds))
+        self.rpc("boot_id=%s\ncheck_boot && mkdir -p /tmp/claude && "
+                 "mkdir -- \"$run_dir\" && cd -- \"$run_dir\" && guard_dir" %
+                 shlex.quote(self.boot_id), step_limit(), step="stage-create")
+        if not self.helper_free:
+            self.bootstrap_helper(step_limit())
+        if packed:
+            # S4-12: the helper's own upload, then every other file in one
+            # stream, instead of one connection and one chmod per file.
+            self.send_file("claude-unpack", self.unpack_helper.read_bytes(), step_limit())
+            self.rpc("guard_boot && chmod 700 claude-unpack", step_limit(), step="stage-chmod")
+            entries = ([("claude-program", Path(program).read_bytes()),
+                                  ("claude-pin", self.pin_helper.read_bytes()),
+                                  ("claude-watchdog.sh", watchdog)] +
+                                 [(Path(path).name, Path(path).read_bytes()) for path in files])
+            stream = pack_stream(entries)
+            if self.helper_free:
+                started = time.monotonic()
+                self.upload("upload-pack", "./claude-unpack %d" % len(stream), stream)
+                for name, data in entries:
+                    self.finish_ssh(name, len(data), started, step_limit(), "shared pack wall time")
+            else:
+                self.send_file("claude-pack", stream, step_limit())
+                self.rpc("guard_boot && ./claude-unpack %d < claude-pack && rm -- claude-pack" % len(stream),
+                         step_limit(), step="unpack-verified-pack")
+            self.rpc("guard_boot && chmod 700 claude-program claude-pin", step_limit(),
+                     step="stage-chmod")
+            return
+        self.send_path("claude-program", Path(program), step_limit())
+        self.send_file("claude-pin", self.pin_helper.read_bytes(), step_limit())
+        # A separate shell has its own $$, so stop_owned spares the watchdog
+        # itself. Ignore HUP before exec; losing SSH must not disarm the timer.
+        self.send_file("claude-watchdog.sh", watchdog, step_limit())
+        for path in files:
+            # Bound each step, independent of batch size.
+            path = Path(path)
+            name = staging_name(path.name)
+            with path.open("rb") as source:
+                elf = source.read(4) == b"\x7fELF"
+            self.send_path(name, path, step_limit())
+            mode = "700" if elf else "600"
+            self.rpc("guard_boot && chmod %s -- %s" % (mode, shlex.quote(name)),
+                     step_limit(), step="stage-chmod")
+        self.rpc("guard_boot && chmod 700 claude-program claude-pin", step_limit(),
+                 step="stage-chmod")
+
+    def send_file(self, name, data, timeout):
+        if self.helper_free:
+            started = time.monotonic()
+            staging_name(name)
+            private = "claude-part-" + uuid.uuid4().hex
+            self.upload("upload-" + name, "cat > " + private, data)
+            return self.finish_ssh(name, len(data), started, timeout,
+                                   private=private, mode=self.file_mode(name, data[:4]))
+        # Generated controls and the suite pack share the file transport.
+        # Temporary host bytes are bounded by the existing maxStageMiB check.
+        with tempfile.NamedTemporaryFile(prefix="claude-input-", dir=self.host_helper.parent,
+                                         delete=False) as output:
+            output.write(data)
+            path = Path(output.name)
+        try:
+            self.send_path(name, path, timeout)
+        finally:
+            path.unlink()
+
+    def send_path(self, name, source, timeout):
+        if self.helper_free:
+            return self.send_file(name, source.read_bytes(), timeout)
+        destination = staging_name(name)
+        with source.open("rb") as stream:
+            mode = self.file_mode(name, stream.read(4))
+        self.transfer_file(source, destination, source.stat().st_size, "up", timeout, mode=mode)
+
+    @staticmethod
+    def file_mode(name, prefix):
+        return "700" if name in ("claude-program", "claude-pin", "claude-unpack") or prefix == b"\x7fELF" else "600"
+
+    def finish_ssh(self, name, size, started, timeout, scope="file wall time", *, private=None, mode="600"):
+        deadline = time.monotonic() + timeout
+        count = self.rpc("guard_boot && wc -c < " + shlex.quote(private or staging_name(name)),
+                         timeout, step="upload-length")
+        if int(count) != size:
+            self.transfer_stop = True
+            raise OSError("SSH upload length mismatch: " + name)
+        if private:
+            self.rpc("guard_boot && chmod %s -- %s && mv -- %s %s" %
+                     (mode, private, private, shlex.quote(staging_name(name))),
+                     self.remaining(deadline), step="upload-publish")
+        seconds = time.monotonic() - started
+        self.transfers.append(dict(method="ssh", bytes=size, seconds=seconds,
+                                   mib_per_second=size / 1048576 / seconds if seconds else 0,
+                                   file_complete=True, wall_seconds=seconds,
+                                   fallback=(dict(method="dma", reason="dma unavailable: helper missing")
+                                             if self.transfer_method == "auto" else None),
+                                   direction="up", destination=name, timing_scope=scope))
+
+    def transfer_file(self, source, destination, size, direction, timeout, *, mode="600"):
+        try:
+            row = card_dma.transfer_file(source, destination, size=size, direction=direction,
+                                        method=self.transfer_method, threshold_bytes=self.threshold_bytes,
+                                        backends={method: card_dma.Endpoint(self, method, timeout, mode)
+                                                  for method in ("ssh", "dma")})
+        except card_dma.TransferFailure as error:
+            # The suite must not retry integrity or uncertain-cleanup failures
+            # as a fresh job (including failures on the SSH fallback).
+            self.transfer_stop = (error.kind in ("integrity", "bugcheck", "uncertain_cleanup")
+                                  or (error.data_started and not error.cleanup_confirmed))
+            self.transfers.append(dict(source=str(source), destination=str(destination),
+                                       direction=direction, failure=str(error), kind=error.kind,
+                                       fallback=getattr(error, "fallback", None),
+                                       data_started=error.data_started,
+                                       cleanup_confirmed=error.cleanup_confirmed))
+            raise
+        row.update(source=str(source), destination=str(destination), direction=direction)
+        self.transfers.append(row)
+
+    def bootstrap_helper(self, timeout):
+        # Publish the authenticated bootstrap stream after its exact length check.
+        data = self.card_helper.read_bytes()
+        private = "claude-part-" + uuid.uuid4().hex
+        started = time.monotonic()
+        self.upload("transfer-bootstrap", "cat > " + private, data)
+        deadline = time.monotonic() + timeout
+        count = self.rpc("guard_boot && wc -c < " + private,
+                         self.remaining(deadline), step="bootstrap-length")
+        if int(count) != len(data):
+            self.transfer_stop = True
+            raise card_dma.TransferFailure("helper bootstrap length mismatch", kind="integrity",
+                                            data_started=True, cleanup_confirmed=True)
+        self.rpc("guard_boot && chmod 700 -- %s && mv -- %s claude-transfer" % (private, private),
+                 self.remaining(deadline), step="bootstrap-publish")
+        seconds = time.monotonic() - started
+        self.transfers.append(dict(method="ssh", bytes=len(data), seconds=seconds,
+                                   mib_per_second=len(data) / 1048576 / seconds,
+                                   file_complete=True, wall_seconds=seconds,
+                                   fallback=None, direction="up", destination="claude-transfer",
+                                   timing_scope="bootstrap wall time"))
+
+    def file_command(self, command):
+        script = ((ROOT / "tools/card_run_remote.sh").read_text(encoding="utf8") +
+                  "\numask 077\nrun_dir=%s\nboot_id=%s\n"
+                  "cd -- \"$run_dir\" && guard_boot && exec %s\n" %
+                  (shlex.quote(self.run_dir), shlex.quote(self.boot_id), command))
+        return self.command[:-1] + ["sh -c " + shlex.quote(script)]
+
+    def file_helpers(self, source, private, size, direction, method, timeout):
+        return card_dma.HelperPair(self, timeout).run(source, private, size, direction, method)
+
+    def collect(self, names, directory, *, timeout):
+        directory = Path(directory).resolve()
+        directory.mkdir(parents=True, exist_ok=True)
+        deadline = time.monotonic() + timeout
+        for name in names:
+            staging_name(name)
+            if not name.startswith("claude-") or name in STAGING_RESERVED:
+                raise Refused("collection requires an owned, non-control claude- filename")
+            # wc is metadata here, not evidence: the helper checks exact length
+            # again on its opened regular file and refuses symlinks.
+            size = int(self.rpc("guard_boot && test -f %s && test ! -L %s && wc -c < %s" %
+                                (shlex.quote(name), shlex.quote(name), shlex.quote(name)),
+                                self.remaining(deadline), step="collect-size"))
+            self.transfer_file(name, directory / name, size, "down", self.remaining(deadline))
+
+    def upload(self, step, command, data):
+        # A separate, finite SSH stdin carries raw bytes, never shell syntax.
+        script = ((ROOT / "tools/card_run_remote.sh").read_text(encoding="utf8") +
+                  "\numask 077\nrun_dir=%s\nboot_id=%s\n"
+                  "printf claude-upload > /proc/self/comm\n"
+                  "cd -- \"$run_dir\" && guard_boot && %s\n" %
+                  (shlex.quote(self.run_dir), shlex.quote(self.boot_id), command))
+        child = subprocess.Popen(self.command[:-1] + ["sh -c " + shlex.quote(script)],
+                                 stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        stderr = []
+
+        def write():  # S15-82: as in rpc, so a hung link cannot hold off the deadline (Windows communicate can)
+            try:
+                child.stdin.write(data)
+                child.stdin.close()
+            except (OSError, ValueError):
+                pass  # The exit status or the deadline reports it.
+
+        threading.Thread(target=write, daemon=True).start()
+        reader = threading.Thread(target=lambda: stderr.append(child.stderr.read()), daemon=True)
+        reader.start()
+        # S15-82: the limit follows the size; at it, our directory still growing earns grace.
+        limit = self.deadline(step, upload_limit(len(data)), self.progress, lambda: child.poll() is not None)
+        try:
+            while True:
+                try:
+                    child.wait(timeout=max(0.001, limit.end - time.monotonic()))
+                    break
+                except subprocess.TimeoutExpired:
+                    if limit.expired():
+                        child.kill()
+                        child.wait()
+                        reader.join(5)
+                        raise TransportError("%s: SSH upload deadline (%s); %s" %
+                                             (step, limit.reason, b"".join(stderr).decode("utf8", "replace")[-1000:]))
+        except BaseException:
+            if child.poll() is None:
+                child.kill()
+            raise
+        finally:
+            seconds = time.monotonic() - limit.start
+            self.upload_seconds += seconds
+        reader.join(5)
+        errors = b"".join(stderr)
+        limit.events.append(dict(step=step, event="upload", bytes=len(data), seconds=round(seconds, 3),
+                                 mib_per_second=len(data) / 1048576 / max(seconds, 0.001),
+                                 limit_seconds=limit.limit))
+        if child.returncode:
+            error_type = TransportError if child.returncode == 255 else OSError
+            raise error_type("%s: SSH upload failed (status %s): %s" %
+                             (step, child.returncode, errors.decode("utf8", "replace")[-1000:]))
+
+    def read_output(self, name, offset, timeout):
+        if name not in ("stdout", "stderr") or not isinstance(offset, int) or offset < 0:
+            raise OSError("invalid output stream or offset")
+        block, prefix = divmod(offset, 65536)
+        # BusyBox 1.19.4 lacks head -c and od -A. Use a finite raw SSH stream
+        # with the same boot/directory checks as uploads, preserving every byte.
+        script = ((ROOT / "tools/card_run_remote.sh").read_text(encoding="utf8") +
+                  "\nrun_dir=%s\nboot_id=%s\n"
+                  "printf claude-download > /proc/self/comm\n"
+                  "cd -- \"$run_dir\" && guard_boot && dd if=%s bs=65536 skip=%d count=%d\n" %
+                  (shlex.quote(self.run_dir), shlex.quote(self.boot_id), name, block, 1 + bool(prefix)))
+        child = subprocess.Popen(self.command[:-1] + ["sh -c " + shlex.quote(script)],
+                                 stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        try:
+            data, errors = child.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            child.kill()
+            _, errors = child.communicate()
+            raise OutputReadTimeout("read-%s: SSH download deadline; %s" %
+                                    (name, errors.decode("utf8", "replace")[-1000:]))
+        if child.returncode:
+            error_type = TransportError if child.returncode == 255 else OSError
+            raise error_type("read-%s: SSH download failed (status %s): %s" %
+                             (name, child.returncode, errors.decode("utf8", "replace")[-1000:]))
+        # An unaligned byte offset needs at most two blocks. Trim the prefix
+        # locally rather than asking the card for slow one-byte reads/skips.
+        return data[prefix:prefix + 65536]
+
+    def read_output_with_retry(self, name, offset, deadline):
+        timeout = self.transport_timeout
+        for attempt in range(1, 4):
+            try:
+                return self.read_output(name, offset, timeout)
+            except OutputReadTimeout:
+                if attempt == 3:
+                    raise
+                delay = 0.5 * attempt
+                if deadline.end - time.monotonic() <= delay:
+                    raise
+                time.sleep(delay)
+                remaining = deadline.end - time.monotonic()
+                if remaining <= 0:
+                    raise
+                timeout = min(self.transport_timeout, remaining)
+                step = "read-" + name
+                deadline.events.append(dict(step=step, event="retry", offset=offset,
+                                            attempt=attempt + 1, backoff_seconds=delay,
+                                            limit_seconds=timeout))
+                print("card_run: %s SSH download deadline; retry %d of 2 at byte %d after %g s" %
+                      (step, attempt, offset, delay), file=sys.stderr, flush=True)
+
+    @staticmethod
+    def remaining(deadline):
+        left = deadline - time.monotonic()
+        if left <= 0:
+            raise OSError("SSH operation deadline")
+        return left
+
+    def validate(self, run_dir):
+        if run_dir != self.run_dir or not RUN_DIR.fullmatch(run_dir):
+            raise OSError("operation outside this exact run directory")
+
+    def sidecar_command(self, body, timeout):
+        # Use a finite SSH process. Its deadline and failures cannot poison the main RPC stream.
+        source = ((ROOT / "tools/card_run_remote.sh").read_text(encoding="utf8") +
+                  '\numask 077\nrun_dir=%s\nboot_id=%s\ncd "$run_dir" && guard_boot || exit 92\n' %
+                  (shlex.quote(self.run_dir), shlex.quote(self.boot_id)) + body + "\n")
+        done = subprocess.run(self.command, input=source.encode("utf8"), capture_output=True, timeout=timeout)
+        if done.returncode:
+            raise TransportError("sidecar SSH exited %d: %s" %
+                                 (done.returncode, done.stderr[-1000:].decode("utf8", "replace")))
+        return done.stdout
+
+    def start_sidecar(self, manifest, cpus, *, memory_mib, timeout):
+        command = shlex.join(["sh", "../card_pack.sh", "--memory-mib", str(memory_mib), manifest, *map(str, cpus)])
+        self.sidecar_command('mkdir sidecars || exit 92\n'
+                             '(trap "" HUP; cd sidecars || exit 92\n'
+                             'export CLAUDE_SIDECAR_BOOT="$boot_id" CLAUDE_SIDECAR_TIMEOUT=%d '
+                             'CLAUDE_SIDECAR_BLOCKS=%d\n'
+                             'startup=0\nwhile [ ! -f ../claude-pinned ] && [ ! -e cancel ] && '
+                             '[ "$startup" -lt "$CLAUDE_SIDECAR_TIMEOUT" ]; do\n'
+                             'sleep 1; startup=$((startup + 1)); done\n'
+                             '[ -f ../claude-pinned ] && [ ! -e cancel ] && %s\n'
+                             ': > done) > /dev/null 2>&1 < /dev/null &' % (timeout, SIDECAR_OUTPUT_BLOCKS, command),
+                             self.transport_timeout)
+
+    def read_sidecar(self, *, timeout, stop):
+        if stop:
+            # Snapshot the finished slots before signalling. Interrupted slots stay unreported.
+            prepare = '''
+: > sidecars/cancel || exit 92
+set -- sidecars/rc.*
+for slot in sidecars/w.*; do
+    [ -d "$slot" ] || continue
+    (trap '' HUP; exec sh ./claude-watchdog.sh "$run_dir" "$boot_id" 0 "${slot##*/}") \
+        > /dev/null 2>&1 < /dev/null &
+done
+'''
+        else:
+            # Bounded below the SSH deadline, so finished slots are still printed when the wait expires.
+            # Wall time, so slow iterations cannot drift the loop past the SSH timeout.
+            prepare = ('begin=$(date +%%s)\nwhile [ ! -f sidecars/done ] && [ "$(($(date +%%s) - begin))" -lt %d ]; do\n'
+                       'sleep 1; done\nset -- sidecars/rc.*\n' % max(0, int(timeout - self.transport_timeout) - 5))
+        try:
+            return self.sidecar_command(prepare + '''
+for report do
+    [ -f "$report" ] || continue
+    slot=${report#sidecars/rc.}
+    out=sidecars/out.$slot
+    printf '%s %s %s\\n' "$slot" "$(cat "$report")" "$(wc -c < "$out")"
+    cat "$out"
+done
+wait
+''', timeout)
+        except subprocess.TimeoutExpired as error:
+            return error.output or b""
+
+    def execute(self, run_dir, argv, *, timeout, card_timeout, cpus, memory_mb):
+        self.validate(run_dir)
+        def operation(script, step):
+            return self.rpc(script, self.transport_timeout, step=step)
+        read_status = lambda: operation("guard_boot && if [ -f memory-error ]; then echo memory-monitor-failed; "
+                                        "elif [ -f status ]; then "
+                                        "if [ -f claude-pinned ]; then cat status; "
+                                        "else echo claude-pinned-missing; fi; "
+                                        "else echo running; fi", "read-status")
+        # S15-82: grace while it progresses; a program that ended during the probe is collected, not stopped.
+        deadline = self.deadline("program", timeout, self.progress, lambda: read_status() != b"running")
+        command = " ".join(shlex.quote(str(arg)) for arg in argv)
+        profile = getattr(self, "profile", None)
+        prefix = (PROFILE_START + "\nprofile_memory_kib=%d\n" %
+                  ((PROFILE_MEMORY_MIB[profile] or 0) * 1024) if profile is not None else "")
+        operation(prefix + "boot_id=%s\nstart_job %s %s %s %s" %
+                  (shlex.quote(self.boot_id), shlex.quote(str(card_timeout)),
+                   shlex.quote(",".join(str(cpu) for cpu in cpus)),
+                   0 if profile is not None else memory_mb or 0, command), "start-job")
+        offsets = [0, 0]
+        status = None
+        poll_delay = 0.5
+        next_output = time.monotonic() + 10.0
+        def read_memory():
+            values = operation("guard_boot && cat memory-report", "read-memory").split()
+            if len(values) != 4 or any(not value.isdigit() for value in values):
+                raise OSError("missing or malformed memory monitor report")
+            self.memory_report = dict(zip(
+                ("peak_resident_kib", "peak_memory_kib", "monitor_cpu_ticks"),
+                map(int, values[:3])))
+        while True:
+            if deadline.expired():
+                if profile is not None:
+                    try:
+                        read_memory()
+                    except OSError as error:
+                        self.memory_report = dict(getattr(self, "memory_report", {}),
+                                                  memory_report_error=str(error))
+                raise TimeoutError("card program deadline exceeded (%s)" % deadline.reason)
+            if status is None:
+                answer = read_status()
+                # A helper failure leaves SSH usable for guarded cleanup.
+                if answer == b"claude-pinned-missing":
+                    raise OSError("claude-pinned missing: helper did not exec program")
+                if answer == b"memory-monitor-failed":
+                    raise OSError("profile memory monitor failed")
+                if answer != b"running":
+                    try:
+                        status = int(answer)
+                    except ValueError:
+                        raise OSError("missing program exit status")
+                    if profile is not None:
+                        read_memory()
+            # Status uses the existing control session. Only these binary reads
+            # open connections: one pair per ten seconds while running, plus retries.
+            if status is not None or time.monotonic() >= next_output:
+                sizes = None
+                if getattr(self, "memory_pack", False):
+                    # A wave can run for many minutes before publishing its output.
+                    fields = operation("guard_boot && LC_ALL=C ls -ldn stdout stderr | "
+                                       "awk '$NF==\"stdout\" {out=$5} $NF==\"stderr\" {err=$5} "
+                                       "END {print out, err}'", "read-output-sizes").split()
+                    if len(fields) != 2 or any(not field.isdigit() for field in fields):
+                        raise OSError("missing or malformed output sizes")
+                    sizes = list(map(int, fields))
+                read_any = False
+                for index, (name, stream) in enumerate((("stdout", sys.stdout.buffer),
+                                                       ("stderr", sys.stderr.buffer))):
+                    if sizes is not None and sizes[index] <= offsets[index]:
+                        continue
+                    data = self.read_output_with_retry(name, offsets[index], deadline)
+                    if sizes is not None and not data:
+                        raise OSError("read-%s: output shorter than reported size" % name)
+                    stream.write(data)
+                    stream.flush()
+                    offsets[index] += len(data)
+                    read_any = read_any or bool(data)
+                if status is not None:
+                    if not read_any or (sizes is not None and
+                                        all(offset >= size for offset, size in zip(offsets, sizes))):
+                        return status
+                    continue  # Drain completed output without another poll delay.
+                next_output = time.monotonic() + 10.0
+            time.sleep(min(poll_delay, max(0, deadline.end - time.monotonic())))
+            poll_delay = min(5.0, 2 * poll_delay)
+
+    def guarded(self, operation, run_dir, boot_id, timeout):
+        self.validate(run_dir)
+        if not boot_id or boot_id != self.boot_id:
+            raise OSError("boot guard mismatch")
+        # A reconnected control shell has not cd'd into the existing run dir.
+        self.rpc("boot_id=%s\ncheck_boot && if [ -e \"$run_dir\" ]; then "
+                 "cd -- \"$run_dir\" && %s; fi" % (shlex.quote(boot_id), operation),
+                 timeout, step=operation, grace=True)  # S15-82: cleanup beats while it scans
+
+    def reap_stale(self, boot_id, *, timeout):
+        if not boot_id or boot_id != self.boot_id:
+            raise OSError("stale cleanup boot guard mismatch")
+        output = self.rpc("boot_id=%s\nreap_stale" % shlex.quote(boot_id), timeout, step="reap-stale")
+        report = dict(reaped=[], stale_kept=[])
+        fields = {"REAPED": "reaped", "STALE_KEPT": "stale_kept"}
+        for line in output.decode("utf8", "replace").splitlines():
+            tag, separator, path = line.partition("\t")
+            if separator and tag in fields:
+                report[fields[tag]].append(path)
+        return report
+
+    def signal_owned(self, run_dir, boot_id, *, timeout):
+        command = "stop_owned main" if getattr(self, "sidecar", False) else "stop_owned"
+        self.guarded(command, run_dir, boot_id, timeout)
+
+    def cleanup(self, run_dir, boot_id, *, timeout):
+        self.guarded("cleanup", run_dir, boot_id, timeout)
+
+    def close(self):
+        # Closing local SSH cannot authorize any remote signal/removal.
+        if self.process.poll() is None:
+            self.process.terminate()
+            try:
+                self.process.wait(timeout=1)
+            except subprocess.TimeoutExpired:
+                self.process.kill()
+                self.process.wait(timeout=1)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", type=Path, default=main_root(ROOT) / "config/card.local.json")
+    parser.add_argument("--lock", type=Path)
+    parser.add_argument("--external-lock", action="append", type=Path, default=[])
+    parser.add_argument("--baseline-name", action="append", default=[])
+    parser.add_argument("--timeout", type=float)
+    parser.add_argument("--threads", type=int, help="worker threads; reserve four logical CPUs per core (default 1)")
+    parser.add_argument("--cores", help="explicit comma-separated physical core IDs (0-59)")
+    parser.add_argument("--benchmark", action="store_true", help="exclusive whole-card timed or atomic job")
+    parser.add_argument("--sidecar", type=Path, metavar="PACKFILE", help="run serial pack jobs on spare cores")
+    parser.add_argument("--sidecar-memory-mib", type=int, default=SIDECAR_MEMORY_MIB)
+    parser.add_argument("--sidecar-timeout", type=int, default=SIDECAR_TIMEOUT, help="per-sidecar watchdog seconds")
+    parser.add_argument("--pack", type=int, metavar="N",
+                        help="with --benchmark: PROGRAM is a job manifest; run N serial jobs at once, "
+                             f"one per core (up to {PACK_MAX} compute or {MEMORY_PACK_MAX} memory slots)")
+    parser.add_argument("--pack-memory-mib", type=int, metavar="MIB",
+                        help=f"lower the per-slot address-space cap for memory packs "
+                             f"(default min({MEMORY_PACK_CAP_MIB}, {MEMORY_PACK_BUDGET_MIB} // N) MiB)")
+    parser.add_argument("--profile", choices=sorted(PROFILE_CORES), help=PROFILE_HELP)
+    parser.add_argument("--transport-timeout", type=float)
+    parser.add_argument("--stage-timeout", type=float, default=STAGE_TIMEOUT,
+                        help="seconds allowed for staging; a slower upload is an infrastructure failure")
+    parser.add_argument("--transfer", choices=("ssh", "dma", "auto"), default="auto")
+    parser.add_argument("--dma-threshold", type=int, default=1048576, metavar="BYTES")
+    parser.add_argument("--collect", action="append", default=[], metavar="CLAUDE_FILE",
+                        help="collect an owned regular file after the program completes")
+    parser.add_argument("--collect-dir", type=Path, default=ROOT / "tests/out/collected")
+    parser.add_argument("--receipt", type=Path, default=ROOT / "tests/out/card-result.json")
+    parser.add_argument("--file", action="append", type=Path, default=[])
+    parser.add_argument("--sidecar-file", action="append", type=Path, default=[],
+                        help="a --file staged only while --sidecar runs (dropped with it)")
+    parser.add_argument("--file-list", type=Path,
+                        help="one repo-relative path per line; stages everything in one pack upload")
+    parser.add_argument("program", type=Path)
+    parser.add_argument("args", nargs=argparse.REMAINDER)
+    args = parser.parse_args()
+    try:
+        files = staged_files(args.file, args.file_list)
+        config = json.loads(args.config.read_text(encoding="utf8"))
+        for key in ("host", "identity", "knownHosts", "ledger"):
+            if not isinstance(config[key], str) or not config[key]:
+                raise ValueError("missing connection setting: " + key)
+        timeout = args.timeout if args.timeout is not None else config.get("timeout", 60.0)
+        transport_timeout = (args.transport_timeout if args.transport_timeout is not None
+                             else config.get("transportTimeout", 10.0))
+        result = run(args.program, args.args,
+                     lock_path=args.lock or Path(config.get("ownLock", str(default_lock(ROOT)))),
+                     external_locks=[Path(p) for p in config.get("externalLocks", [])] + args.external_lock,
+                     baseline_names=set(config.get("baselineNames", [])) | set(args.baseline_name),
+                     timeout=timeout, transport_timeout=transport_timeout, receipt_path=args.receipt,
+                     ledger_path=Path(config["ledger"]), memory_mb=config.get("memoryMB"),
+                     files=files, max_stage_mib=config.get("maxStageMiB", 64),
+                     packed=args.file_list is not None, stage_timeout=args.stage_timeout,
+                     threads=args.threads, cores=([int(c) for c in args.cores.split(",")]
+                                                 if args.cores is not None else None),
+                     benchmark=args.benchmark, profile=args.profile, pack=args.pack,
+                     pack_memory_mib=args.pack_memory_mib,
+                     sidecar=args.sidecar, sidecar_files=args.sidecar_file,
+                     sidecar_memory_mib=args.sidecar_memory_mib, sidecar_timeout=args.sidecar_timeout,
+                     transport=SSHTransport(config, transport_timeout, args.stage_timeout,
+                                            args.transfer, args.dma_threshold,
+                                            args.collect, args.collect_dir))
+        print(json.dumps({key: value for key, value in result.items() if key != "sidecar"}, sort_keys=True))
+        return result["exit_code"]
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        print("card runner infrastructure: %s" % error, file=sys.stderr)
+        return INFRA_EXIT
+
+
+if __name__ == "__main__":
+    sys.exit(main())

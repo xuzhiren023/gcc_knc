@@ -1,0 +1,94 @@
+[
+ {
+  "id": "M0",
+  "name": "Foundation",
+  "sprints": [
+   "s0",
+   "s1"
+  ]
+ },
+ {
+  "id": "M1",
+  "name": "Mixed native code",
+  "sprints": [
+   "s2",
+   "s3"
+  ],
+  "accepted": "2026-11-04",
+  "done": true
+ },
+ {
+  "id": "M2",
+  "name": "Useful vector target",
+  "sprints": [
+   "s4",
+   "s5",
+   "s6"
+  ],
+  "accepted": "2026-11-07",
+  "done": true
+ },
+ {
+  "id": "M3",
+  "name": "Runtimes",
+  "sprints": [
+   "s7",
+   "s9",
+   "s10"
+  ],
+  "note": "s8 is a tuning block between runtime sprints (lead, owner blanket approval 2026-11-08)",
+  "accepted": "2026-11-11",
+  "done": true,
+  "decision": "go (lead recommendation, owner blanket approval 2026-11-11); evidence docs/research/m3-result.md"
+ },
+ {
+  "id": "M4",
+  "name": "Broad optimization",
+  "sprints": [
+   "s11",
+   "s12",
+   "s13"
+  ],
+  "accepted": "2026-11-16",
+  "done": true,
+  "decision": "pass on the 7120 full profile (owner: 3100/5100 not run, ADR-0015 am.1): median 2.19x, LB 2.16x; bzip2 0.927x documented known limit (owner option 1); evidence docs/research/m4-result.md"
+ },
+ {
+  "id": "M5",
+  "name": "Program corpus",
+  "definition": "docs/adr/0016-m5-definition.md (accepted 2026-11-16)",
+  "sprints": [
+   "s14",
+   "s15"
+  ]
+ },
+ {
+  "id": "M6",
+  "name": "General optimization round 2",
+  "sprints": [
+   "s16",
+   "s18",
+   "s19"
+  ],
+  "definition": "Owner 2026-11-27: S16 holds all general GCC improvement - the Codex round 5 plan (docs/research/external-review-2026-11-27-round5.md: Task A stall-free code vs threads, Task B vector share, Task C x86 tuning transfer), the screened GO ideas and the open S15 tickets - measured on ADR-0017 amendment 1a (program speed vs GCC 5.1.1's faster of -O2/-O3). S17 is the LLM edition sprint (BACKLOG 'LLM edition'): every llama.cpp operation as close to the KNC hardware ceiling as the card allows, scope from the Codex LLM optimization inventory (.work/_shared/llm-opt-codex/). Owner 2026-11-28 (\"Milestone c run before s17\"): the LLM edition sprint moves to S18; S17 is ADR-0020 Milestone C. Owner 2026-11-28: the screened idea pool and parked S16 drafts are in sprint 'backlog'; some may be picked in S18. S16 closes after Milestone A with its core set. Owner 2026-11-29 (\"Move all milestone b/c to sprint 17, original s17/18 become 18/19\"): Milestones B and C are sprint 17; the open sprint formerly numbered 17 is now S18 (backlog picks); the LLM edition is S19 (tickets keep S17-nn ids). S16 is finished when its remaining tickets and Milestone A are all complete. Owner 2026-11-29 (\"Use consultant's order\", ADR-0024): S18 is the LLM edition, S19 integrated profiling and bottleneck-driven optimization (S16-85 first); there is no backlog-picks sprint."
+ },
+ {
+  "id": "M6a",
+  "name": "Automatic whole-card acceleration",
+  "sprints": [
+   "s16",
+   "s17"
+  ],
+  "definition": "ADR-0020 (owner 2026-11-28, consultant direction review). A attribution: S16-64 census, S16-41+S16-65 ablation and frozen target population, S16-66 historical claims, S16-67 runtime costs. B profitable automatic execution: S15-88, S16-68, S16-12, gate S16-69 (experimental KNC flag; no small-input loss >5%, within 5% of best fixed configuration, exact). C wider parallelism in S17 (owner 2026-11-28, before the LLM sprint): 2-3 mechanisms chosen from A's numbers. D preview folds into M7. Target (owner 2026-11-29, replacing the provisional 2x): 1.5x geomean autopar over GCC-KNC serial on the frozen population B, an indicator of effective autopar, never a hard demand. S17 has no timebox. ADR-0021 (owner 2026-11-28): -mphinix is the flagship intelligent accelerator mode and the intended home of autopar and adaptive workers; joining stays the owner's decision after S16-69; M6a's own metrics stand, with a -mphinix row reported beside them. Owner 2026-11-29: Milestone A finishes in S16; Milestones B and C (S15-88, S16-68, S16-69, S16-72, S16-73, S16-79, S16-80) are sprint 17. Milestone A accepted 2026-11-29 (S16-65, docs/research/autopar-ablation.md): population B is 1.28-1.36x end to end (1.57-1.68x computation) over 8/8, all from NPB-CG (the other seven 0.998x); the default team loses on 23 of 24 small programs (0.28x end to end). CG's serial baseline is unstable (29-78 s), so figures are ranges until S16-84 characterizes it. Accepted 2026-12-04 (owner, S16-241): \"Accept with S16-239 condition\". B gate passed (S16-69 C2: exact, regret median 1.2%/p90 12.3%, population B 1.76x); Milestone C (S16-145): population B 1.69x qualified/1.76x unfiltered, large 1.64x, all exact; non-forking programs pay a per-visit decline cost (S16-239), so the -mphinix default (S16-238) merges with S16-239 or as is after about 2 days.",
+  "accepted": "2026-12-04",
+  "done": true
+ },
+ {
+  "id": "M7",
+  "name": "Release",
+  "sprints": [
+   "s21"
+  ],
+  "definition": "Owner 2026-11-27: the release moves from M6 to M7. ADR-0021 point 5: release acceptance includes the -mphinix whole-card panel result. Moved from S19 to S20 (owner 2026-11-29); S18 is the LLM edition and S19 integrated profiling. Owner roadmap 2026-11-30: S20 becomes advanced SIMD and Scalar Escape and S21 a conditional development sprint, so the release follows S20 (provisionally S21, S22 if the conditional S21 runs); exact slot pending the owner."
+ }
+]

@@ -1,0 +1,69 @@
+program	file	line	callee	calls	previous	last32	basis	whole-call recoverable host s	evidence
+N6	S16-126/corpus/parallel/N6/build/source/converter/other/fiasco/codec/coder.c	611	print_statistics	0	0	0	workload exclusion	0	coder.c builds a different executable from pamscale.
+N6	S16-126/corpus/parallel/N6/build/source/converter/other/fiasco/codec/coder.c	859	frame_coder	0	0	0	workload exclusion	0	coder.c builds a different executable from pamscale.
+N6	S16-126/corpus/parallel/N6/build/source/converter/other/pamtogif.c	418	rowReaderSkipRows	0	0	0	workload exclusion	0	pamtogif.c builds a different executable from pamscale.
+N6	S16-126/corpus/parallel/N6/build/source/converter/other/pamtogif.c	422	rowReaderSkipRows	0	0	0	workload exclusion	0	pamtogif.c builds a different executable from pamscale.
+N6	S16-126/corpus/parallel/N6/build/source/converter/other/pamtogif.c	426	rowReaderSkipRows	0	0	0	workload exclusion	0	pamtogif.c builds a different executable from pamscale.
+N6	S16-126/corpus/parallel/N6/build/source/converter/other/fiasco/codec/subdivide.c	309	subdivide	0	0	0	workload exclusion	0	subdivide.c builds a different executable from pamscale.
+N6	S16-126/corpus/parallel/N6/build/source/converter/other/pamtopfm.c	220	floatToPfmSample	0	0	0	workload exclusion	0	pamtopfm.c builds a different executable from pamscale.
+N6	S16-126/corpus/parallel/N6/build/source/converter/other/pfmtopam.c	337	floatFromPfmSample	0	0	0	workload exclusion	0	pfmtopam.c builds a different executable from pamscale.
+N6	S16-126/corpus/parallel/N6/build/source/converter/other/pnmtoddif.c	307	tag	0	0	0	workload exclusion	0	pnmtoddif.c builds a different executable from pamscale.
+N6	S16-126/corpus/parallel/N6/build/source/converter/other/pnmtoddif.c	312	tag	0	0	0	workload exclusion	0	pnmtoddif.c builds a different executable from pamscale.
+N6	S16-126/corpus/parallel/N6/build/source/editor/pamsistoaglyph.c	319	findRegionEyeSeparation	0	0	0	workload exclusion	0	pamsistoaglyph.c builds a different executable from pamscale.
+N12	S16-126/src/sox/sox-14.4.2/sox-14.4.2/src/sox.c	2333	usage	0	0	0	workload exclusion	0	No repeated endian option.
+N12	S16-126/src/sox/sox-14.4.2/sox-14.4.2/src/sox.c	2406	usage	0	0	0	workload exclusion	0	The workload omits the help option.
+N12	S16-126/src/sox/sox-14.4.2/sox-14.4.2/src/sox.c	2410	usage	0	0	0	workload exclusion	0	All options are recognized.
+N12	S16-126/src/sox/sox-14.4.2/sox-14.4.2/src/sox.c	2485	usage	0	0	0	workload exclusion	0	No conflicting endian flags.
+N12	S16-126/src/sox/sox-14.4.2/sox-14.4.2/src/sox.c	2913	usage	0	0	0	workload exclusion	0	No compression factor on input.
+N12	S16-126/src/sox/sox-14.4.2/sox-14.4.2/src/sox.c	2915	usage	0	0	0	workload exclusion	0	No comments on input.
+N13	S16-126/src/minimp3/minimp3-48e3a085f0e1a99446b34614e1e7f17f09dc2e82/minimp3-48e3a085f0e1a99446b34614e1e7f17f09dc2e82/minimp3_test.c	838	self_test	0	0	0	workload exclusion	0	The decode command omits the self-test option.
+S3	S16-126/corpus/parallel/S3/build/source/src/utils/icosahedron.f90	300	putmatrix	0	0	0	host counter	0	Sedov setup and evolution never populate these 16 face slots.
+S3	S16-126/corpus/parallel/S3/build/source/src/utils/icosahedron.f90	310	putmatrix	0	0	0	host counter	0	The 20-face transform loop is cold in both processes.
+S3	S16-126/corpus/parallel/S3/build/source/src/main/extern_gr.f90	426	get_tmunu_exact	0	0	0	host counter	0	Neither process invokes the optional exact stress-energy edge.
+S3	S16-126/corpus/parallel/S3/build/source/src/main/relaxem.f90	68	shift_particles	0	0	0	host counter	0	Neither process enters this particle-relaxation step.
+S6	S16-126/corpus/parallel/S6/build/source/mesh/ncmesh.cpp	2570	index	0	0	0	host counter	0	Mapping for nonconforming mesh nodes. Both examples load conforming triangle meshes.
+S6	S16-126/corpus/parallel/S6/build/source/mesh/ncmesh.cpp	2609	index	0	0	0	preprocessor exclusion	0	Old serial node ordering is preprocessed out.
+S6	S16-126/corpus/parallel/S6/build/source/mesh/ncmesh.cpp	2638	index	0	0	0	preprocessor exclusion	0	Old parallel node ordering is preprocessed out.
+S6	S16-126/corpus/parallel/S6/build/source/mesh/ncnurbs.cpp	407	GetFaceOrientation	0	0	0	host counter	0	NC NURBS slave-face orientation. Neither input defines patches.
+S6	S16-126/corpus/parallel/S6/build/source/mesh/ncnurbs.cpp	560	GetFaceOrientation	0	0	0	host counter	0	NC NURBS parent-face orientation. Neither input defines patches.
+S6	S16-126/corpus/parallel/S6/build/source/mesh/ncnurbs.cpp	1774	GetFaceOrientation	0	0	0	host counter	0	NC NURBS child-face orientation. Neither input defines patches.
+S6	S16-126/corpus/parallel/S6/build/source/mesh/ncnurbs.cpp	2576	SlaveEdgeToParent	0	0	0	host counter	0	NC NURBS edge mapping. Neither input defines patches.
+S6	S16-126/corpus/parallel/S6/build/source/mesh/mesh.cpp	4163	AddQuadAs4TrisWithPoints	0	0	0	host counter	0	Constructs four triangles per Cartesian quad. Examples read mesh files.
+S6	S16-126/corpus/parallel/S6/build/source/mesh/mesh.cpp	4237	AddQuadAs5QuadsWithPoints	0	0	0	host counter	0	Constructs five quads per Cartesian quad. Examples read mesh files.
+S6	S16-126/corpus/parallel/S6/build/source/mesh/mesh.cpp	4321	AddHexAs24TetsWithPoints	0	0	0	host counter	0	Constructs 24 tetrahedra per Cartesian hex. Both examples are 2D.
+S10	S16-126/corpus/parallel/S10/build/source/pm/tracer_utils.f90	81	safe_move	0	0	0	host counter	0	Sedov never called safe_move at this edge.
+S10	S16-126/corpus/parallel/S10/build/source/pm/tracer_utils.f90	190	safe_move	0	0	0	host counter	0	Sedov never called safe_move at this edge.
+S10	S16-126/corpus/parallel/S10/build/source/amr/refine_utils.f90	83	make_grid_coarse	1	0	0	host counter	0	One free-list removal; first call compulsory.
+S10	S16-126/corpus/parallel/S10/build/source/amr/refine_utils.f90	95	make_grid_coarse	8	0	0	host counter	0	Free-list heads 2 through 9 and all eight cell indices differ. Distinct required inputs prove zero hits.
+S10	S16-126/corpus/parallel/S10/build/source/hydro/interpol_hydro.f90	375	compute_limiter_central	0	0	0	host counter	0	Sedov never called compute_limiter_central at this edge.
+S10	S16-126/corpus/parallel/S10/build/source/pm/rho_fine.f90	280	cic_amr	0	0	0	host counter	0	Sedov never called cic_amr at this edge.
+S10	S16-126/corpus/parallel/S10/build/source/pm/rho_fine.f90	313	cic_amr	0	0	0	host counter	0	Sedov never called cic_amr at this edge.
+S10	S16-126/corpus/parallel/S10/build/source/pm/rho_fine.f90	859	cic_cell	0	0	0	host counter	0	Sedov never called cic_cell at this edge.
+S10	S16-126/corpus/parallel/S10/build/source/pm/synchro_fine.f90	52	sync	0	0	0	host counter	0	Sedov never called sync at this edge.
+S10	S16-126/corpus/parallel/S10/build/source/pm/synchro_fine.f90	188	sync	0	0	0	host counter	0	Sedov never called sync at this edge.
+S10	S16-126/corpus/parallel/S10/build/source/pm/move_fine.f90	46	move1	0	0	0	host counter	0	Sedov never called move1 at this edge.
+S10	S16-126/corpus/parallel/S10/build/source/pm/move_fine.f90	167	move1	0	0	0	host counter	0	Sedov never called move1 at this edge.
+S10	S16-126/corpus/parallel/S10/build/source/pm/flag_formation_sites.f90	579	jacobi	0	0	0	host counter	0	Sedov never called jacobi at this edge.
+S10	S16-126/corpus/parallel/S10/build/source/pm/move_tracer.f90	44	move_gas_tracer	0	0	0	host counter	0	Sedov never called move_gas_tracer at this edge.
+H1	S16-126/corpus/parallel/H1/build/source/frame/thread/bli_thrinfo.c	124	bli_thrinfo_free	21	0	14	host pointer trace	0	Recursive free releases each live child's resources. Pointer repeats measure address reuse only.
+H1	S16-126/corpus/parallel/H1/build/source/frame/thread/bli_thrinfo.c	283	bli_thrinfo_print_sub	0	0	0	host pointer trace	0	Recursive debug printer performs output. GEMM does not request a thread-tree print.
+H8	S16-126/src/opus/opus-1.6.1/opus-1.6.1/silk/encode_pulses.c	113	combine_and_check	2020	561	1314	S16-185 host value trace	0	Exact input-prefix hits. Per-call lookup and saving exceed the compute time on hits.
+H8	S16-126/src/opus/opus-1.6.1/opus-1.6.1/silk/encode_pulses.c	115	combine_and_check	2020	572	1461	S16-185 host value trace	0	Exact input-prefix hits. Per-call lookup and saving exceed the compute time on hits.
+H8	S16-126/src/opus/opus-1.6.1/opus-1.6.1/silk/encode_pulses.c	117	combine_and_check	2020	588	1636	S16-185 host value trace	0	Exact input-prefix hits. Per-call lookup and saving exceed the compute time on hits.
+H8	S16-126/src/opus/opus-1.6.1/opus-1.6.1/silk/encode_pulses.c	119	combine_and_check	2020	617	1830	S16-185 host value trace	0	Exact input-prefix hits. Per-call lookup and saving exceed the compute time on hits.
+C3	S16-131/corpus/parallel/C3/build/source/src/ext/lodepng.cpp	1020	readBitsFromStream	0	0	0	workload exclusion	0	No input texture in the scene; PNG bit-reader path is cold.
+C3	S16-131/corpus/parallel/C3/build/source/src/ext/lodepng.cpp	1053	readBitsFromStream	0	0	0	workload exclusion	0	No input texture in the scene; PNG bit-reader path is cold.
+C3	S16-131/corpus/parallel/C3/build/source/src/ext/lodepng.cpp	1070	readBitsFromStream	0	0	0	workload exclusion	0	No input texture in the scene; PNG bit-reader path is cold.
+C3	S16-131/corpus/parallel/C3/build/source/src/ext/lodepng.cpp	1086	readBitsFromStream	0	0	0	workload exclusion	0	No input texture in the scene; PNG bit-reader path is cold.
+C3	S16-131/corpus/parallel/C3/build/source/src/ext/lodepng.cpp	1168	readBitsFromStream	0	0	0	workload exclusion	0	No input texture in the scene; PNG bit-reader path is cold.
+C3	S16-131/corpus/parallel/C3/build/source/src/ext/lodepng.cpp	1188	readBitsFromStream	0	0	0	workload exclusion	0	No input texture in the scene; PNG bit-reader path is cold.
+C3	S16-131/corpus/parallel/C3/build/source/src/ext/openexr/OpenEXR/IlmImf/ImfDwaCompressor.cpp	2051	execute	0	0	0	workload exclusion	0	PFM output and no EXR input bypass DWA coding.
+C3	S16-131/corpus/parallel/C3/build/source/src/ext/openexr/OpenEXR/IlmImf/ImfDwaCompressor.cpp	2096	execute	0	0	0	workload exclusion	0	PFM output and no EXR input bypass DWA coding.
+C3	S16-131/corpus/parallel/C3/build/source/src/ext/openexr/OpenEXR/IlmImf/ImfDwaCompressor.cpp	2689	execute	0	0	0	workload exclusion	0	PFM output and no EXR input bypass DWA coding.
+C3	S16-131/corpus/parallel/C3/build/source/src/ext/openexr/OpenEXR/IlmImf/ImfDwaCompressor.cpp	2738	execute	0	0	0	workload exclusion	0	PFM output and no EXR input bypass DWA coding.
+C5	S16-126/src/dlib/dlib-20.1/dlib-20.1/dlib/unicode/unicode.h	700	u8_to_u32	0	0	0	host counter	0	The numerical DNN labels workload does not decode a UTF-8 string here.
+C6	S16-126/src/lightgbm/LightGBM-complete_source_code_tar_gz/src/io/json11.cpp	690	parse_string	0	0	0	host counter	0	TSV train and predict omit the JSON forced-splits and forced-bins files.
+B2	S16-126/corpus/parallel/B2/build/source/c/blake3.c	376	compress_parents_parallel	0	0	0	preprocessor exclusion	0	Maximum portable SIMD degree is one; wider reduction block is absent.
+B4	S16-126/src/pcre2/pcre2-10.49/pcre2-10.49/src/pcre2grep.c	2246	ord2utf8	0	0	0	workload exclusion	0	ASCII selector and ordinary output bypass this non-ASCII UTF conversion.
+B4	S16-126/src/pcre2/pcre2-10.49/pcre2-10.49/src/pcre2grep.c	2469	ord2utf8	0	0	0	workload exclusion	0	ASCII selector and ordinary output bypass this non-ASCII UTF conversion.
+B6	S16-131/corpus/parallel/B6/build/source/quickjs.c	21533	js_async_generator_await	0	0	0	workload exclusion	0	The staged synchronous JS module has no async-generator await.

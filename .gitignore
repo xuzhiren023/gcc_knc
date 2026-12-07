@@ -1,0 +1,39 @@
+# Build trees and installs
+/build/
+/install/
+/.tools/
+/.work/
+
+# Generated test output (keep small summaries in tests/baseline/)
+*.o
+*.s
+!/tests/**/*.s
+*.mic
+*.exe
+*.sum
+*.log
+*.su
+/tests/out/
+
+# Restricted or bulky inputs never enter git
+/toolchain/sysroot/
+/vendor-docs/
+
+# Local tool state
+__pycache__/
+*.pyc
+
+# Owner-supplied card connection settings (S0-04)
+/config/card.local.json
+
+# GCC dump and opt-record files from torture and T1 runs (S6-04 committed some by accident)
+*.c.[0-9][0-9][0-9][rtil].*
+*.opt-record.json.gz
+/tmp*/
+dist/
+
+# knc-twin run output (default --out of knc_twin.py); never committed
+knc-twin-runs/
+
+# Engineers' local scratch (twin traces, disassembly); pm.py commit stages everything (S14-54, 2026-11-18)
+.scratch/

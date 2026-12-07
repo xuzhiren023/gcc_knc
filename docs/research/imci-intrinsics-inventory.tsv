@@ -1,0 +1,1084 @@
+kind	name	result	parameters	mask	inactive	mapping	value	selector	isa	icc	evidence	sites	first
+intrinsic	_mm512_mask_permutevar_epi32	__m512i	__m512i,__mmask16,__m512i,__m512i	masked	merge(1)	vpermd			R27 ch6 p480	GUID-74F45DDC-96ED-4A4A-A8D6-6F909A5EB062	R27	48	yes
+intrinsic	_mm512_set_16to16_pi	__m512i	int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int	unmasked	n/a	sequence					ISPC type inference	41	yes
+intrinsic	_mm512_extload_epi32	__m512i	const void*,_MM_UPCONV_EPI32_ENUM,_MM_BROADCAST32_ENUM,int	unmasked	n/a	vmovdqa32|vbroadcasti32x4|vpbroadcastd			R27 ch6 p137,382,460	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	R27	34	yes
+intrinsic	_mm512_extstore_epi32	void	void*,__m512i,_MM_DOWNCONV_EPI32_ENUM,int	unmasked	n/a	vmovdqa32			R27 ch6 p382	GUID-587833A2-78CC-451D-973B-70801D62865E	family inference	26	yes
+intrinsic	_mm512_undefined_epi32	__m512i	void	unmasked	n/a	no instruction				GUID-6A684133-93A6-4399-9027-2D0780D2BAD7	ISPC type inference	24	yes
+intrinsic	_mm512_kmovlhb	__mmask16	__mmask16,__mmask16	unmasked	n/a	kmerge2l1l			R27 ch6 p93	GUID-5A68F64D-8650-42B7-9AD6-D1B6F98D674C	family inference	15	yes
+intrinsic	_mm512_add_epi32	__m512i	__m512i,__m512i	unmasked	n/a	vpaddd			R27 ch6 p433	GUID-2AB55935-90B6-4086-88D0-F06B405FEFC3	R27	14	yes
+intrinsic	_mm512_kswapb	__mmask16	__mmask16,__mmask16	unmasked	n/a	kmerge2l1h			R27 ch6 p91	GUID-5A68F64D-8650-42B7-9AD6-D1B6F98D674C	family inference	12	yes
+intrinsic	_mm512_kxor	__mmask16	__mmask16,__mmask16	unmasked	n/a	kxor			R27 ch6 p105	GUID-5A68F64D-8650-42B7-9AD6-D1B6F98D674C	R27	12	yes
+intrinsic	_mm512_permute4f128_epi32	__m512i	__m512i,_MM_PERM_ENUM	unmasked	n/a	vpermf32x4			R27 ch6 p483	GUID-B8FC130F-8689-457C-B8F5-CE25945B80A1	R27	12	yes
+intrinsic	_mm512_set1_epi32	__m512i	int	unmasked	n/a	sequence				GUID-6A684133-93A6-4399-9027-2D0780D2BAD7	ISPC type inference	12	yes
+intrinsic	_mm512_mask_i32extscatter_epi32	void	void*,__mmask16,__m512i,__m512i,_MM_DOWNCONV_EPI32_ENUM,int,int	masked	preserve memory	vpscatterdd			R27 ch6 p530	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	family inference	11	yes
+intrinsic	_mm512_mask_mov_epi32	__m512i	__m512i,__mmask16,__m512i	masked	merge(1)	vmovdqa32			R27 ch6 p384	GUID-6A684133-93A6-4399-9027-2D0780D2BAD7	R27	11	yes
+intrinsic	_mm512_setzero_epi32	__m512i	void	unmasked	n/a	sequence				GUID-6A684133-93A6-4399-9027-2D0780D2BAD7	ISPC type inference	11	yes
+intrinsic	_mm512_mask_cmp_epi32_mask	__mmask16	__mmask16,__m512i,__m512i,const _MM_CMPINT_ENUM	masked	zero	vpcmpd			R27 ch6 p465	GUID-56DCA8F2-F4AF-4BC6-81CA-F1D244035697	conflict: card decides	10	yes
+intrinsic	_mm512_mask_i32extgather_epi32	__m512i	__m512i,__mmask16,__m512i,const void*,_MM_UPCONV_EPI32_ENUM,int,int	masked	merge(1)	vpgatherdd			R27 ch6 p485	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	R27	10	yes
+intrinsic	_mm512_and_epi32	__m512i	__m512i,__m512i	unmasked	n/a	vpandd			R27 ch6 p442		R27	9	yes
+intrinsic	_mm512_cmpeq_epi32_mask	__mmask16	__m512i,__m512i	unmasked	n/a	vpcmpeqd			R27 ch6 p468		R27	8	yes
+intrinsic	_mm512_i32gather_ps	__m512	__m512i,const void*,int	unmasked	n/a	vgatherdps			R27 ch6 p301	GUID-9BAEF800-AF90-433B-BAB5-99C374945ADA	R27	7	yes
+intrinsic	_mm512_i32scatter_ps	void	void*,__m512i,__m512,int	unmasked	n/a	vscatterdps			R27 ch6 p599	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	R27	7	yes
+intrinsic	_mm512_slli_epi32	__m512i	__m512i,unsigned int	unmasked	n/a	vpslld			R27 ch6 p539	GUID-9616E870-BD7A-49E3-8AB5-C0A178E13D1D	R27	7	yes
+intrinsic	_mm512_castpd_si512	__m512i	__m512d	unmasked	n/a	no instruction			R27 2.1 p21	GUID-2C4E9820-317B-4A5C-B1D0-A6B6B339B85B	ISPC type inference	6	yes
+intrinsic	_mm512_castps_si512	__m512i	__m512	unmasked	n/a	no instruction			R27 2.1 p21	GUID-2C4E9820-317B-4A5C-B1D0-A6B6B339B85B	ISPC type inference	6	yes
+intrinsic	_mm512_cvtepi32lo_pd	__m512d	__m512i	unmasked	n/a	vcvtdq2pd			R27 ch6 p155	GUID-CF1D6170-61B5-495F-AD9B-B058E59C0466	normalized type spelling	6	yes
+intrinsic	_mm512_cvtepu32lo_pd	__m512d	__m512i	unmasked	n/a	vcvtudq2pd			R27 ch6 p188	GUID-CF1D6170-61B5-495F-AD9B-B058E59C0466	normalized type spelling	6	yes
+intrinsic	_mm512_extloadunpackhi_epi32	__m512i	__m512i,const void*,_MM_UPCONV_EPI32_ENUM,int	unmasked	n/a	vloadunpackhd			R27 ch6 p351	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	R27	6	yes
+intrinsic	_mm512_extloadunpacklo_epi32	__m512i	__m512i,const void*,_MM_UPCONV_EPI32_ENUM,int	unmasked	n/a	vloadunpackld			R27 ch6 p362	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	R27	6	yes
+intrinsic	_mm512_extpackstorehi_epi32	void	void*,__m512i,_MM_DOWNCONV_EPI32_ENUM,int	unmasked	n/a	vpackstorehd			R27 ch6 p407	GUID-587833A2-78CC-451D-973B-70801D62865E	R27	6	yes
+intrinsic	_mm512_extpackstorelo_epi32	void	void*,__m512i,_MM_DOWNCONV_EPI32_ENUM,int	unmasked	n/a	vpackstoreld			R27 ch6 p419	GUID-587833A2-78CC-451D-973B-70801D62865E	R27	6	yes
+intrinsic	_mm512_mask_mov_pd	__m512d	__m512d,__mmask8,__m512d	masked	merge(1)	vmovapd			R27 ch6 p378	GUID-6A684133-93A6-4399-9027-2D0780D2BAD7	R27	6	yes
+intrinsic	_mm512_mullo_epi32	__m512i	__m512i,__m512i	unmasked	n/a	vpmulld			R27 ch6 p516	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	6	yes
+intrinsic	_mm512_or_epi32	__m512i	__m512i,__m512i	unmasked	n/a	vpord			R27 ch6 p519		R27	6	yes
+intrinsic	_mm512_srai_epi32	__m512i	__m512i,unsigned int	unmasked	n/a	vpsrad			R27 ch6 p545	GUID-9616E870-BD7A-49E3-8AB5-C0A178E13D1D	R27	5	yes
+intrinsic	_mm512_srli_epi32	__m512i	__m512i,unsigned int	unmasked	n/a	vpsrld			R27 ch6 p551	GUID-9616E870-BD7A-49E3-8AB5-C0A178E13D1D	R27	5	yes
+intrinsic	_mm512_xor_epi32	__m512i	__m512i,__m512i	unmasked	n/a	vpxord			R27 ch6 p572		R27	5	yes
+intrinsic	_mm512_castsi512_pd	__m512d	__m512i	unmasked	n/a	no instruction			R27 2.1 p21	GUID-2C4E9820-317B-4A5C-B1D0-A6B6B339B85B	ISPC type inference	4	yes
+intrinsic	_mm512_extload_ps	__m512	const void*,_MM_UPCONV_PS_ENUM,_MM_BROADCAST32_ENUM,int	unmasked	n/a	vmovaps|vbroadcastf32x4|vbroadcastss			R27 ch6 p133,143,379	GUID-F7FCB20E-12A0-43E1-9DA6-2134D035C476	R27	4	yes
+intrinsic	_mm512_extloadunpackhi_pd	__m512d	__m512d,const void*,_MM_UPCONV_PD_ENUM,int	unmasked	n/a	vloadunpackhpd			R27 ch6 p354	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	R27	4	yes
+intrinsic	_mm512_extloadunpacklo_pd	__m512d	__m512d,const void*,_MM_UPCONV_PD_ENUM,int	unmasked	n/a	vloadunpacklpd			R27 ch6 p365	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	R27	4	yes
+intrinsic	_mm512_extpackstorehi_pd	void	void*,__m512d,_MM_DOWNCONV_PD_ENUM,int	unmasked	n/a	vpackstorehpd			R27 ch6 p410	GUID-587833A2-78CC-451D-973B-70801D62865E	R27	4	yes
+intrinsic	_mm512_extpackstorelo_pd	void	void*,__m512d,_MM_DOWNCONV_PD_ENUM,int	unmasked	n/a	vpackstorelpd			R27 ch6 p421	GUID-587833A2-78CC-451D-973B-70801D62865E	R27	4	yes
+intrinsic	_mm512_i64extgather_pd	__m512d	__m512i,const void*,_MM_UPCONV_PD_ENUM,int,int	unmasked	n/a	sequence			R27 ch6 p297	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	family inference	4	yes
+intrinsic	_mm512_load_epi32	__m512i	const void*	unmasked	n/a	vmovdqa32			R27 ch6 p382	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	family inference	4	yes
+intrinsic	_mm512_mask_cmpeq_epi32_mask	__mmask16	__mmask16,__m512i,__m512i	masked	zero	vpcmpeqd			R27 ch6 p468		R27	4	yes
+intrinsic	_mm512_mask_extloadunpackhi_epi32	__m512i	__m512i,__mmask16,const void*,_MM_UPCONV_EPI32_ENUM,int	masked	merge(1)	vloadunpackhd			R27 ch6 p351	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	R27	4	yes
+intrinsic	_mm512_mask_extloadunpacklo_epi32	__m512i	__m512i,__mmask16,const void*,_MM_UPCONV_EPI32_ENUM,int	masked	merge(1)	vloadunpackld			R27 ch6 p362	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	R27	4	yes
+intrinsic	_mm512_mask_mov_ps	__m512	__m512,__mmask16,__m512	masked	merge(1)	vmovaps			R27 ch6 p381	GUID-6A684133-93A6-4399-9027-2D0780D2BAD7	R27	4	yes
+intrinsic	_mm512_reduce_add_epi64	__int64	__m512i	unmasked	n/a	sequence					ISPC type inference	4	yes
+intrinsic	_mm512_reduce_max_epi64	__int64	__m512i	unmasked	n/a	sequence					ISPC type inference	4	yes
+intrinsic	_mm512_reduce_max_epu64	unsigned __int64	__m512i	unmasked	n/a	sequence					ISPC type inference	4	yes
+intrinsic	_mm512_reduce_min_epi64	__int64	__m512i	unmasked	n/a	sequence					ISPC type inference	4	yes
+intrinsic	_mm512_reduce_min_epu64	unsigned __int64	__m512i	unmasked	n/a	sequence					ISPC type inference	4	yes
+intrinsic	_mm512_set1_pd	__m512d	double	unmasked	n/a	sequence				GUID-6A684133-93A6-4399-9027-2D0780D2BAD7	ISPC type inference	4	yes
+intrinsic	_mm512_undefined_pd	__m512d	void	unmasked	n/a	no instruction				GUID-6A684133-93A6-4399-9027-2D0780D2BAD7	ISPC type inference	4	yes
+intrinsic	_mm512_mask_cmpgt_epu32_mask	__mmask16	__mmask16,__m512i,__m512i	masked	zero	vpcmpud			R27 ch6 p476		family inference	3	yes
+intrinsic	_mm512_mask_cmplt_epu32_mask	__mmask16	__mmask16,__m512i,__m512i	masked	zero	vpcmpud			R27 ch6 p476		family inference	3	yes
+intrinsic	_mm512_mask_i32extgather_ps	__m512	__m512,__mmask16,__m512i,const void*,_MM_UPCONV_PS_ENUM,int,int	masked	merge(1)	vgatherdps			R27 ch6 p301	GUID-9BAEF800-AF90-433B-BAB5-99C374945ADA	R27	3	yes
+intrinsic	_mm512_undefined_ps	__m512	void	unmasked	n/a	no instruction				GUID-6A684133-93A6-4399-9027-2D0780D2BAD7	ISPC type inference	3	yes
+intrinsic	_mm512_acos_pd	__m512d	__m512d	unmasked	n/a	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	ISPC type inference	2	yes
+intrinsic	_mm512_adc_epi32	__m512i	__m512i,__mmask16,__m512i,__mmask16*	unmasked	n/a	vpadcd			R27 ch6 p430	GUID-35FEBC95-F7B7-46E4-B16C-35D6F20B323F	R27	2	yes
+intrinsic	_mm512_add_pd	__m512d	__m512d,__m512d	unmasked	n/a	vaddpd			R27 ch6 p115	GUID-35FEBC95-F7B7-46E4-B16C-35D6F20B323F	R27	2	yes
+intrinsic	_mm512_addsetc_epi32	__m512i	__m512i,__m512i,__mmask16*	unmasked	n/a	vpaddsetcd			R27 ch6 p436	GUID-35FEBC95-F7B7-46E4-B16C-35D6F20B323F	R27	2	yes
+intrinsic	_mm512_asin_pd	__m512d	__m512d	unmasked	n/a	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	ISPC type inference	2	yes
+intrinsic	_mm512_atan2_pd	__m512d	__m512d,__m512d	unmasked	n/a	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	ISPC type inference	2	yes
+intrinsic	_mm512_atan_pd	__m512d	__m512d	unmasked	n/a	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	ISPC type inference	2	yes
+intrinsic	_mm512_castsi512_ps	__m512	__m512i	unmasked	n/a	no instruction			R27 2.1 p21	GUID-2C4E9820-317B-4A5C-B1D0-A6B6B339B85B	ISPC type inference	2	yes
+intrinsic	_mm512_ceil_pd	__m512d	__m512d	unmasked	n/a	vrndfxpntpd			R27 ch6 p580		family inference	2	yes
+intrinsic	_mm512_cmpeq_epu32_mask	__mmask16	__m512i,__m512i	unmasked	n/a	vpcmpud			R27 ch6 p476		family inference	2	yes
+intrinsic	_mm512_cmpeq_pd_mask	__mmask8	__m512d,__m512d	unmasked	n/a	vcmppd			R27 ch6 p147		R27	2	yes
+intrinsic	_mm512_cmpge_epi32_mask	__mmask16	__m512i,__m512i	unmasked	n/a	vpcmpd			R27 ch6 p463		family inference	2	yes
+intrinsic	_mm512_cmpgt_epi32_mask	__mmask16	__m512i,__m512i	unmasked	n/a	vpcmpgtd			R27 ch6 p471		R27	2	yes
+intrinsic	_mm512_cmpgt_epu32_mask	__mmask16	__m512i,__m512i	unmasked	n/a	vpcmpud			R27 ch6 p476		family inference	2	yes
+intrinsic	_mm512_cmple_epi32_mask	__mmask16	__m512i,__m512i	unmasked	n/a	vpcmpd			R27 ch6 p463		family inference	2	yes
+intrinsic	_mm512_cmple_pd_mask	__mmask8	__m512d,__m512d	unmasked	n/a	vcmppd			R27 ch6 p147		R27	2	yes
+intrinsic	_mm512_cmplt_epi32_mask	__mmask16	__m512i,__m512i	unmasked	n/a	vpcmpltd			R27 ch6 p474		R27	2	yes
+intrinsic	_mm512_cmplt_epu32_mask	__mmask16	__m512i,__m512i	unmasked	n/a	vpcmpud			R27 ch6 p476		family inference	2	yes
+intrinsic	_mm512_cmplt_pd_mask	__mmask8	__m512d,__m512d	unmasked	n/a	vcmppd			R27 ch6 p147		ISPC spelling; R27 types	2	yes
+intrinsic	_mm512_cmpneq_pd_mask	__mmask8	__m512d,__m512d	unmasked	n/a	vcmppd			R27 ch6 p147		R27	2	yes
+intrinsic	_mm512_cmpnle_pd_mask	__mmask8	__m512d,__m512d	unmasked	n/a	vcmppd			R27 ch6 p147		R27	2	yes
+intrinsic	_mm512_cmpnlt_pd_mask	__mmask8	__m512d,__m512d	unmasked	n/a	vcmppd			R27 ch6 p147		R27	2	yes
+intrinsic	_mm512_cmpord_pd_mask	__mmask8	__m512d,__m512d	unmasked	n/a	vcmppd			R27 ch6 p147		R27	2	yes
+intrinsic	_mm512_cmpunord_pd_mask	__mmask8	__m512d,__m512d	unmasked	n/a	vcmppd			R27 ch6 p147		R27	2	yes
+intrinsic	_mm512_cos_pd	__m512d	__m512d	unmasked	n/a	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	ISPC type inference	2	yes
+intrinsic	_mm512_cvtfxpnt_roundpd_epi32lo	__m512i	__m512d,int	unmasked	n/a	vcvtfxpntpd2dq			R27 ch6 p163	GUID-CF1D6170-61B5-495F-AD9B-B058E59C0466	R27	2	yes
+intrinsic	_mm512_cvtfxpnt_roundpd_epu32lo	__m512i	__m512d,int	unmasked	n/a	vcvtfxpntpd2udq			R27 ch6 p167	GUID-CF1D6170-61B5-495F-AD9B-B058E59C0466	inferred unsigned spelling	2	yes
+intrinsic	_mm512_cvtpd_pslo	__m512	__m512d	unmasked	n/a	vcvtpd2ps			R27 ch6 p182	GUID-CF1D6170-61B5-495F-AD9B-B058E59C0466	R27	2	yes
+intrinsic	_mm512_cvtpslo_pd	__m512d	__m512	unmasked	n/a	vcvtps2pd			R27 ch6 p185	GUID-CF1D6170-61B5-495F-AD9B-B058E59C0466	normalized type spelling	2	yes
+intrinsic	_mm512_div_pd	__m512d	__m512d,__m512d	unmasked	n/a	sequence				GUID-82119436-B2CB-4287-B887-0206142D8490	ISPC type inference	2	yes
+intrinsic	_mm512_exp_pd	__m512d	__m512d	unmasked	n/a	sequence				GUID-1CEB7728-F5B4-4353-B6BB-3ED985AB32CD	ISPC type inference	2	yes
+intrinsic	_mm512_extloadunpackhi_ps	__m512	__m512,const void*,_MM_UPCONV_PS_ENUM,int	unmasked	n/a	vloadunpackhps			R27 ch6 p357	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	R27	2	yes
+intrinsic	_mm512_extloadunpacklo_ps	__m512	__m512,const void*,_MM_UPCONV_PS_ENUM,int	unmasked	n/a	vloadunpacklps			R27 ch6 p368	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	R27	2	yes
+intrinsic	_mm512_extpackstorehi_ps	void	void*,__m512,_MM_DOWNCONV_PS_ENUM,int	unmasked	n/a	vpackstorehps			R27 ch6 p413	GUID-587833A2-78CC-451D-973B-70801D62865E	R27	2	yes
+intrinsic	_mm512_extpackstorelo_ps	void	void*,__m512,_MM_DOWNCONV_PS_ENUM,int	unmasked	n/a	vpackstorelps			R27 ch6 p424	GUID-587833A2-78CC-451D-973B-70801D62865E	R27	2	yes
+intrinsic	_mm512_floor_pd	__m512d	__m512d	unmasked	n/a	vrndfxpntpd			R27 ch6 p580		family inference	2	yes
+intrinsic	_mm512_gmax_pd	__m512d	__m512d,__m512d	unmasked	n/a	vgmaxpd			R27 ch6 p335	GUID-D5E8FCC8-C5B5-46DE-B4C7-690E5105D69B	R27	2	yes
+intrinsic	_mm512_gmin_pd	__m512d	__m512d,__m512d	unmasked	n/a	vgminpd			R27 ch6 p343	GUID-D5E8FCC8-C5B5-46DE-B4C7-690E5105D69B	R27	2	yes
+intrinsic	_mm512_knot	__mmask16	__mmask16	unmasked	n/a	knot			R27 ch6 p97	GUID-5A68F64D-8650-42B7-9AD6-D1B6F98D674C	R27	2	yes
+intrinsic	_mm512_kortestz	int	__mmask16,__mmask16	unmasked	n/a	kortest			R27 ch6 p101	GUID-5A68F64D-8650-42B7-9AD6-D1B6F98D674C	R27	2	yes
+intrinsic	_mm512_load_pd	__m512d	const void*	unmasked	n/a	vmovapd			R27 ch6 p376	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	family inference	2	yes
+intrinsic	_mm512_load_ps	__m512	const void*	unmasked	n/a	vmovaps			R27 ch6 p379	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	family inference	2	yes
+intrinsic	_mm512_log_pd	__m512d	__m512d	unmasked	n/a	sequence				GUID-0DA1ACD8-D152-4EF7-A47E-692991D22C50	ISPC type inference	2	yes
+intrinsic	_mm512_mask_cmpeq_pd_mask	__mmask8	__mmask8,__m512d,__m512d	masked	zero	vcmppd			R27 ch6 p147		R27	2	yes
+intrinsic	_mm512_mask_cmple_pd_mask	__mmask8	__mmask8,__m512d,__m512d	masked	zero	vcmppd			R27 ch6 p147		R27	2	yes
+intrinsic	_mm512_mask_cmplt_pd_mask	__mmask8	__mmask8,__m512d,__m512d	masked	zero	vcmppd			R27 ch6 p147		R27	2	yes
+intrinsic	_mm512_mask_cmpneq_pd_mask	__mmask8	__mmask8,__m512d,__m512d	masked	zero	vcmppd			R27 ch6 p147		R27	2	yes
+intrinsic	_mm512_mask_cmpnle_pd_mask	__mmask8	__mmask8,__m512d,__m512d	masked	zero	vcmppd			R27 ch6 p147		R27	2	yes
+intrinsic	_mm512_mask_cmpnlt_pd_mask	__mmask8	__mmask8,__m512d,__m512d	masked	zero	vcmppd			R27 ch6 p147		R27	2	yes
+intrinsic	_mm512_mask_cmpunord_pd_mask	__mmask8	__mmask8,__m512d,__m512d	masked	zero	vcmppd			R27 ch6 p147		R27	2	yes
+intrinsic	_mm512_mask_extload_epi32	__m512i	__m512i,__mmask16,const void*,_MM_UPCONV_EPI32_ENUM,_MM_BROADCAST32_ENUM,int	masked	merge(1)	vmovdqa32|vbroadcasti32x4|vpbroadcastd			R27 ch6 p137,382,460	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	R27	2	yes
+intrinsic	_mm512_mask_extloadunpackhi_pd	__m512d	__m512d,__mmask8,const void*,_MM_UPCONV_PD_ENUM,int	masked	merge(1)	vloadunpackhpd			R27 ch6 p354	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	R27	2	yes
+intrinsic	_mm512_mask_extloadunpacklo_pd	__m512d	__m512d,__mmask8,const void*,_MM_UPCONV_PD_ENUM,int	masked	merge(1)	vloadunpacklpd			R27 ch6 p365	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	R27	2	yes
+intrinsic	_mm512_mask_extstore_epi32	void	void*,__mmask16,__m512i,_MM_DOWNCONV_EPI32_ENUM,int	masked	preserve memory	vmovdqa32			R27 ch6 p382	GUID-587833A2-78CC-451D-973B-70801D62865E	family inference	2	yes
+intrinsic	_mm512_mask_i32extscatter_ps	void	void*,__mmask16,__m512i,__m512,_MM_DOWNCONV_PS_ENUM,int,int	masked	preserve memory	vscatterdps			R27 ch6 p599	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	R27	2	yes
+intrinsic	_mm512_mask_i32loextgather_pd	__m512d	__m512d,__mmask8,__m512i,const void*,_MM_UPCONV_PD_ENUM,int,int	masked	merge(1)	vgatherdpd			R27 ch6 p297	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	family inference	2	yes
+intrinsic	_mm512_mask_i32loextscatter_pd	void	void*,__mmask8,__m512i,__m512d,_MM_DOWNCONV_PD_ENUM,int,int	masked	preserve memory	vscatterdpd			R27 ch6 p596	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	R27	2	yes
+intrinsic	_mm512_mask_i64extscatter_epi64	void	void*,__mmask8,__m512i,__m512i,_MM_DOWNCONV_EPI64_ENUM,int,int	masked	preserve memory	sequence			R27 ch6 p533	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	family inference	2	yes
+intrinsic	_mm512_mask_i64scatter_epi32lo	void	void*,__mmask8,__m512i,__m512i,int	masked	preserve memory	sequence			R27 ch6 p530	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	family inference	2	yes
+intrinsic	_mm512_mask_i64scatter_pslo	void	void*,__mmask8,__m512i,__m512,int	masked	preserve memory	sequence			R27 ch6 p598	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	family inference	2	yes
+intrinsic	_mm512_mask_load_pd	__m512d	__m512d,__mmask8,const void*	masked	merge(1)	vmovapd			R27 ch6 p376	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	family inference	2	yes
+intrinsic	_mm512_mask_store_epi64	void	void*,__mmask8,__m512i	masked	preserve memory	vmovdqa64			R27 ch6 p385	GUID-587833A2-78CC-451D-973B-70801D62865E	family inference	2	yes
+intrinsic	_mm512_mask_store_pd	void	void*,__mmask8,__m512d	masked	preserve memory	vmovapd			R27 ch6 p376	GUID-587833A2-78CC-451D-973B-70801D62865E	family inference	2	yes
+intrinsic	_mm512_max_epi32	__m512i	__m512i,__m512i	unmasked	n/a	vpmaxsd			R27 ch6 p498	GUID-D5E8FCC8-C5B5-46DE-B4C7-690E5105D69B	R27	2	yes
+intrinsic	_mm512_max_epu32	__m512i	__m512i,__m512i	unmasked	n/a	vpmaxud			R27 ch6 p501	GUID-D5E8FCC8-C5B5-46DE-B4C7-690E5105D69B	R27	2	yes
+intrinsic	_mm512_min_epi32	__m512i	__m512i,__m512i	unmasked	n/a	vpminsd			R27 ch6 p504	GUID-D5E8FCC8-C5B5-46DE-B4C7-690E5105D69B	R27	2	yes
+intrinsic	_mm512_min_epu32	__m512i	__m512i,__m512i	unmasked	n/a	vpminud			R27 ch6 p507	GUID-D5E8FCC8-C5B5-46DE-B4C7-690E5105D69B	R27	2	yes
+intrinsic	_mm512_mul_pd	__m512d	__m512d,__m512d	unmasked	n/a	vmulpd			R27 ch6 p401	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	2	yes
+intrinsic	_mm512_pow_pd	__m512d	__m512d,__m512d	unmasked	n/a	sequence				GUID-1CEB7728-F5B4-4353-B6BB-3ED985AB32CD	ISPC type inference	2	yes
+intrinsic	_mm512_reduce_add_pd	double	__m512d	unmasked	n/a	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	ISPC type inference	2	yes
+intrinsic	_mm512_reduce_max_pd	double	__m512d	unmasked	n/a	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	ISPC type inference	2	yes
+intrinsic	_mm512_reduce_min_pd	double	__m512d	unmasked	n/a	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	ISPC type inference	2	yes
+intrinsic	_mm512_sbb_epi32	__m512i	__m512i,__mmask16,__m512i,__mmask16*	unmasked	n/a	vpsbbd			R27 ch6 p525	GUID-8A3EE323-6643-4828-AA7D-8336F6FBAD82	R27	2	yes
+intrinsic	_mm512_set1_ps	__m512	float	unmasked	n/a	sequence				GUID-6A684133-93A6-4399-9027-2D0780D2BAD7	ISPC type inference	2	yes
+intrinsic	_mm512_set_8to8_epi64	__m512i	__int64,__int64,__int64,__int64,__int64,__int64,__int64,__int64	unmasked	n/a	sequence					ISPC type inference	2	yes
+intrinsic	_mm512_set_8to8_pd	__m512d	double,double,double,double,double,double,double,double	unmasked	n/a	sequence					ISPC type inference	2	yes
+intrinsic	_mm512_setzero_pd	__m512d	void	unmasked	n/a	sequence				GUID-6A684133-93A6-4399-9027-2D0780D2BAD7	ISPC type inference	2	yes
+intrinsic	_mm512_setzero_ps	__m512	void	unmasked	n/a	sequence				GUID-6A684133-93A6-4399-9027-2D0780D2BAD7	ISPC type inference	2	yes
+intrinsic	_mm512_sin_pd	__m512d	__m512d	unmasked	n/a	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	ISPC type inference	2	yes
+intrinsic	_mm512_sqrt_pd	__m512d	__m512d	unmasked	n/a	sequence					ISPC type inference	2	yes
+intrinsic	_mm512_store_epi32	void	void*,__m512i	unmasked	n/a	vmovdqa32			R27 ch6 p382	GUID-587833A2-78CC-451D-973B-70801D62865E	family inference	2	yes
+intrinsic	_mm512_store_epi64	void	void*,__m512i	unmasked	n/a	vmovdqa64			R27 ch6 p385	GUID-587833A2-78CC-451D-973B-70801D62865E	family inference	2	yes
+intrinsic	_mm512_store_pd	void	void*,__m512d	unmasked	n/a	vmovapd			R27 ch6 p376	GUID-587833A2-78CC-451D-973B-70801D62865E	family inference	2	yes
+intrinsic	_mm512_store_ps	void	void*,__m512	unmasked	n/a	vmovaps			R27 ch6 p379	GUID-587833A2-78CC-451D-973B-70801D62865E	family inference	2	yes
+intrinsic	_mm512_sub_pd	__m512d	__m512d,__m512d	unmasked	n/a	vsubpd			R27 ch6 p613	GUID-8A3EE323-6643-4828-AA7D-8336F6FBAD82	R27	2	yes
+intrinsic	_mm512_subsetb_epi32	__m512i	__m512i,__m512i,__mmask16*	unmasked	n/a	vpsubsetbd			R27 ch6 p566	GUID-8A3EE323-6643-4828-AA7D-8336F6FBAD82	R27	2	yes
+intrinsic	_mm512_tan_pd	__m512d	__m512d	unmasked	n/a	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	ISPC type inference	2	yes
+intrinsic	_mm512_acos_ps	__m512	__m512	unmasked	n/a	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	ISPC type inference	1	yes
+intrinsic	_mm512_add_ps	__m512	__m512,__m512	unmasked	n/a	vaddps			R27 ch6 p118	GUID-35FEBC95-F7B7-46E4-B16C-35D6F20B323F	R27	1	yes
+intrinsic	_mm512_asin_ps	__m512	__m512	unmasked	n/a	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	ISPC type inference	1	yes
+intrinsic	_mm512_atan2_ps	__m512	__m512,__m512	unmasked	n/a	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	ISPC type inference	1	yes
+intrinsic	_mm512_atan_ps	__m512	__m512	unmasked	n/a	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	ISPC type inference	1	yes
+intrinsic	_mm512_ceil_ps	__m512	__m512	unmasked	n/a	vrndfxpntps			R27 ch6 p584		family inference	1	yes
+intrinsic	_mm512_cmpeq_ps_mask	__mmask16	__m512,__m512	unmasked	n/a	vcmpps			R27 ch6 p152		R27	1	yes
+intrinsic	_mm512_cmpge_epu32_mask	__mmask16	__m512i,__m512i	unmasked	n/a	vpcmpud			R27 ch6 p476		family inference	1	yes
+intrinsic	_mm512_cmple_epu32_mask	__mmask16	__m512i,__m512i	unmasked	n/a	vpcmpud			R27 ch6 p476		family inference	1	yes
+intrinsic	_mm512_cmple_ps_mask	__mmask16	__m512,__m512	unmasked	n/a	vcmpps			R27 ch6 p152		R27	1	yes
+intrinsic	_mm512_cmplt_ps_mask	__mmask16	__m512,__m512	unmasked	n/a	vcmpps			R27 ch6 p152		ISPC spelling; R27 types	1	yes
+intrinsic	_mm512_cmpneq_epi32_mask	__mmask16	__m512i,__m512i	unmasked	n/a	vpcmpd			R27 ch6 p463		family inference	1	yes
+intrinsic	_mm512_cmpneq_ps_mask	__mmask16	__m512,__m512	unmasked	n/a	vcmpps			R27 ch6 p152		R27	1	yes
+intrinsic	_mm512_cmpnle_ps_mask	__mmask16	__m512,__m512	unmasked	n/a	vcmpps			R27 ch6 p152		R27	1	yes
+intrinsic	_mm512_cmpnlt_ps_mask	__mmask16	__m512,__m512	unmasked	n/a	vcmpps			R27 ch6 p152		R27	1	yes
+intrinsic	_mm512_cmpord_ps_mask	__mmask16	__m512,__m512	unmasked	n/a	vcmpps			R27 ch6 p152		R27	1	yes
+intrinsic	_mm512_cmpunord_ps_mask	__mmask16	__m512,__m512	unmasked	n/a	vcmpps			R27 ch6 p152		R27	1	yes
+intrinsic	_mm512_cos_ps	__m512	__m512	unmasked	n/a	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	ISPC type inference	1	yes
+intrinsic	_mm512_cvtfxpnt_round_adjustepi32_ps	__m512	__m512i,int,_MM_EXP_ADJ_ENUM	unmasked	n/a	vcvtfxpntdq2ps			R27 ch6 p159	GUID-CF1D6170-61B5-495F-AD9B-B058E59C0466	R27	1	yes
+intrinsic	_mm512_cvtfxpnt_round_adjustepu32_ps	__m512	__m512i,int,_MM_EXP_ADJ_ENUM	unmasked	n/a	vcvtfxpntudq2ps			R27 ch6 p177	GUID-CF1D6170-61B5-495F-AD9B-B058E59C0466	family inference	1	yes
+intrinsic	_mm512_cvtfxpnt_round_adjustps_epi32	__m512i	__m512,int,_MM_EXP_ADJ_ENUM	unmasked	n/a	vcvtfxpntps2dq			R27 ch6 p171	GUID-CF1D6170-61B5-495F-AD9B-B058E59C0466	R27	1	yes
+intrinsic	_mm512_cvtfxpnt_round_adjustps_epu32	__m512i	__m512,int,_MM_EXP_ADJ_ENUM	unmasked	n/a	vcvtfxpntps2udq			R27 ch6 p175	GUID-CF1D6170-61B5-495F-AD9B-B058E59C0466	inferred unsigned spelling	1	yes
+intrinsic	_mm512_div_epi32	__m512i	__m512i,__m512i	unmasked	n/a	sequence				GUID-82119436-B2CB-4287-B887-0206142D8490	ISPC type inference	1	yes
+intrinsic	_mm512_div_epu32	__m512i	__m512i,__m512i	unmasked	n/a	sequence				GUID-82119436-B2CB-4287-B887-0206142D8490	ISPC type inference	1	yes
+intrinsic	_mm512_div_ps	__m512	__m512,__m512	unmasked	n/a	sequence				GUID-82119436-B2CB-4287-B887-0206142D8490	ISPC type inference	1	yes
+intrinsic	_mm512_exp_ps	__m512	__m512	unmasked	n/a	sequence				GUID-1CEB7728-F5B4-4353-B6BB-3ED985AB32CD	ISPC type inference	1	yes
+intrinsic	_mm512_floor_ps	__m512	__m512	unmasked	n/a	vrndfxpntps			R27 ch6 p584		family inference	1	yes
+intrinsic	_mm512_gmax_ps	__m512	__m512,__m512	unmasked	n/a	vgmaxps			R27 ch6 p339	GUID-D5E8FCC8-C5B5-46DE-B4C7-690E5105D69B	R27	1	yes
+intrinsic	_mm512_gmin_ps	__m512	__m512,__m512	unmasked	n/a	vgminps			R27 ch6 p347	GUID-D5E8FCC8-C5B5-46DE-B4C7-690E5105D69B	R27	1	yes
+intrinsic	_mm512_invsqrt_ps	__m512	__m512	unmasked	n/a	sequence					ISPC type inference	1	yes
+intrinsic	_mm512_kand	__mmask16	__mmask16,__mmask16	unmasked	n/a	kand			R27 ch6 p79	GUID-5A68F64D-8650-42B7-9AD6-D1B6F98D674C	R27	1	yes
+intrinsic	_mm512_kandn	__mmask16	__mmask16,__mmask16	unmasked	n/a	kandn			R27 ch6 p81	GUID-5A68F64D-8650-42B7-9AD6-D1B6F98D674C	R27	1	yes
+intrinsic	_mm512_kandnr	__mmask16	__mmask16,__mmask16	unmasked	n/a	kandnr			R27 ch6 p83	GUID-5A68F64D-8650-42B7-9AD6-D1B6F98D674C	R27	1	yes
+intrinsic	_mm512_kmov	__mmask16	__mmask16	unmasked	n/a	kmov			R27 ch6 p95	GUID-5A68F64D-8650-42B7-9AD6-D1B6F98D674C	R27	1	yes
+intrinsic	_mm512_kor	__mmask16	__mmask16,__mmask16	unmasked	n/a	kor			R27 ch6 p99	GUID-5A68F64D-8650-42B7-9AD6-D1B6F98D674C	R27	1	yes
+intrinsic	_mm512_kortestc	int	__mmask16,__mmask16	unmasked	n/a	kortest			R27 ch6 p101	GUID-5A68F64D-8650-42B7-9AD6-D1B6F98D674C	R27	1	yes
+intrinsic	_mm512_kxnor	__mmask16	__mmask16,__mmask16	unmasked	n/a	kxnor			R27 ch6 p103	GUID-5A68F64D-8650-42B7-9AD6-D1B6F98D674C	R27	1	yes
+intrinsic	_mm512_log_ps	__m512	__m512	unmasked	n/a	sequence				GUID-0DA1ACD8-D152-4EF7-A47E-692991D22C50	ISPC type inference	1	yes
+intrinsic	_mm512_mask_cmpeq_ps_mask	__mmask16	__mmask16,__m512,__m512	masked	zero	vcmpps			R27 ch6 p152		R27	1	yes
+intrinsic	_mm512_mask_cmpge_epi32_mask	__mmask16	__mmask16,__m512i,__m512i	masked	zero	vpcmpd			R27 ch6 p463		family inference	1	yes
+intrinsic	_mm512_mask_cmpge_epu32_mask	__mmask16	__mmask16,__m512i,__m512i	masked	zero	vpcmpud			R27 ch6 p476		family inference	1	yes
+intrinsic	_mm512_mask_cmpgt_epi32_mask	__mmask16	__mmask16,__m512i,__m512i	masked	zero	vpcmpgtd			R27 ch6 p471		R27	1	yes
+intrinsic	_mm512_mask_cmple_epi32_mask	__mmask16	__mmask16,__m512i,__m512i	masked	zero	vpcmpd			R27 ch6 p463		family inference	1	yes
+intrinsic	_mm512_mask_cmple_epu32_mask	__mmask16	__mmask16,__m512i,__m512i	masked	zero	vpcmpud			R27 ch6 p476		family inference	1	yes
+intrinsic	_mm512_mask_cmple_ps_mask	__mmask16	__mmask16,__m512,__m512	masked	zero	vcmpps			R27 ch6 p152		R27	1	yes
+intrinsic	_mm512_mask_cmplt_epi32_mask	__mmask16	__mmask16,__m512i,__m512i	masked	zero	vpcmpltd			R27 ch6 p474		R27	1	yes
+intrinsic	_mm512_mask_cmplt_ps_mask	__mmask16	__mmask16,__m512,__m512	masked	zero	vcmpps			R27 ch6 p152		R27	1	yes
+intrinsic	_mm512_mask_cmpneq_epi32_mask	__mmask16	__mmask16,__m512i,__m512i	masked	zero	vpcmpd			R27 ch6 p463		family inference	1	yes
+intrinsic	_mm512_mask_cmpneq_ps_mask	__mmask16	__mmask16,__m512,__m512	masked	zero	vcmpps			R27 ch6 p152		R27	1	yes
+intrinsic	_mm512_mask_cmpnle_ps_mask	__mmask16	__mmask16,__m512,__m512	masked	zero	vcmpps			R27 ch6 p152		R27	1	yes
+intrinsic	_mm512_mask_cmpnlt_ps_mask	__mmask16	__mmask16,__m512,__m512	masked	zero	vcmpps			R27 ch6 p152		R27	1	yes
+intrinsic	_mm512_mask_cmpord_ps_mask	__mmask16	__mmask16,__m512,__m512	masked	zero	vcmpps			R27 ch6 p152		R27	1	yes
+intrinsic	_mm512_mask_cmpunord_ps_mask	__mmask16	__mmask16,__m512,__m512	masked	zero	vcmpps			R27 ch6 p152		R27	1	yes
+intrinsic	_mm512_mask_extloadunpackhi_ps	__m512	__m512,__mmask16,const void*,_MM_UPCONV_PS_ENUM,int	masked	merge(1)	vloadunpackhps			R27 ch6 p357	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	R27	1	yes
+intrinsic	_mm512_mask_extloadunpacklo_ps	__m512	__m512,__mmask16,const void*,_MM_UPCONV_PS_ENUM,int	masked	merge(1)	vloadunpacklps			R27 ch6 p368	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	R27	1	yes
+intrinsic	_mm512_mask_extpackstorehi_epi32	void	void*,__mmask16,__m512i,_MM_DOWNCONV_EPI32_ENUM,int	masked	preserve memory	vpackstorehd			R27 ch6 p407	GUID-587833A2-78CC-451D-973B-70801D62865E	R27	1	yes
+intrinsic	_mm512_mask_extpackstorelo_epi32	void	void*,__mmask16,__m512i,_MM_DOWNCONV_EPI32_ENUM,int	masked	preserve memory	vpackstoreld			R27 ch6 p419	GUID-587833A2-78CC-451D-973B-70801D62865E	R27	1	yes
+intrinsic	_mm512_mask_load_epi32	__m512i	__m512i,__mmask16,const void*	masked	merge(1)	vmovdqa32			R27 ch6 p382	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	family inference	1	yes
+intrinsic	_mm512_mask_load_ps	__m512	__m512,__mmask16,const void*	masked	merge(1)	vmovaps			R27 ch6 p379	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	family inference	1	yes
+intrinsic	_mm512_mask_max_epi32	__m512i	__m512i,__mmask16,__m512i,__m512i	masked	merge(1)	vpmaxsd			R27 ch6 p498	GUID-D5E8FCC8-C5B5-46DE-B4C7-690E5105D69B	R27	1	yes
+intrinsic	_mm512_mask_max_epu32	__m512i	__m512i,__mmask16,__m512i,__m512i	masked	merge(1)	vpmaxud			R27 ch6 p501	GUID-D5E8FCC8-C5B5-46DE-B4C7-690E5105D69B	R27	1	yes
+intrinsic	_mm512_mask_min_epi32	__m512i	__m512i,__mmask16,__m512i,__m512i	masked	merge(1)	vpminsd			R27 ch6 p504	GUID-D5E8FCC8-C5B5-46DE-B4C7-690E5105D69B	R27	1	yes
+intrinsic	_mm512_mask_min_epu32	__m512i	__m512i,__mmask16,__m512i,__m512i	masked	merge(1)	vpminud			R27 ch6 p507	GUID-D5E8FCC8-C5B5-46DE-B4C7-690E5105D69B	R27	1	yes
+intrinsic	_mm512_mask_permute4f128_epi32	__m512i	__m512i,__mmask16,__m512i,_MM_PERM_ENUM	masked	merge(1)	vpermf32x4			R27 ch6 p483	GUID-B8FC130F-8689-457C-B8F5-CE25945B80A1	conflict: card decides	1	yes
+intrinsic	_mm512_mask_prefetch_i32gather_ps	void	__m512i,__mmask16,const void*,int,int	masked	suppress	vgatherpf0dps|vgatherpf1dps|vgatherpf0hintdps			R27 ch6 p304,308,311	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	R27	1	yes
+intrinsic	_mm512_mask_store_epi32	void	void*,__mmask16,__m512i	masked	preserve memory	vmovdqa32			R27 ch6 p382	GUID-587833A2-78CC-451D-973B-70801D62865E	family inference	1	yes
+intrinsic	_mm512_mask_store_ps	void	void*,__mmask16,__m512	masked	preserve memory	vmovaps			R27 ch6 p379	GUID-587833A2-78CC-451D-973B-70801D62865E	family inference	1	yes
+intrinsic	_mm512_mul_ps	__m512	__m512,__m512	unmasked	n/a	vmulps			R27 ch6 p404	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	1	yes
+intrinsic	_mm512_mulhi_epi32	__m512i	__m512i,__m512i	unmasked	n/a	vpmulhd			R27 ch6 p510	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	1	yes
+intrinsic	_mm512_mulhi_epu32	__m512i	__m512i,__m512i	unmasked	n/a	vpmulhud			R27 ch6 p513	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	1	yes
+intrinsic	_mm512_permute4f128_ps	__m512	__m512,_MM_PERM_ENUM	unmasked	n/a	vpermf32x4			R27 ch6 p483	GUID-E903C1C4-A361-4D12-9A3A-DD1047B4A2A3	R27	1	yes
+intrinsic	_mm512_pow_ps	__m512	__m512,__m512	unmasked	n/a	sequence				GUID-1CEB7728-F5B4-4353-B6BB-3ED985AB32CD	ISPC type inference	1	yes
+intrinsic	_mm512_rcp23_ps	__m512	__m512	unmasked	n/a	vrcp23ps			R27 ch6 p578	GUID-93CB2019-6FDE-4DAA-B65E-73F730377F6A	R27	1	yes
+intrinsic	_mm512_recip_ps	__m512	__m512	unmasked	n/a	sequence					ISPC type inference	1	yes
+intrinsic	_mm512_reduce_add_epi32	int	__m512i	unmasked	n/a	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	ISPC type inference	1	yes
+intrinsic	_mm512_reduce_add_ps	float	__m512	unmasked	n/a	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	ISPC type inference	1	yes
+intrinsic	_mm512_reduce_max_epi32	int	__m512i	unmasked	n/a	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	ISPC type inference	1	yes
+intrinsic	_mm512_reduce_max_epu32	unsigned int	__m512i	unmasked	n/a	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	ISPC type inference	1	yes
+intrinsic	_mm512_reduce_max_ps	float	__m512	unmasked	n/a	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	ISPC type inference	1	yes
+intrinsic	_mm512_reduce_min_epi32	int	__m512i	unmasked	n/a	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	ISPC type inference	1	yes
+intrinsic	_mm512_reduce_min_epu32	unsigned int	__m512i	unmasked	n/a	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	ISPC type inference	1	yes
+intrinsic	_mm512_reduce_min_ps	float	__m512	unmasked	n/a	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	ISPC type inference	1	yes
+intrinsic	_mm512_rem_epi32	__m512i	__m512i,__m512i	unmasked	n/a	sequence				GUID-82119436-B2CB-4287-B887-0206142D8490	ISPC type inference	1	yes
+intrinsic	_mm512_rem_epu32	__m512i	__m512i,__m512i	unmasked	n/a	sequence				GUID-82119436-B2CB-4287-B887-0206142D8490	ISPC type inference	1	yes
+intrinsic	_mm512_round_ps	__m512	__m512,int,_MM_EXP_ADJ_ENUM	unmasked	n/a	vrndfxpntps			R27 ch6 p584	GUID-7D07C375-4FE0-4399-B6C0-5DE681BAE1D7	MIC declaration; R27 mapping	1	yes
+intrinsic	_mm512_rsqrt23_ps	__m512	__m512	unmasked	n/a	vrsqrt23ps			R27 ch6 p590	GUID-93CB2019-6FDE-4DAA-B65E-73F730377F6A	R27	1	yes
+intrinsic	_mm512_set_16to16_ps	__m512	float,float,float,float,float,float,float,float,float,float,float,float,float,float,float,float	unmasked	n/a	sequence					ISPC type inference	1	yes
+intrinsic	_mm512_set_1to16_ps	__m512	float	unmasked	n/a	sequence					ISPC type inference	1	yes
+intrinsic	_mm512_sin_ps	__m512	__m512	unmasked	n/a	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	ISPC type inference	1	yes
+intrinsic	_mm512_sllv_epi32	__m512i	__m512i,__m512i	unmasked	n/a	vpsllvd			R27 ch6 p542	GUID-9616E870-BD7A-49E3-8AB5-C0A178E13D1D	R27	1	yes
+intrinsic	_mm512_sqrt_ps	__m512	__m512	unmasked	n/a	sequence					ISPC type inference	1	yes
+intrinsic	_mm512_srav_epi32	__m512i	__m512i,__m512i	unmasked	n/a	vpsravd			R27 ch6 p548	GUID-9616E870-BD7A-49E3-8AB5-C0A178E13D1D	R27	1	yes
+intrinsic	_mm512_srlv_epi32	__m512i	__m512i,__m512i	unmasked	n/a	vpsrlvd			R27 ch6 p554	GUID-9616E870-BD7A-49E3-8AB5-C0A178E13D1D	R27	1	yes
+intrinsic	_mm512_sub_epi32	__m512i	__m512i,__m512i	unmasked	n/a	vpsubd			R27 ch6 p557	GUID-8A3EE323-6643-4828-AA7D-8336F6FBAD82	R27	1	yes
+intrinsic	_mm512_sub_ps	__m512	__m512,__m512	unmasked	n/a	vsubps			R27 ch6 p616	GUID-8A3EE323-6643-4828-AA7D-8336F6FBAD82	R27	1	yes
+intrinsic	_mm512_tan_ps	__m512	__m512	unmasked	n/a	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	ISPC type inference	1	yes
+intrinsic	_mm512_castpd_ps	__m512	__m512d	unmasked	n/a	no instruction			R27 2.1 p21	GUID-2C4E9820-317B-4A5C-B1D0-A6B6B339B85B	MIC topic; family inference	0	no
+intrinsic	_mm512_castps_pd	__m512d	__m512	unmasked	n/a	no instruction			R27 2.1 p21	GUID-2C4E9820-317B-4A5C-B1D0-A6B6B339B85B	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_swizzle_epi32	__m512i	__m512i,__mmask16,__m512i,_MM_SWIZZLE_ENUM	masked	merge(1)	no instruction			R27 2.2.1 p29	GUID-5AAF7509-5EAB-44E5-A524-CB79142F556C	MIC guide	0	no
+intrinsic	_mm512_mask_swizzle_ps	__m512	__m512,__mmask16,__m512,_MM_SWIZZLE_ENUM	masked	merge(1)	no instruction			R27 2.2.1 p29	GUID-7FFD63ED-3860-4394-9E97-03E29DE56140	MIC guide	0	no
+intrinsic	_mm512_swizzle_epi32	__m512i	__m512i,_MM_SWIZZLE_ENUM	unmasked	n/a	no instruction			R27 2.2.1 p29	GUID-5AAF7509-5EAB-44E5-A524-CB79142F556C	MIC guide	0	no
+intrinsic	_mm512_swizzle_ps	__m512	__m512,_MM_SWIZZLE_ENUM	unmasked	n/a	no instruction			R27 2.2.1 p29	GUID-7FFD63ED-3860-4394-9E97-03E29DE56140	MIC guide	0	no
+intrinsic	_mm512_mask_swizzle_epi64	__m512i	__m512i,__mmask8,__m512i,_MM_SWIZZLE_ENUM	masked	merge(1)	no instruction			R27 2.2.1 p30	GUID-E903C1C4-A361-4D12-9A3A-DD1047B4A2A3	MIC family inference	0	no
+intrinsic	_mm512_mask_swizzle_pd	__m512d	__m512d,__mmask8,__m512d,_MM_SWIZZLE_ENUM	masked	merge(1)	no instruction			R27 2.2.1 p30	GUID-E342E680-2F3D-4ADD-AA9A-064E364E499A	MIC guide	0	no
+intrinsic	_mm512_swizzle_epi64	__m512i	__m512i,_MM_SWIZZLE_ENUM	unmasked	n/a	no instruction			R27 2.2.1 p30	GUID-E903C1C4-A361-4D12-9A3A-DD1047B4A2A3	MIC family inference	0	no
+intrinsic	_mm512_swizzle_pd	__m512d	__m512d,_MM_SWIZZLE_ENUM	unmasked	n/a	no instruction			R27 2.2.1 p30	GUID-E342E680-2F3D-4ADD-AA9A-064E364E499A	MIC guide	0	no
+intrinsic	_mm512_kconcathi_64	__int64	__mmask16,__mmask16	unmasked	n/a	kconcath			R27 ch6 p85	GUID-5A68F64D-8650-42B7-9AD6-D1B6F98D674C	R27	0	no
+intrinsic	_mm512_kconcatlo_64	__int64	__mmask16,__mmask16	unmasked	n/a	kconcatl			R27 ch6 p87	GUID-5A68F64D-8650-42B7-9AD6-D1B6F98D674C	R27	0	no
+intrinsic	_mm512_kextract_64	__mmask16	__int64,const int	unmasked	n/a	kextract			R27 ch6 p89	GUID-5A68F64D-8650-42B7-9AD6-D1B6F98D674C	inferred immediate type	0	no
+intrinsic	_mm512_kmerge2l1h	__mmask16	__mmask16,__mmask16	unmasked	n/a	kmerge2l1h			R27 ch6 p91		R27	0	no
+intrinsic	_mm512_kmerge2l1l	__mmask16	__mmask16,__mmask16	unmasked	n/a	kmerge2l1l			R27 ch6 p93		R27	0	no
+intrinsic	_mm512_int2mask	__mmask16	int	unmasked	n/a	no instruction			R27 ch6 p95	GUID-5A68F64D-8650-42B7-9AD6-D1B6F98D674C	interface conversion; R27 transfer	0	no
+intrinsic	_mm512_mask2int	int	__mmask16	unmasked	n/a	no instruction			R27 ch6 p95	GUID-5A68F64D-8650-42B7-9AD6-D1B6F98D674C	interface conversion; R27 transfer	0	no
+intrinsic	_mm512_addn_pd	__m512d	__m512d,__m512d	unmasked	n/a	vaddnpd			R27 ch6 p109	GUID-35FEBC95-F7B7-46E4-B16C-35D6F20B323F	R27	0	no
+intrinsic	_mm512_addn_round_pd	__m512d	__m512d,__m512d,int	unmasked	n/a	vaddnpd			R27 ch6 p109	GUID-35FEBC95-F7B7-46E4-B16C-35D6F20B323F	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_addn_pd	__m512d	__m512d,__mmask8,__m512d,__m512d	masked	merge(1)	vaddnpd			R27 ch6 p109	GUID-35FEBC95-F7B7-46E4-B16C-35D6F20B323F	R27	0	no
+intrinsic	_mm512_mask_addn_round_pd	__m512d	__m512d,__mmask8,__m512d,__m512d,int	masked	merge(1)	vaddnpd			R27 ch6 p109	GUID-35FEBC95-F7B7-46E4-B16C-35D6F20B323F	MIC topic; family inference	0	no
+intrinsic	_mm512_addn_ps	__m512	__m512,__m512	unmasked	n/a	vaddnps			R27 ch6 p112	GUID-35FEBC95-F7B7-46E4-B16C-35D6F20B323F	R27	0	no
+intrinsic	_mm512_addn_round_ps	__m512	__m512,__m512,int	unmasked	n/a	vaddnps			R27 ch6 p112	GUID-35FEBC95-F7B7-46E4-B16C-35D6F20B323F	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_addn_ps	__m512	__m512,__mmask16,__m512,__m512	masked	merge(1)	vaddnps			R27 ch6 p112	GUID-35FEBC95-F7B7-46E4-B16C-35D6F20B323F	R27	0	no
+intrinsic	_mm512_mask_addn_round_ps	__m512	__m512,__mmask16,__m512,__m512,int	masked	merge(1)	vaddnps			R27 ch6 p112	GUID-35FEBC95-F7B7-46E4-B16C-35D6F20B323F	MIC topic; family inference	0	no
+intrinsic	_mm512_add_round_pd	__m512d	__m512d,__m512d,int	unmasked	n/a	vaddpd			R27 ch6 p115	GUID-35FEBC95-F7B7-46E4-B16C-35D6F20B323F	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_add_pd	__m512d	__m512d,__mmask8,__m512d,__m512d	masked	merge(1)	vaddpd			R27 ch6 p115	GUID-35FEBC95-F7B7-46E4-B16C-35D6F20B323F	R27	0	no
+intrinsic	_mm512_mask_add_round_pd	__m512d	__m512d,__mmask8,__m512d,__m512d,int	masked	merge(1)	vaddpd			R27 ch6 p115	GUID-35FEBC95-F7B7-46E4-B16C-35D6F20B323F	MIC topic; family inference	0	no
+intrinsic	_mm512_add_round_ps	__m512	__m512,__m512,int	unmasked	n/a	vaddps			R27 ch6 p118	GUID-35FEBC95-F7B7-46E4-B16C-35D6F20B323F	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_add_ps	__m512	__m512,__mmask16,__m512,__m512	masked	merge(1)	vaddps			R27 ch6 p118	GUID-35FEBC95-F7B7-46E4-B16C-35D6F20B323F	R27	0	no
+intrinsic	_mm512_mask_add_round_ps	__m512	__m512,__mmask16,__m512,__m512,int	masked	merge(1)	vaddps			R27 ch6 p118	GUID-35FEBC95-F7B7-46E4-B16C-35D6F20B323F	MIC topic; family inference	0	no
+intrinsic	_mm512_addsets_ps	__m512	__m512,__m512,__mmask16*	unmasked	n/a	vaddsetsps			R27 ch6 p121,122	GUID-35FEBC95-F7B7-46E4-B16C-35D6F20B323F	R27	0	no
+intrinsic	_mm512_addsets_round_ps	__m512	__m512,__m512,__mmask16*,int	unmasked	n/a	vaddsetsps			R27 ch6 p121	GUID-334007B8-0639-425E-B9C7-BCA7AB10DC28	MIC declaration; R27 mapping	0	no
+intrinsic	_mm512_mask_addsets_ps	__m512	__m512,__mmask16,__m512,__m512,__mmask16*	masked	merge(1);preserve mask result	vaddsetsps			R27 ch6 p121,122	GUID-35FEBC95-F7B7-46E4-B16C-35D6F20B323F	R27	0	no
+intrinsic	_mm512_mask_addsets_round_ps	__m512	__m512,__mmask16,__m512,__m512,__mmask16*,int	masked	merge(1);preserve mask result	vaddsetsps			R27 ch6 p121	GUID-334007B8-0639-425E-B9C7-BCA7AB10DC28	MIC declaration; R27 mapping	0	no
+intrinsic	_mm512_alignr_epi32	__m512i	__m512i,__m512i,const int	unmasked	n/a	valignd			R27 ch6 p125	GUID-93CB2019-6FDE-4DAA-B65E-73F730377F6A	R27	0	no
+intrinsic	_mm512_mask_alignr_epi32	__m512i	__m512i,__mmask16,__m512i,__m512i,const int	masked	merge(1)	valignd			R27 ch6 p125	GUID-93CB2019-6FDE-4DAA-B65E-73F730377F6A	R27	0	no
+intrinsic	_mm512_mask_blend_pd	__m512d	__mmask8,__m512d,__m512d	masked	select(2)	vblendmpd			R27 ch6 p127		R27	0	no
+intrinsic	_mm512_mask_blend_ps	__m512	__mmask16,__m512,__m512	masked	select(2)	vblendmps			R27 ch6 p130		R27	0	no
+intrinsic	_mm512_mask_extload_ps	__m512	__m512,__mmask16,const void*,_MM_UPCONV_PS_ENUM,_MM_BROADCAST32_ENUM,int	masked	merge(1)	vmovaps|vbroadcastf32x4|vbroadcastss			R27 ch6 p133,143,379	GUID-F7FCB20E-12A0-43E1-9DA6-2134D035C476	R27	0	no
+intrinsic	_mm512_extload_pd	__m512d	const void*,_MM_UPCONV_PD_ENUM,_MM_BROADCAST64_ENUM,int	unmasked	n/a	vmovapd|vbroadcastf64x4|vbroadcastsd			R27 ch6 p135,141,376	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	R27	0	no
+intrinsic	_mm512_mask_extload_pd	__m512d	__m512,__mmask8,const void*,_MM_UPCONV_PD_ENUM,_MM_BROADCAST64_ENUM,int	masked	merge(1)	vmovapd|vbroadcastf64x4|vbroadcastsd			R27 ch6 p135,141,376	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	R27 prototype anomaly	0	no
+intrinsic	_mm512_extload_epi64	__m512i	const void*,_MM_UPCONV_EPI64_ENUM,_MM_BROADCAST64_ENUM,int	unmasked	n/a	vmovdqa64|vbroadcasti64x4|vpbroadcastq			R27 ch6 p139,385,462	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	R27	0	no
+intrinsic	_mm512_mask_extload_epi64	__m512i	__m512i,__mmask8,const void*,_MM_UPCONV_EPI64_ENUM,_MM_BROADCAST64_ENUM,int	masked	merge(1)	vmovdqa64|vbroadcasti64x4|vpbroadcastq			R27 ch6 p139,385,462	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	R27	0	no
+intrinsic	_mm512_cmp_pd_mask	__mmask8	__m512d,__m512d,const int	unmasked	n/a	vcmppd			R27 ch6 p144	GUID-F24E9D30-826F-4DE1-B7AA-A72677C79A7E	MIC declaration	0	no
+intrinsic	_mm512_mask_cmp_pd_mask	__mmask8	__mmask8,__m512d,__m512d,const int	masked	zero	vcmppd			R27 ch6 p144	GUID-F24E9D30-826F-4DE1-B7AA-A72677C79A7E	MIC declaration	0	no
+intrinsic	_mm512_mask_cmpord_pd_mask	__mmask8	__mmask8,__m512d,__m512d	masked	zero	vcmppd			R27 ch6 p147		R27	0	no
+intrinsic	_mm512_cmp_ps_mask	__mmask16	__m512,__m512,const int	unmasked	n/a	vcmpps			R27 ch6 p149		family inference	0	no
+intrinsic	_mm512_mask_cmp_ps_mask	__mmask16	__mmask16,__m512,__m512,const int	masked	zero	vcmpps			R27 ch6 p149		family inference	0	no
+intrinsic	_mm512_mask_cvtepi32lo_pd	__m512d	__m512d,__mmask8,__m512i	masked	merge(1)	vcvtdq2pd			R27 ch6 p155	GUID-CF1D6170-61B5-495F-AD9B-B058E59C0466	normalized type spelling	0	no
+intrinsic	_mm512_mask_cvtfxpnt_round_adjustepi32_ps	__m512	__m512,__mmask16,__m512i,int,_MM_EXP_ADJ_ENUM	masked	merge(1)	vcvtfxpntdq2ps			R27 ch6 p159	GUID-CF1D6170-61B5-495F-AD9B-B058E59C0466	R27	0	no
+intrinsic	_mm512_mask_cvtfxpnt_roundpd_epi32lo	__m512i	__m512i,__mmask8,__m512d,int	masked	merge(1)	vcvtfxpntpd2dq			R27 ch6 p163	GUID-CF1D6170-61B5-495F-AD9B-B058E59C0466	R27	0	no
+intrinsic	_mm512_mask_cvtfxpnt_roundpd_epu32lo	__m512i	__m512i,__mmask8,__m512d,int	masked	merge(1)	vcvtfxpntpd2udq			R27 ch6 p167	GUID-CF1D6170-61B5-495F-AD9B-B058E59C0466	inferred unsigned spelling	0	no
+intrinsic	_mm512_mask_cvtfxpnt_round_adjustps_epi32	__m512i	__m512i,__mmask16,__m512,int,_MM_EXP_ADJ_ENUM	masked	merge(1)	vcvtfxpntps2dq			R27 ch6 p171	GUID-CF1D6170-61B5-495F-AD9B-B058E59C0466	R27	0	no
+intrinsic	_mm512_mask_cvtfxpnt_round_adjustps_epu32	__m512i	__m512i,__mmask16,__m512,int,_MM_EXP_ADJ_ENUM	masked	merge(1)	vcvtfxpntps2udq			R27 ch6 p175	GUID-CF1D6170-61B5-495F-AD9B-B058E59C0466	inferred unsigned spelling	0	no
+intrinsic	_mm512_mask_cvtfxpnt_round_adjustepu32_ps	__m512	__m512,__mmask16,__m512i,int,_MM_EXP_ADJ_ENUM	masked	merge(1)	vcvtfxpntudq2ps			R27 ch6 p177	GUID-CF1D6170-61B5-495F-AD9B-B058E59C0466	MIC topic; family inference	0	no
+intrinsic	_mm512_cvt_roundpd_pslo	__m512	__m512d,int	unmasked	n/a	vcvtpd2ps			R27 ch6 p180	GUID-CF1D6170-61B5-495F-AD9B-B058E59C0466	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_cvt_roundpd_pslo	__m512	__m512,__mmask8,__m512d,int	masked	merge(1)	vcvtpd2ps			R27 ch6 p180	GUID-CF1D6170-61B5-495F-AD9B-B058E59C0466	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_cvtpd_pslo	__m512	__m512d,__mmask8,__m512d	masked	merge(1)	vcvtpd2ps			R27 ch6 p182	GUID-CF1D6170-61B5-495F-AD9B-B058E59C0466	R27 prototype anomaly	0	no
+intrinsic	_mm512_mask_cvtpslo_pd	__m512d	__m512d,__mmask8,__m512	masked	merge(1)	vcvtps2pd			R27 ch6 p185	GUID-CF1D6170-61B5-495F-AD9B-B058E59C0466	normalized type spelling	0	no
+intrinsic	_mm512_mask_cvtepu32lo_pd	__m512d	__m512d,__mmask8,__m512i	masked	merge(1)	vcvtudq2pd			R27 ch6 p188	GUID-CF1D6170-61B5-495F-AD9B-B058E59C0466	normalized type spelling	0	no
+intrinsic	_mm512_exp223_ps	__m512	__m512i	unmasked	n/a	vexp223ps			R27 ch6 p192	GUID-93CB2019-6FDE-4DAA-B65E-73F730377F6A	R27	0	no
+intrinsic	_mm512_mask_exp223_ps	__m512	__m512,__mmask16,__m512i	masked	merge(1)	vexp223ps			R27 ch6 p192	GUID-93CB2019-6FDE-4DAA-B65E-73F730377F6A	R27	0	no
+intrinsic	_mm512_fixupnan_pd	__m512d	__m512d,__m512d,__m512i	unmasked	n/a	vfixupnanpd			R27 ch6 p196	GUID-93CB2019-6FDE-4DAA-B65E-73F730377F6A	R27	0	no
+intrinsic	_mm512_mask_fixupnan_pd	__m512d	__m512d,__mmask8,__m512d,__m512i	masked	merge(1)	vfixupnanpd			R27 ch6 p196	GUID-93CB2019-6FDE-4DAA-B65E-73F730377F6A	R27	0	no
+intrinsic	_mm512_fixupnan_ps	__m512	__m512,__m512,__m512i	unmasked	n/a	vfixupnanps			R27 ch6 p200	GUID-93CB2019-6FDE-4DAA-B65E-73F730377F6A	R27	0	no
+intrinsic	_mm512_mask_fixupnan_ps	__m512	__m512,__mmask16,__m512,__m512i	masked	merge(1)	vfixupnanps			R27 ch6 p200	GUID-93CB2019-6FDE-4DAA-B65E-73F730377F6A	R27	0	no
+intrinsic	_mm512_fmadd_pd	__m512d	__m512d,__m512d,__m512d	unmasked	n/a	vfmadd132pd|vfmadd213pd|vfmadd231pd			R27 ch6 p203,210,218	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	0	no
+intrinsic	_mm512_fmadd_round_pd	__m512d	__m512d,__m512d,__m512d,int	unmasked	n/a	vfmadd132pd|vfmadd213pd|vfmadd231pd			R27 ch6 p203	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	MIC topic; family inference	0	no
+intrinsic	_mm512_mask3_fmadd_pd	__m512d	__m512d,__m512d,__m512d,__mmask8	masked	merge(3)	vfmadd132pd|vfmadd213pd|vfmadd231pd			R27 ch6 p203,210,218	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	0	no
+intrinsic	_mm512_mask3_fmadd_round_pd	__m512d	__m512d,__m512d,__m512d,__mmask8,int	masked	merge(3)	vfmadd132pd|vfmadd213pd|vfmadd231pd			R27 ch6 p203	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_fmadd_pd	__m512d	__m512d,__mmask8,__m512d,__m512d	masked	merge(1)	vfmadd132pd|vfmadd213pd|vfmadd231pd			R27 ch6 p203,210,218	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	0	no
+intrinsic	_mm512_mask_fmadd_round_pd	__m512d	__m512d,__mmask8,__m512d,__m512d,int	masked	merge(1)	vfmadd132pd|vfmadd213pd|vfmadd231pd			R27 ch6 p203	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	MIC topic; family inference	0	no
+intrinsic	_mm512_fmadd_ps	__m512	__m512,__m512,__m512	unmasked	n/a	vfmadd132ps|vfmadd213ps|vfmadd231ps			R27 ch6 p207,214,222	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	0	no
+intrinsic	_mm512_fmadd_round_ps	__m512	__m512,__m512,__m512,int	unmasked	n/a	vfmadd132ps|vfmadd213ps|vfmadd231ps			R27 ch6 p207	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	MIC topic; family inference	0	no
+intrinsic	_mm512_mask3_fmadd_ps	__m512	__m512,__m512,__m512,__mmask16	masked	merge(3)	vfmadd132ps|vfmadd213ps|vfmadd231ps			R27 ch6 p207,214,222	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	0	no
+intrinsic	_mm512_mask3_fmadd_round_ps	__m512	__m512,__m512,__m512,__mmask16,int	masked	merge(3)	vfmadd132ps|vfmadd213ps|vfmadd231ps			R27 ch6 p207	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_fmadd_ps	__m512	__m512,__mmask16,__m512,__m512	masked	merge(1)	vfmadd132ps|vfmadd213ps|vfmadd231ps			R27 ch6 p207,214,222	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	0	no
+intrinsic	_mm512_mask_fmadd_round_ps	__m512	__m512,__mmask16,__m512,__m512,int	masked	merge(1)	vfmadd132ps|vfmadd213ps|vfmadd231ps			R27 ch6 p207	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	MIC topic; family inference	0	no
+intrinsic	_mm512_fmadd233_ps	__m512	__m512,__m512	unmasked	n/a	vfmadd233ps			R27 ch6 p226	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	0	no
+intrinsic	_mm512_fmadd233_round_ps	__m512	__m512,__m512,int	unmasked	n/a	vfmadd233ps			R27 ch6 p226	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_fmadd233_ps	__m512	__m512,__mmask16,__m512,__m512	masked	merge(1)	vfmadd233ps			R27 ch6 p226	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	0	no
+intrinsic	_mm512_mask_fmadd233_round_ps	__m512	__m512,__mmask16,__m512,__m512,int	masked	merge(1)	vfmadd233ps			R27 ch6 p226	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	MIC topic; family inference	0	no
+intrinsic	_mm512_fmsub_pd	__m512d	__m512d,__m512d,__m512d	unmasked	n/a	vfmsub132pd|vfmsub213pd|vfmsub231pd			R27 ch6 p230,237,244	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	0	no
+intrinsic	_mm512_fmsub_round_pd	__m512d	__m512d,__m512d,__m512d,int	unmasked	n/a	vfmsub132pd|vfmsub213pd|vfmsub231pd			R27 ch6 p230	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	MIC topic; family inference	0	no
+intrinsic	_mm512_mask3_fmsub_pd	__m512d	__m512d,__m512d,__m512d,__mmask8	masked	merge(3)	vfmsub132pd|vfmsub213pd|vfmsub231pd			R27 ch6 p230,237,244	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	0	no
+intrinsic	_mm512_mask3_fmsub_round_pd	__m512d	__m512d,__m512d,__m512d,__mmask8,int	masked	merge(3)	vfmsub132pd|vfmsub213pd|vfmsub231pd			R27 ch6 p230	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_fmsub_pd	__m512d	__m512d,__mmask8,__m512d,__m512d	masked	merge(1)	vfmsub132pd|vfmsub213pd|vfmsub231pd			R27 ch6 p230,237,244	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	0	no
+intrinsic	_mm512_mask_fmsub_round_pd	__m512d	__m512d,__mmask8,__m512d,__m512d,int	masked	merge(1)	vfmsub132pd|vfmsub213pd|vfmsub231pd			R27 ch6 p230	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	MIC topic; family inference	0	no
+intrinsic	_mm512_fmsub_ps	__m512	__m512,__m512,__m512	unmasked	n/a	vfmsub132ps|vfmsub213ps|vfmsub231ps			R27 ch6 p234,241,248	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	0	no
+intrinsic	_mm512_fmsub_round_ps	__m512	__m512,__m512,__m512,int	unmasked	n/a	vfmsub132ps|vfmsub213ps|vfmsub231ps			R27 ch6 p234	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	MIC topic; family inference	0	no
+intrinsic	_mm512_mask3_fmsub_ps	__m512	__m512,__m512,__m512,__mmask16	masked	merge(3)	vfmsub132ps|vfmsub213ps|vfmsub231ps			R27 ch6 p234,241,248	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	0	no
+intrinsic	_mm512_mask3_fmsub_round_ps	__m512	__m512,__m512,__m512,__mmask16,int	masked	merge(3)	vfmsub132ps|vfmsub213ps|vfmsub231ps			R27 ch6 p234	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_fmsub_ps	__m512	__m512,__mmask16,__m512,__m512	masked	merge(1)	vfmsub132ps|vfmsub213ps|vfmsub231ps			R27 ch6 p234,241,248	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	0	no
+intrinsic	_mm512_mask_fmsub_round_ps	__m512	__m512,__mmask16,__m512,__m512,int	masked	merge(1)	vfmsub132ps|vfmsub213ps|vfmsub231ps			R27 ch6 p234	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	MIC topic; family inference	0	no
+intrinsic	_mm512_fnmadd_pd	__m512d	__m512d,__m512d,__m512d	unmasked	n/a	vfnmadd132pd|vfnmadd213pd|vfnmadd231pd			R27 ch6 p251,259,267	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	0	no
+intrinsic	_mm512_fnmadd_round_pd	__m512d	__m512d,__m512d,__m512d,int	unmasked	n/a	vfnmadd132pd|vfnmadd213pd|vfnmadd231pd			R27 ch6 p251	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	MIC topic; family inference	0	no
+intrinsic	_mm512_mask3_fnmadd_pd	__m512d	__m512d,__m512d,__m512d,__mmask8	masked	merge(3)	vfnmadd132pd|vfnmadd213pd|vfnmadd231pd			R27 ch6 p251,259,267	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	0	no
+intrinsic	_mm512_mask3_fnmadd_round_pd	__m512d	__m512d,__m512d,__m512d,__mmask8,int	masked	merge(3)	vfnmadd132pd|vfnmadd213pd|vfnmadd231pd			R27 ch6 p251	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_fnmadd_pd	__m512d	__m512d,__mmask8,__m512d,__m512d	masked	merge(1)	vfnmadd132pd|vfnmadd213pd|vfnmadd231pd			R27 ch6 p251,259,267	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	0	no
+intrinsic	_mm512_mask_fnmadd_round_pd	__m512d	__m512d,__mmask8,__m512d,__m512d,int	masked	merge(1)	vfnmadd132pd|vfnmadd213pd|vfnmadd231pd			R27 ch6 p251	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	MIC topic; family inference	0	no
+intrinsic	_mm512_fnmadd_ps	__m512	__m512,__m512,__m512	unmasked	n/a	vfnmadd132ps|vfnmadd213ps|vfnmadd231ps			R27 ch6 p255,263,271	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	0	no
+intrinsic	_mm512_fnmadd_round_ps	__m512	__m512,__m512,__m512,int	unmasked	n/a	vfnmadd132ps|vfnmadd213ps|vfnmadd231ps			R27 ch6 p255	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	MIC topic; family inference	0	no
+intrinsic	_mm512_mask3_fnmadd_ps	__m512	__m512,__m512,__m512,__mmask16	masked	merge(3)	vfnmadd132ps|vfnmadd213ps|vfnmadd231ps			R27 ch6 p255,263,271	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	0	no
+intrinsic	_mm512_mask3_fnmadd_round_ps	__m512	__m512,__m512,__m512,__mmask16,int	masked	merge(3)	vfnmadd132ps|vfnmadd213ps|vfnmadd231ps			R27 ch6 p255	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_fnmadd_ps	__m512	__m512,__mmask16,__m512,__m512	masked	merge(1)	vfnmadd132ps|vfnmadd213ps|vfnmadd231ps			R27 ch6 p255,263,271	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	0	no
+intrinsic	_mm512_mask_fnmadd_round_ps	__m512	__m512,__mmask16,__m512,__m512,int	masked	merge(1)	vfnmadd132ps|vfnmadd213ps|vfnmadd231ps			R27 ch6 p255	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	MIC topic; family inference	0	no
+intrinsic	_mm512_fnmsub_pd	__m512d	__m512d,__m512d,__m512d	unmasked	n/a	vfnmsub132pd|vfnmsub213pd|vfnmsub231pd			R27 ch6 p275,283,291	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	0	no
+intrinsic	_mm512_fnmsub_round_pd	__m512d	__m512d,__m512d,__m512d,int	unmasked	n/a	vfnmsub132pd|vfnmsub213pd|vfnmsub231pd			R27 ch6 p275	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	MIC topic; family inference	0	no
+intrinsic	_mm512_mask3_fnmsub_pd	__m512d	__m512d,__m512d,__m512d,__mmask8	masked	merge(3)	vfnmsub132pd|vfnmsub213pd|vfnmsub231pd			R27 ch6 p275,283,291	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	0	no
+intrinsic	_mm512_mask3_fnmsub_round_pd	__m512d	__m512d,__m512d,__m512d,__mmask8,int	masked	merge(3)	vfnmsub132pd|vfnmsub213pd|vfnmsub231pd			R27 ch6 p275	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_fnmsub_pd	__m512d	__m512d,__mmask8,__m512d,__m512d	masked	merge(1)	vfnmsub132pd|vfnmsub213pd|vfnmsub231pd			R27 ch6 p275,283,291	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	0	no
+intrinsic	_mm512_mask_fnmsub_round_pd	__m512d	__m512d,__mmask8,__m512d,__m512d,int	masked	merge(1)	vfnmsub132pd|vfnmsub213pd|vfnmsub231pd			R27 ch6 p275	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	MIC topic; family inference	0	no
+intrinsic	_mm512_fnmsub_ps	__m512	__m512,__m512,__m512	unmasked	n/a	vfnmsub132ps|vfnmsub213ps|vfnmsub231ps			R27 ch6 p279,287,295	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	0	no
+intrinsic	_mm512_fnmsub_round_ps	__m512	__m512,__m512,__m512,int	unmasked	n/a	vfnmsub132ps|vfnmsub213ps|vfnmsub231ps			R27 ch6 p279	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	MIC topic; family inference	0	no
+intrinsic	_mm512_mask3_fnmsub_ps	__m512	__m512,__m512,__m512,__mmask16	masked	merge(3)	vfnmsub132ps|vfnmsub213ps|vfnmsub231ps			R27 ch6 p279,287,295	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	0	no
+intrinsic	_mm512_mask3_fnmsub_round_ps	__m512	__m512,__m512,__m512,__mmask16,int	masked	merge(3)	vfnmsub132ps|vfnmsub213ps|vfnmsub231ps			R27 ch6 p279	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_fnmsub_ps	__m512	__m512,__mmask16,__m512,__m512	masked	merge(1)	vfnmsub132ps|vfnmsub213ps|vfnmsub231ps			R27 ch6 p279,287,295	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	0	no
+intrinsic	_mm512_mask_fnmsub_round_ps	__m512	__m512,__mmask16,__m512,__m512,int	masked	merge(1)	vfnmsub132ps|vfnmsub213ps|vfnmsub231ps			R27 ch6 p279	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	MIC topic; family inference	0	no
+intrinsic	_mm512_i32loextgather_pd	__m512d	__m512i,const void*,_MM_UPCONV_PD_ENUM,int,int	unmasked	n/a	vgatherdpd			R27 ch6 p297	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	MIC topic; family inference	0	no
+intrinsic	_mm512_i64gather_pd	__m512d	__m512i,const void*,int	unmasked	n/a	sequence			R27 ch6 p297	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_i64extgather_pd	__m512d	__m512d,__mmask8,__m512i,const void*,_MM_UPCONV_PD_ENUM,int,int	masked	merge(1)	sequence			R27 ch6 p297	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_i64gather_pd	__m512d	__m512d,__mmask8,__m512i,const void*,int	masked	merge(1)	sequence			R27 ch6 p297	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	MIC topic; family inference	0	no
+intrinsic	_mm512_i32logather_pd	__m512d	__m512i,const void*,int	unmasked	n/a	vgatherdpd			R27 ch6 p298	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	R27	0	no
+intrinsic	_mm512_mask_i32logather_pd	__m512d	__m512d,__mmask8,__m512i,const void*,int	masked	merge(1)	vgatherdpd			R27 ch6 p298	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	R27	0	no
+intrinsic	_mm512_i64extgather_pslo	__m512	__m512i,const void*,_MM_UPCONV_PS_ENUM,int,int	unmasked	n/a	sequence			R27 ch6 p300	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	MIC topic; family inference	0	no
+intrinsic	_mm512_i64gather_pslo	__m512	__m512i,const void*,int	unmasked	n/a	sequence			R27 ch6 p300	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_i64extgather_pslo	__m512	__m512,__mmask8,__m512i,const void*,_MM_UPCONV_PS_ENUM,int,int	masked	merge(1)	sequence			R27 ch6 p300	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_i64gather_pslo	__m512	__m512,__mmask8,__m512i,const void*,int	masked	merge(1)	sequence			R27 ch6 p300	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	MIC topic; family inference	0	no
+intrinsic	_mm512_i32extgather_ps	__m512	__m512i,const void*,_MM_UPCONV_PS_ENUM,int,int	unmasked	n/a	vgatherdps			R27 ch6 p301	GUID-9BAEF800-AF90-433B-BAB5-99C374945ADA	R27	0	no
+intrinsic	_mm512_mask_i32gather_ps	__m512	__m512,__mmask16,__m512i,const void*,int	masked	merge(1)	vgatherdps			R27 ch6 p301	GUID-9BAEF800-AF90-433B-BAB5-99C374945ADA	R27	0	no
+intrinsic	_mm512_mask_prefetch_i32extgather_ps	void	__m512i,__mmask16,const void*,_MM_UPCONV_PS_ENUM,int,int	masked	suppress	vgatherpf0dps|vgatherpf1dps|vgatherpf0hintdps			R27 ch6 p304,308,311	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	R27	0	no
+intrinsic	_mm512_prefetch_i32extgather_ps	void	__m512i,const void*,_MM_UPCONV_PS_ENUM,int,int	unmasked	n/a	vgatherpf0dps|vgatherpf1dps|vgatherpf0hintdps			R27 ch6 p304,308,311	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	R27	0	no
+intrinsic	_mm512_prefetch_i32gather_ps	void	__m512i,const void*,int,int	unmasked	n/a	vgatherpf0dps|vgatherpf1dps|vgatherpf0hintdps			R27 ch6 p304,308,311	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	R27	0	no
+intrinsic	_mm512_getexp_pd	__m512d	__m512d	unmasked	n/a	vgetexppd			R27 ch6 p315	GUID-93CB2019-6FDE-4DAA-B65E-73F730377F6A	R27	0	no
+intrinsic	_mm512_mask_getexp_pd	__m512d	__m512d,__mmask8,__m512d	masked	merge(1)	vgetexppd			R27 ch6 p315	GUID-93CB2019-6FDE-4DAA-B65E-73F730377F6A	R27	0	no
+intrinsic	_mm512_getexp_ps	__m512	__m512	unmasked	n/a	vgetexpps			R27 ch6 p318	GUID-93CB2019-6FDE-4DAA-B65E-73F730377F6A	R27	0	no
+intrinsic	_mm512_mask_getexp_ps	__m512	__m512,__mmask16,__m512	masked	merge(1)	vgetexpps			R27 ch6 p318	GUID-93CB2019-6FDE-4DAA-B65E-73F730377F6A	R27	0	no
+intrinsic	_mm512_getmant_pd	__m512d	__m512d,_MM_MANTISSA_NORM_ENUM,_MM_MANTISSA_SIGN_ENUM	unmasked	n/a	vgetmantpd			R27 ch6 p323	GUID-93CB2019-6FDE-4DAA-B65E-73F730377F6A	R27	0	no
+intrinsic	_mm512_mask_getmant_pd	__m512d	__m512d,__mmask8,__m512d,_MM_MANTISSA_NORM_ENUM,_MM_MANTISSA_SIGN_ENUM	masked	merge(1)	vgetmantpd			R27 ch6 p323	GUID-93CB2019-6FDE-4DAA-B65E-73F730377F6A	R27	0	no
+intrinsic	_mm512_getmant_ps	__m512	__m512,_MM_MANTISSA_NORM_ENUM,_MM_MANTISSA_SIGN_ENUM	unmasked	n/a	vgetmantps			R27 ch6 p327	GUID-93CB2019-6FDE-4DAA-B65E-73F730377F6A	R27	0	no
+intrinsic	_mm512_mask_getmant_ps	__m512	__m512,__mmask16,__m512,_MM_MANTISSA_NORM_ENUM,_MM_MANTISSA_SIGN_ENUM	masked	merge(1)	vgetmantps			R27 ch6 p327	GUID-93CB2019-6FDE-4DAA-B65E-73F730377F6A	R27	0	no
+intrinsic	_mm512_gmaxabs_ps	__m512	__m512,__m512	unmasked	n/a	vgmaxabsps			R27 ch6 p331	GUID-D5E8FCC8-C5B5-46DE-B4C7-690E5105D69B	R27	0	no
+intrinsic	_mm512_mask_gmaxabs_ps	__m512	__m512,__mmask16,__m512,__m512	masked	merge(1)	vgmaxabsps			R27 ch6 p331	GUID-D5E8FCC8-C5B5-46DE-B4C7-690E5105D69B	R27	0	no
+intrinsic	_mm512_mask_gmax_pd	__m512d	__m512d,__mmask8,__m512d,__m512d	masked	merge(1)	vgmaxpd			R27 ch6 p335	GUID-D5E8FCC8-C5B5-46DE-B4C7-690E5105D69B	R27	0	no
+intrinsic	_mm512_mask_gmax_ps	__m512	__m512,__mmask16,__m512,__m512	masked	merge(1)	vgmaxps			R27 ch6 p339	GUID-D5E8FCC8-C5B5-46DE-B4C7-690E5105D69B	R27	0	no
+intrinsic	_mm512_mask_gmin_pd	__m512d	__m512d,__mmask8,__m512d,__m512d	masked	merge(1)	vgminpd			R27 ch6 p343	GUID-D5E8FCC8-C5B5-46DE-B4C7-690E5105D69B	R27	0	no
+intrinsic	_mm512_mask_gmin_ps	__m512	__m512,__mmask16,__m512,__m512	masked	merge(1)	vgminps			R27 ch6 p347	GUID-D5E8FCC8-C5B5-46DE-B4C7-690E5105D69B	R27	0	no
+intrinsic	_mm512_loadunpackhi_epi32	__m512i	__m512i,const void*	unmasked	n/a	vloadunpackhd			R27 ch6 p351	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	R27	0	no
+intrinsic	_mm512_mask_loadunpackhi_epi32	__m512i	__m512i,__mmask16,const void*	masked	merge(1)	vloadunpackhd			R27 ch6 p351	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	R27	0	no
+intrinsic	_mm512_loadunpackhi_pd	__m512d	__m512d,const void*	unmasked	n/a	vloadunpackhpd			R27 ch6 p354	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	R27	0	no
+intrinsic	_mm512_mask_loadunpackhi_pd	__m512d	__m512d,__mmask8,const void*	masked	merge(1)	vloadunpackhpd			R27 ch6 p354	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	R27	0	no
+intrinsic	_mm512_loadunpackhi_ps	__m512	__m512,const void*	unmasked	n/a	vloadunpackhps			R27 ch6 p357	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	R27	0	no
+intrinsic	_mm512_mask_loadunpackhi_ps	__m512	__m512,__mmask16,const void*	masked	merge(1)	vloadunpackhps			R27 ch6 p357	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	R27	0	no
+intrinsic	_mm512_extloadunpackhi_epi64	__m512i	__m512i,const void*,_MM_UPCONV_EPI64_ENUM,int	unmasked	n/a	vloadunpackhq			R27 ch6 p360	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	R27	0	no
+intrinsic	_mm512_loadunpackhi_epi64	__m512i	__m512i,const void*	unmasked	n/a	vloadunpackhq			R27 ch6 p360	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	R27	0	no
+intrinsic	_mm512_mask_extloadunpackhi_epi64	__m512i	__m512i,__mmask8,const void*,_MM_UPCONV_EPI64_ENUM,int	masked	merge(1)	vloadunpackhq			R27 ch6 p360	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	R27	0	no
+intrinsic	_mm512_mask_loadunpackhi_epi64	__m512i	__m512i,__mmask8,const void*	masked	merge(1)	vloadunpackhq			R27 ch6 p360	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	R27	0	no
+intrinsic	_mm512_loadunpacklo_epi32	__m512i	__m512i,const void*	unmasked	n/a	vloadunpackld			R27 ch6 p362	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	R27	0	no
+intrinsic	_mm512_mask_loadunpacklo_epi32	__m512i	__m512i,__mmask16,const void*	masked	merge(1)	vloadunpackld			R27 ch6 p362	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	R27	0	no
+intrinsic	_mm512_loadunpacklo_pd	__m512d	__m512d,const void*	unmasked	n/a	vloadunpacklpd			R27 ch6 p365	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	R27	0	no
+intrinsic	_mm512_mask_loadunpacklo_pd	__m512d	__m512d,__mmask8,const void*	masked	merge(1)	vloadunpacklpd			R27 ch6 p365	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	R27	0	no
+intrinsic	_mm512_loadunpacklo_ps	__m512	__m512,const void*	unmasked	n/a	vloadunpacklps			R27 ch6 p368	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	R27	0	no
+intrinsic	_mm512_mask_loadunpacklo_ps	__m512	__m512,__mmask16,const void*	masked	merge(1)	vloadunpacklps			R27 ch6 p368	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	R27	0	no
+intrinsic	_mm512_extloadunpacklo_epi64	__m512i	__m512i,const void*,_MM_UPCONV_EPI64_ENUM,int	unmasked	n/a	vloadunpacklq			R27 ch6 p371	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	R27	0	no
+intrinsic	_mm512_loadunpacklo_epi64	__m512i	__m512i,const void*	unmasked	n/a	vloadunpacklq			R27 ch6 p371	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	R27	0	no
+intrinsic	_mm512_mask_extloadunpacklo_epi64	__m512i	__m512i,__mmask8,const void*,_MM_UPCONV_EPI64_ENUM,int	masked	merge(1)	vloadunpacklq			R27 ch6 p371	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	R27	0	no
+intrinsic	_mm512_mask_loadunpacklo_epi64	__m512i	__m512i,__mmask8,const void*	masked	merge(1)	vloadunpacklq			R27 ch6 p371	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	R27	0	no
+intrinsic	_mm512_log2ae23_ps	__m512	__m512	unmasked	n/a	vlog2ps			R27 ch6 p373	GUID-93CB2019-6FDE-4DAA-B65E-73F730377F6A	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_log2ae23_ps	__m512	__m512,__mmask16,__m512	masked	merge(1)	vlog2ps			R27 ch6 p373	GUID-93CB2019-6FDE-4DAA-B65E-73F730377F6A	MIC topic; family inference	0	no
+intrinsic	_mm512_log2_ps	__m512	__m512	unmasked	n/a	vlog2ps|sequence			R27 ch6 p375	GUID-0DA1ACD8-D152-4EF7-A47E-692991D22C50	conflict: card decides	0	no
+intrinsic	_mm512_mask_log2_ps	__m512	__m512,__mmask16,__m512	masked	merge(1)	vlog2ps|sequence			R27 ch6 p375	GUID-0DA1ACD8-D152-4EF7-A47E-692991D22C50	conflict: card decides	0	no
+intrinsic	_mm512_extstore_pd	void	void*,__m512d,_MM_DOWNCONV_PD_ENUM,int	unmasked	n/a	vmovapd			R27 ch6 p376	GUID-587833A2-78CC-451D-973B-70801D62865E	family inference	0	no
+intrinsic	_mm512_mask_extstore_pd	void	void*,__mmask8,__m512d,_MM_DOWNCONV_PD_ENUM,int	masked	preserve memory	vmovapd			R27 ch6 p376	GUID-587833A2-78CC-451D-973B-70801D62865E	family inference	0	no
+intrinsic	_mm512_extstore_ps	void	void*,__m512,_MM_DOWNCONV_PS_ENUM,int	unmasked	n/a	vmovaps			R27 ch6 p379	GUID-FE255575-ACC2-4E6D-A40B-7FF70C2300B5	family inference	0	no
+intrinsic	_mm512_mask_extstore_ps	void	void*,__mmask16,__m512,_MM_DOWNCONV_PS_ENUM,int	masked	preserve memory	vmovaps			R27 ch6 p379	GUID-FE255575-ACC2-4E6D-A40B-7FF70C2300B5	family inference	0	no
+intrinsic	_mm512_extstore_epi64	void	void*,__m512i,_MM_DOWNCONV_EPI64_ENUM,int	unmasked	n/a	vmovdqa64			R27 ch6 p385	GUID-587833A2-78CC-451D-973B-70801D62865E	family inference	0	no
+intrinsic	_mm512_load_epi64	__m512i	const void*	unmasked	n/a	vmovdqa64			R27 ch6 p385	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	family inference	0	no
+intrinsic	_mm512_mask_extstore_epi64	void	void*,__mmask8,__m512i,_MM_DOWNCONV_EPI64_ENUM,int	masked	preserve memory	vmovdqa64			R27 ch6 p385	GUID-587833A2-78CC-451D-973B-70801D62865E	family inference	0	no
+intrinsic	_mm512_mask_load_epi64	__m512i	__m512i,__mmask8,const void*	masked	merge(1)	vmovdqa64			R27 ch6 p385	GUID-B09001A9-F8CD-464F-A05F-C1D1C7CC2FC5	family inference	0	no
+intrinsic	_mm512_mask_mov_epi64	__m512i	__m512i,__mmask8,__m512i	masked	merge(1)	vmovdqa64			R27 ch6 p387	GUID-6A684133-93A6-4399-9027-2D0780D2BAD7	R27	0	no
+intrinsic	_mm512_storenr_pd	void	void*,__m512d	unmasked	n/a	vmovnrapd			R27 ch6 p389	GUID-587833A2-78CC-451D-973B-70801D62865E	R27	0	no
+intrinsic	_mm512_storenr_ps	void	void*,__m512	unmasked	n/a	vmovnraps			R27 ch6 p391	GUID-587833A2-78CC-451D-973B-70801D62865E	R27	0	no
+intrinsic	_mm512_storenrngo_pd	void	void*,__m512d	unmasked	n/a	vmovnrngoapd			R27 ch6 p394	GUID-587833A2-78CC-451D-973B-70801D62865E	R27	0	no
+intrinsic	_mm512_storenrngo_ps	void	void*,__m512	unmasked	n/a	vmovnrngoaps			R27 ch6 p397	GUID-587833A2-78CC-451D-973B-70801D62865E	R27	0	no
+intrinsic	_mm512_mask_mul_pd	__m512d	__m512d,__mmask8,__m512d,__m512d	masked	merge(1)	vmulpd			R27 ch6 p401	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	0	no
+intrinsic	_mm512_mask_mul_round_pd	__m512d	__m512d,__mmask8,__m512d,__m512d,int	masked	merge(1)	vmulpd			R27 ch6 p401	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	MIC topic; family inference	0	no
+intrinsic	_mm512_mul_round_pd	__m512d	__m512d,__m512d,int	unmasked	n/a	vmulpd			R27 ch6 p401	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_mul_ps	__m512	__m512,__mmask16,__m512,__m512	masked	merge(1)	vmulps			R27 ch6 p404	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	0	no
+intrinsic	_mm512_mask_mul_round_ps	__m512	__m512,__mmask16,__m512,__m512,int	masked	merge(1)	vmulps			R27 ch6 p404	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	MIC topic; family inference	0	no
+intrinsic	_mm512_mul_round_ps	__m512	__m512,__m512,int	unmasked	n/a	vmulps			R27 ch6 p404	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_packstorehi_epi32	void	void*,__mmask16,__m512i	masked	preserve memory	vpackstorehd			R27 ch6 p407	GUID-587833A2-78CC-451D-973B-70801D62865E	R27	0	no
+intrinsic	_mm512_packstorehi_epi32	void	void*,__m512i	unmasked	n/a	vpackstorehd			R27 ch6 p407	GUID-587833A2-78CC-451D-973B-70801D62865E	R27	0	no
+intrinsic	_mm512_mask_extpackstorehi_pd	void	void*,__mmask8,__m512d,_MM_DOWNCONV_PD_ENUM,int	masked	preserve memory	vpackstorehpd			R27 ch6 p410	GUID-587833A2-78CC-451D-973B-70801D62865E	R27	0	no
+intrinsic	_mm512_mask_packstorehi_pd	void	void*,__mmask8,__m512d	masked	preserve memory	vpackstorehpd			R27 ch6 p410	GUID-587833A2-78CC-451D-973B-70801D62865E	R27	0	no
+intrinsic	_mm512_packstorehi_pd	void	void*,__m512d	unmasked	n/a	vpackstorehpd			R27 ch6 p410	GUID-587833A2-78CC-451D-973B-70801D62865E	R27	0	no
+intrinsic	_mm512_mask_extpackstorehi_ps	void	void*,__mmask16,__m512,_MM_DOWNCONV_PS_ENUM,int	masked	preserve memory	vpackstorehps			R27 ch6 p413	GUID-587833A2-78CC-451D-973B-70801D62865E	R27	0	no
+intrinsic	_mm512_mask_packstorehi_ps	void	void*,__mmask16,__m512	masked	preserve memory	vpackstorehps			R27 ch6 p413	GUID-587833A2-78CC-451D-973B-70801D62865E	R27	0	no
+intrinsic	_mm512_packstorehi_ps	void	void*,__m512	unmasked	n/a	vpackstorehps			R27 ch6 p413	GUID-587833A2-78CC-451D-973B-70801D62865E	R27	0	no
+intrinsic	_mm512_extpackstorehi_epi64	void	void*,__m512i,_MM_DOWNCONV_EPI64_ENUM,int	unmasked	n/a	vpackstorehq			R27 ch6 p416	GUID-587833A2-78CC-451D-973B-70801D62865E	R27	0	no
+intrinsic	_mm512_mask_extpackstorehi_epi64	void	void*,__mmask8,__m512i,_MM_DOWNCONV_EPI64_ENUM,int	masked	preserve memory	vpackstorehq			R27 ch6 p416	GUID-587833A2-78CC-451D-973B-70801D62865E	R27	0	no
+intrinsic	_mm512_mask_packstorehi_epi64	void	void*,__mmask8,__m512i	masked	preserve memory	vpackstorehq			R27 ch6 p416	GUID-587833A2-78CC-451D-973B-70801D62865E	R27	0	no
+intrinsic	_mm512_packstorehi_epi64	void	void*,__m512i	unmasked	n/a	vpackstorehq			R27 ch6 p416	GUID-587833A2-78CC-451D-973B-70801D62865E	R27	0	no
+intrinsic	_mm512_mask_packstorelo_epi32	void	void*,__mmask16,__m512i	masked	preserve memory	vpackstoreld			R27 ch6 p419	GUID-587833A2-78CC-451D-973B-70801D62865E	R27	0	no
+intrinsic	_mm512_packstorelo_epi32	void	void*,__m512i	unmasked	n/a	vpackstoreld			R27 ch6 p419	GUID-587833A2-78CC-451D-973B-70801D62865E	R27	0	no
+intrinsic	_mm512_mask_extpackstorelo_pd	void	void*,__mmask8,__m512d,_MM_DOWNCONV_PD_ENUM,int	masked	preserve memory	vpackstorelpd			R27 ch6 p421	GUID-587833A2-78CC-451D-973B-70801D62865E	R27	0	no
+intrinsic	_mm512_mask_packstorelo_pd	void	void*,__mmask8,__m512d	masked	preserve memory	vpackstorelpd			R27 ch6 p421	GUID-587833A2-78CC-451D-973B-70801D62865E	R27	0	no
+intrinsic	_mm512_packstorelo_pd	void	void*,__m512d	unmasked	n/a	vpackstorelpd			R27 ch6 p421	GUID-587833A2-78CC-451D-973B-70801D62865E	R27	0	no
+intrinsic	_mm512_mask_extpackstorelo_ps	void	void*,__mmask16,__m512,_MM_DOWNCONV_PS_ENUM,int	masked	preserve memory	vpackstorelps			R27 ch6 p424	GUID-587833A2-78CC-451D-973B-70801D62865E	R27	0	no
+intrinsic	_mm512_mask_packstorelo_ps	void	void*,__mmask16,__m512	masked	preserve memory	vpackstorelps			R27 ch6 p424	GUID-587833A2-78CC-451D-973B-70801D62865E	R27	0	no
+intrinsic	_mm512_packstorelo_ps	void	void*,__m512	unmasked	n/a	vpackstorelps			R27 ch6 p424	GUID-587833A2-78CC-451D-973B-70801D62865E	R27	0	no
+intrinsic	_mm512_extpackstorelo_epi64	void	void*,__m512i,_MM_DOWNCONV_EPI64_ENUM,int	unmasked	n/a	vpackstorelq			R27 ch6 p427	GUID-587833A2-78CC-451D-973B-70801D62865E	R27	0	no
+intrinsic	_mm512_mask_extpackstorelo_epi64	void	void*,__mmask8,__m512i,_MM_DOWNCONV_EPI64_ENUM,int	masked	preserve memory	vpackstorelq			R27 ch6 p427	GUID-587833A2-78CC-451D-973B-70801D62865E	R27	0	no
+intrinsic	_mm512_mask_packstorelo_epi64	void	void*,__mmask8,__m512i	masked	preserve memory	vpackstorelq			R27 ch6 p427	GUID-587833A2-78CC-451D-973B-70801D62865E	R27	0	no
+intrinsic	_mm512_packstorelo_epi64	void	void*,__m512i	unmasked	n/a	vpackstorelq			R27 ch6 p427	GUID-587833A2-78CC-451D-973B-70801D62865E	R27	0	no
+intrinsic	_mm512_mask_adc_epi32	__m512i	__m512i,__mmask16,__mmask16,__m512i,__mmask16*	masked	merge(1);preserve mask result	vpadcd			R27 ch6 p430	GUID-35FEBC95-F7B7-46E4-B16C-35D6F20B323F	R27	0	no
+intrinsic	_mm512_mask_add_epi32	__m512i	__m512i,__mmask16,__m512i,__m512i	masked	merge(1)	vpaddd			R27 ch6 p433	GUID-2AB55935-90B6-4086-88D0-F06B405FEFC3	R27	0	no
+intrinsic	_mm512_mask_addsetc_epi32	__m512i	__m512i,__mmask16,__mmask16,__m512i,__mmask16*	masked	merge(1);preserve mask result	vpaddsetcd			R27 ch6 p436	GUID-35FEBC95-F7B7-46E4-B16C-35D6F20B323F	R27	0	no
+intrinsic	_mm512_addsets_epi32	__m512i	__m512i,__m512i,__mmask16*	unmasked	n/a	vpaddsetsd			R27 ch6 p439	GUID-35FEBC95-F7B7-46E4-B16C-35D6F20B323F	R27	0	no
+intrinsic	_mm512_mask_addsets_epi32	__m512i	__m512i,__mmask16,__m512i,__m512i,__mmask16*	masked	merge(1);preserve mask result	vpaddsetsd			R27 ch6 p439	GUID-35FEBC95-F7B7-46E4-B16C-35D6F20B323F	R27	0	no
+intrinsic	_mm512_mask_and_epi32	__m512i	__m512i,__mmask16,__m512i,__m512i	masked	merge(1)	vpandd			R27 ch6 p442		R27	0	no
+intrinsic	_mm512_andnot_epi32	__m512i	__m512i,__m512i	unmasked	n/a	vpandnd			R27 ch6 p445		R27	0	no
+intrinsic	_mm512_mask_andnot_epi32	__m512i	__m512i,__mmask16,__m512i,__m512i	masked	merge(1)	vpandnd			R27 ch6 p445		R27	0	no
+intrinsic	_mm512_andnot_epi64	__m512i	__m512i,__m512i	unmasked	n/a	vpandnq			R27 ch6 p448		R27	0	no
+intrinsic	_mm512_mask_andnot_epi64	__m512i	__m512i,__mmask8,__m512i,__m512i	masked	merge(1)	vpandnq			R27 ch6 p448		R27	0	no
+intrinsic	_mm512_and_epi64	__m512i	__m512i,__m512i	unmasked	n/a	vpandq			R27 ch6 p451		R27	0	no
+intrinsic	_mm512_mask_and_epi64	__m512i	__m512i,__mmask8,__m512i,__m512i	masked	merge(1)	vpandq			R27 ch6 p451		R27	0	no
+intrinsic	_mm512_mask_blend_epi32	__m512i	__mmask16,__m512i,__m512i	masked	select(2)	vpblendmd			R27 ch6 p454		R27	0	no
+intrinsic	_mm512_mask_blend_epi64	__m512i	__mmask8,__m512i,__m512i	masked	select(2)	vpblendmq			R27 ch6 p457		R27	0	no
+intrinsic	_mm512_cmp_epi32_mask	__mmask16	__m512i,__m512i,const _MM_CMPINT_ENUM	unmasked	n/a	vpcmpd			R27 ch6 p465	GUID-56DCA8F2-F4AF-4BC6-81CA-F1D244035697	conflict: card decides	0	no
+intrinsic	_mm512_cmp_epu32_mask	__mmask16	__m512i,__m512i,const _MM_CMPINT_ENUM	unmasked	n/a	vpcmpud			R27 ch6 p478		inferred unsigned spelling	0	no
+intrinsic	_mm512_mask_cmp_epu32_mask	__mmask16	__mmask16,__m512i,__m512i,const _MM_CMPINT_ENUM	masked	zero	vpcmpud			R27 ch6 p478		inferred unsigned spelling	0	no
+intrinsic	_mm512_permutevar_epi32	__m512i	__m512i,__m512i	unmasked	n/a	vpermd			R27 ch6 p480	GUID-74F45DDC-96ED-4A4A-A8D6-6F909A5EB062	R27	0	no
+intrinsic	_mm512_mask_permute4f128_ps	__m512	__m512,__mmask16,__m512,_MM_PERM_ENUM	masked	merge(1)	vpermf32x4			R27 ch6 p483	GUID-E903C1C4-A361-4D12-9A3A-DD1047B4A2A3	R27	0	no
+intrinsic	_mm512_i64extgather_epi32lo	__m512i	__m512i,const void*,_MM_UPCONV_EPI32_ENUM,int,int	unmasked	n/a	sequence			R27 ch6 p484	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	MIC topic; family inference	0	no
+intrinsic	_mm512_i64gather_epi32lo	__m512i	__m512i,const void*,int	unmasked	n/a	sequence			R27 ch6 p484	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_i64extgather_epi32lo	__m512i	__m512i,__mmask8,__m512i,const void*,_MM_UPCONV_EPI32_ENUM,int,int	masked	merge(1)	sequence			R27 ch6 p484	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_i64gather_epi32lo	__m512i	__m512i,__mmask8,__m512i,const void*,int	masked	merge(1)	sequence			R27 ch6 p484	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	MIC topic; family inference	0	no
+intrinsic	_mm512_i32extgather_epi32	__m512i	__m512i,const void*,_MM_UPCONV_EPI32_ENUM,int,int	unmasked	n/a	vpgatherdd			R27 ch6 p485	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	R27	0	no
+intrinsic	_mm512_i32gather_epi32	__m512i	__m512i,const void*,int	unmasked	n/a	vpgatherdd			R27 ch6 p485	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	R27	0	no
+intrinsic	_mm512_mask_i32gather_epi32	__m512i	__m512i,__mmask16,__m512i,const void*,int	masked	merge(1)	vpgatherdd			R27 ch6 p485	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	R27	0	no
+intrinsic	_mm512_i64extgather_epi64	__m512i	__m512i,const void*,_MM_UPCONV_EPI64_ENUM,int,int	unmasked	n/a	sequence			R27 ch6 p487	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	MIC topic; family inference	0	no
+intrinsic	_mm512_i64gather_epi64	__m512i	__m512i,const void*,int	unmasked	n/a	sequence			R27 ch6 p487	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_i64extgather_epi64	__m512i	__m512i,__mmask8,__m512i,const void*,_MM_UPCONV_EPI64_ENUM,int,int	masked	merge(1)	sequence			R27 ch6 p487	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_i64gather_epi64	__m512i	__m512i,__mmask8,__m512i,const void*,int	masked	merge(1)	sequence			R27 ch6 p487	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	MIC topic; family inference	0	no
+intrinsic	_mm512_i32loextgather_epi64	__m512i	__m512i,const void*,_MM_UPCONV_EPI64_ENUM,int,int	unmasked	n/a	vpgatherdq			R27 ch6 p488	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	R27	0	no
+intrinsic	_mm512_i32logather_epi64	__m512i	__m512i,const void*,int	unmasked	n/a	vpgatherdq			R27 ch6 p488	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	R27	0	no
+intrinsic	_mm512_mask_i32loextgather_epi64	__m512i	__m512i,__mmask8,__m512i,const void*,_MM_UPCONV_EPI64_ENUM,int,int	masked	merge(1)	vpgatherdq			R27 ch6 p488	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	R27	0	no
+intrinsic	_mm512_mask_i32logather_epi64	__m512i	__m512i,__mmask8,__m512i,const void*,int	masked	merge(1)	vpgatherdq			R27 ch6 p488	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	R27	0	no
+intrinsic	_mm512_fmadd_epi32	__m512i	__m512i,__m512i,__m512i	unmasked	n/a	vpmadd231d			R27 ch6 p491	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	0	no
+intrinsic	_mm512_mask3_fmadd_epi32	__m512i	__m512i,__m512i,__m512i,__mmask16	masked	merge(3)	vpmadd231d			R27 ch6 p491	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	0	no
+intrinsic	_mm512_mask_fmadd_epi32	__m512i	__m512i,__mmask16,__m512i,__m512i	masked	merge(1)	vpmadd231d			R27 ch6 p491	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	0	no
+intrinsic	_mm512_fmadd233_epi32	__m512i	__m512i,__m512i	unmasked	n/a	vpmadd233d			R27 ch6 p495	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	0	no
+intrinsic	_mm512_mask_fmadd233_epi32	__m512i	__m512i,__mmask16,__m512i,__m512i	masked	merge(1)	vpmadd233d			R27 ch6 p495	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	0	no
+intrinsic	_mm512_mask_mulhi_epi32	__m512i	__m512i,__mmask16,__m512i,__m512i	masked	merge(1)	vpmulhd			R27 ch6 p510	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	0	no
+intrinsic	_mm512_mask_mulhi_epu32	__m512i	__m512i,__mmask16,__m512i,__m512i	masked	merge(1)	vpmulhud			R27 ch6 p513	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	0	no
+intrinsic	_mm512_mask_mullo_epi32	__m512i	__m512i,__mmask16,__m512i,__m512i	masked	merge(1)	vpmulld			R27 ch6 p516	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	0	no
+intrinsic	_mm512_mask_or_epi32	__m512i	__m512i,__mmask16,__m512i,__m512i	masked	merge(1)	vpord			R27 ch6 p519		R27	0	no
+intrinsic	_mm512_mask_or_epi64	__m512i	__m512i,__mmask8,__m512i,__m512i	masked	merge(1)	vporq			R27 ch6 p522		R27	0	no
+intrinsic	_mm512_or_epi64	__m512i	__m512i,__m512i	unmasked	n/a	vporq			R27 ch6 p522		R27	0	no
+intrinsic	_mm512_mask_sbb_epi32	__m512i	__m512i,__mmask16,__mmask16,__m512i,__mmask16*	masked	merge(1);preserve mask result	vpsbbd			R27 ch6 p525		R27	0	no
+intrinsic	_mm512_mask_sbbr_epi32	__m512i	__m512i,__mmask16,__mmask16,__m512i,__mmask16*	masked	merge(1);preserve mask result	vpsbbrd			R27 ch6 p528	GUID-8A3EE323-6643-4828-AA7D-8336F6FBAD82	R27	0	no
+intrinsic	_mm512_sbbr_epi32	__m512i	__m512i,__mmask16,__m512i,__mmask16*	unmasked	n/a	vpsbbrd			R27 ch6 p528	GUID-8A3EE323-6643-4828-AA7D-8336F6FBAD82	R27	0	no
+intrinsic	_mm512_i32extscatter_epi32	void	void*,__m512i,__m512i,_MM_DOWNCONV_EPI32_ENUM,int,int	unmasked	n/a	vpscatterdd			R27 ch6 p530	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	MIC topic; family inference	0	no
+intrinsic	_mm512_i64extscatter_epi32lo	void	void*,__m512i,__m512i,_MM_DOWNCONV_EPI32_ENUM,int,int	unmasked	n/a	sequence			R27 ch6 p530	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	MIC topic; family inference	0	no
+intrinsic	_mm512_i64scatter_epi32lo	void	void*,__m512i,__m512i,int	unmasked	n/a	sequence			R27 ch6 p530	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_i64extscatter_epi32lo	void	void*,__mmask8,__m512i,__m512i,_MM_DOWNCONV_EPI32_ENUM,int,int	masked	preserve memory	sequence			R27 ch6 p530	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	MIC topic; family inference	0	no
+intrinsic	_mm512_i32scatter_epi32	void	void*,__m512i,__m512i,int	unmasked	n/a	vpscatterdd			R27 ch6 p531	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	R27	0	no
+intrinsic	_mm512_mask_i32scatter_epi32	void	void*,__mmask16,__m512i,__m512i,int	masked	preserve memory	vpscatterdd			R27 ch6 p531	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	R27	0	no
+intrinsic	_mm512_i32loextscatter_epi64	void	void*,__m512i,__m512i,_MM_DOWNCONV_EPI64_ENUM,int,int	unmasked	n/a	vpscatterdq			R27 ch6 p533	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	MIC topic; family inference	0	no
+intrinsic	_mm512_i64extscatter_epi64	void	void*,__m512i,__m512i,_MM_DOWNCONV_EPI64_ENUM,int,int	unmasked	n/a	sequence			R27 ch6 p533	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	MIC topic; family inference	0	no
+intrinsic	_mm512_i64scatter_epi64	void	void*,__m512i,__m512i,int	unmasked	n/a	sequence			R27 ch6 p533	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_i32loextscatter_epi64	void	void*,__mmask8,__m512i,__m512i,_MM_DOWNCONV_EPI64_ENUM,int,int	masked	preserve memory	vpscatterdq			R27 ch6 p533	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_i64scatter_epi64	void	void*,__mmask8,__m512i,__m512i,int	masked	preserve memory	sequence			R27 ch6 p533	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	MIC topic; family inference	0	no
+intrinsic	_mm512_i32loscatter_epi64	void	void*,__m512i,__m512i,int	unmasked	n/a	vpscatterdq			R27 ch6 p534	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	R27	0	no
+intrinsic	_mm512_mask_i32loscatter_epi64	void	void*,__mmask8,__m512i,__m512i,int	masked	preserve memory	vpscatterdq			R27 ch6 p534	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	R27	0	no
+intrinsic	_mm512_mask_shuffle_epi32	__m512i	__m512i,__mmask16,__m512i,_MM_PERM_ENUM	masked	merge(1)	vpshufd			R27 ch6 p537	GUID-188FF4BF-1FC4-480F-9DFA-810E8ABCA880	conflict: card decides	0	no
+intrinsic	_mm512_shuffle_epi32	__m512i	__m512i,_MM_PERM_ENUM	unmasked	n/a	vpshufd			R27 ch6 p537	GUID-188FF4BF-1FC4-480F-9DFA-810E8ABCA880	R27	0	no
+intrinsic	_mm512_mask_slli_epi32	__m512i	__m512i,__mmask16,__m512i,unsigned int	masked	merge(1)	vpslld			R27 ch6 p539	GUID-9616E870-BD7A-49E3-8AB5-C0A178E13D1D	R27	0	no
+intrinsic	_mm512_mask_sllv_epi32	__m512i	__m512i,__mmask16,__m512i,__m512i	masked	merge(1)	vpsllvd			R27 ch6 p542	GUID-9616E870-BD7A-49E3-8AB5-C0A178E13D1D	R27	0	no
+intrinsic	_mm512_mask_srai_epi32	__m512i	__m512i,__mmask16,__m512i,unsigned int	masked	merge(1)	vpsrad			R27 ch6 p545	GUID-9616E870-BD7A-49E3-8AB5-C0A178E13D1D	R27	0	no
+intrinsic	_mm512_mask_srav_epi32	__m512i	__m512i,__mmask16,__m512i,__m512i	masked	merge(1)	vpsravd			R27 ch6 p548	GUID-9616E870-BD7A-49E3-8AB5-C0A178E13D1D	R27	0	no
+intrinsic	_mm512_mask_srli_epi32	__m512i	__m512i,__mmask16,__m512i,unsigned int	masked	merge(1)	vpsrld			R27 ch6 p551	GUID-9616E870-BD7A-49E3-8AB5-C0A178E13D1D	R27	0	no
+intrinsic	_mm512_mask_srlv_epi32	__m512i	__m512i,__mmask16,__m512i,__m512i	masked	merge(1)	vpsrlvd			R27 ch6 p554	GUID-9616E870-BD7A-49E3-8AB5-C0A178E13D1D	R27	0	no
+intrinsic	_mm512_mask_sub_epi32	__m512i	__m512i,__mmask16,__m512i,__m512i	masked	merge(1)	vpsubd			R27 ch6 p557	GUID-8A3EE323-6643-4828-AA7D-8336F6FBAD82	R27	0	no
+intrinsic	_mm512_mask_subr_epi32	__m512i	__m512i,__mmask16,__m512i,__m512i	masked	merge(1)	vpsubrd			R27 ch6 p560	GUID-8A3EE323-6643-4828-AA7D-8336F6FBAD82	R27	0	no
+intrinsic	_mm512_subr_epi32	__m512i	__m512i,__m512i	unmasked	n/a	vpsubrd			R27 ch6 p560	GUID-8A3EE323-6643-4828-AA7D-8336F6FBAD82	R27	0	no
+intrinsic	_mm512_mask_subrsetb_epi32	__m512i	__m512i,__mmask16,__mmask16,__m512i,__mmask16*	masked	merge(1);preserve mask result	vpsubrsetbd			R27 ch6 p563	GUID-8A3EE323-6643-4828-AA7D-8336F6FBAD82	R27	0	no
+intrinsic	_mm512_subrsetb_epi32	__m512i	__m512i,__m512i,__mmask16*	unmasked	n/a	vpsubrsetbd			R27 ch6 p563	GUID-8A3EE323-6643-4828-AA7D-8336F6FBAD82	R27	0	no
+intrinsic	_mm512_mask_subsetb_epi32	__m512i	__m512i,__mmask16,__mmask16,__m512i,__mmask16*	masked	merge(1);preserve mask result	vpsubsetbd			R27 ch6 p566	GUID-8A3EE323-6643-4828-AA7D-8336F6FBAD82	R27	0	no
+intrinsic	_mm512_mask_test_epi32_mask	__mmask16	__mmask16,__m512i,__m512i	masked	zero	vptestmd			R27 ch6 p569		R27	0	no
+intrinsic	_mm512_test_epi32_mask	__mmask16	__m512i,__m512i	unmasked	n/a	vptestmd			R27 ch6 p569		R27	0	no
+intrinsic	_mm512_mask_xor_epi32	__m512i	__m512i,__mmask16,__m512i,__m512i	masked	merge(1)	vpxord			R27 ch6 p572		R27	0	no
+intrinsic	_mm512_mask_xor_epi64	__m512i	__m512i,__mmask8,__m512i,__m512i	masked	merge(1)	vpxorq			R27 ch6 p575		R27	0	no
+intrinsic	_mm512_xor_epi64	__m512i	__m512i,__m512i	unmasked	n/a	vpxorq			R27 ch6 p575		R27	0	no
+intrinsic	_mm512_mask_rcp23_ps	__m512	__m512,__mmask16,__m512	masked	merge(1)	vrcp23ps			R27 ch6 p578	GUID-93CB2019-6FDE-4DAA-B65E-73F730377F6A	R27	0	no
+intrinsic	_mm512_mask_roundfxpnt_adjust_pd	__m512d	__m512d,__mmask8,__m512d,int,_MM_EXP_ADJ_ENUM	masked	merge(1)	vrndfxpntpd			R27 ch6 p582	GUID-93CB2019-6FDE-4DAA-B65E-73F730377F6A	R27	0	no
+intrinsic	_mm512_roundfxpnt_adjust_pd	__m512d	__m512d,int,_MM_EXP_ADJ_ENUM	unmasked	n/a	vrndfxpntpd			R27 ch6 p582	GUID-93CB2019-6FDE-4DAA-B65E-73F730377F6A	R27	0	no
+intrinsic	_mm512_mask_round_ps	__m512	__m512,__mmask16,__m512,int,_MM_EXP_ADJ_ENUM	masked	merge(1)	vrndfxpntps			R27 ch6 p584	GUID-7D07C375-4FE0-4399-B6C0-5DE681BAE1D7	MIC declaration; R27 mapping	0	no
+intrinsic	_mm512_mask_roundfxpnt_adjust_ps	__m512	__m512,__mmask16,__m512,int,_MM_EXP_ADJ_ENUM	masked	merge(1)	vrndfxpntps			R27 ch6 p586	GUID-93CB2019-6FDE-4DAA-B65E-73F730377F6A	R27	0	no
+intrinsic	_mm512_roundfxpnt_adjust_ps	__m512	__m512,int,_MM_EXP_ADJ_ENUM	unmasked	n/a	vrndfxpntps			R27 ch6 p586	GUID-93CB2019-6FDE-4DAA-B65E-73F730377F6A	R27	0	no
+intrinsic	_mm512_mask_rsqrt23_ps	__m512	__m512,__mmask16,__m512	masked	merge(1)	vrsqrt23ps			R27 ch6 p590	GUID-93CB2019-6FDE-4DAA-B65E-73F730377F6A	R27	0	no
+intrinsic	_mm512_mask_scale_ps	__m512	__m512,__mmask16,__m512,__m512i	masked	merge(1)	vscaleps			R27 ch6 p593	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	0	no
+intrinsic	_mm512_mask_scale_round_ps	__m512	__m512,__mmask16,__m512,__m512i,int	masked	merge(1)	vscaleps			R27 ch6 p593	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	MIC topic; family inference	0	no
+intrinsic	_mm512_scale_ps	__m512	__m512,__m512i	unmasked	n/a	vscaleps			R27 ch6 p593	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	R27	0	no
+intrinsic	_mm512_scale_round_ps	__m512	__m512,__m512i,int	unmasked	n/a	vscaleps			R27 ch6 p593	GUID-099AB961-BE89-43A5-9487-E56DA2A1A4CA	MIC topic; family inference	0	no
+intrinsic	_mm512_i64extscatter_pd	void	void*,__m512i,__m512d,_MM_DOWNCONV_PD_ENUM,int,int	unmasked	n/a	sequence			R27 ch6 p595	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	MIC topic; family inference	0	no
+intrinsic	_mm512_i64scatter_pd	void	void*,__m512i,__m512d,int	unmasked	n/a	sequence			R27 ch6 p595	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_i64extscatter_pd	void	void*,__mmask8,__m512i,__m512d,_MM_DOWNCONV_PD_ENUM,int,int	masked	preserve memory	sequence			R27 ch6 p595	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_i64scatter_pd	void	void*,__mmask8,__m512i,__m512d,int	masked	preserve memory	sequence			R27 ch6 p595	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	MIC topic; family inference	0	no
+intrinsic	_mm512_i32loextscatter_pd	void	void*,__m512i,__m512d,_MM_DOWNCONV_PD_ENUM,int,int	unmasked	n/a	vscatterdpd			R27 ch6 p596	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	R27	0	no
+intrinsic	_mm512_i32loscatter_pd	void	void*,__m512i,__m512d,int	unmasked	n/a	vscatterdpd			R27 ch6 p596	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	R27	0	no
+intrinsic	_mm512_mask_i32loscatter_pd	void	void*,__mmask8,__m512i,__m512d,int	masked	preserve memory	vscatterdpd			R27 ch6 p596	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	R27	0	no
+intrinsic	_mm512_i64extscatter_pslo	void	void*,__m512i,__m512,_MM_DOWNCONV_PS_ENUM,int,int	unmasked	n/a	sequence			R27 ch6 p598	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	MIC topic; family inference	0	no
+intrinsic	_mm512_i64scatter_pslo	void	void*,__m512i,__m512,int	unmasked	n/a	sequence			R27 ch6 p598	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_i64extscatter_pslo	void	void*,__mmask8,__m512i,__m512,_MM_DOWNCONV_PS_ENUM,int,int	masked	preserve memory	sequence			R27 ch6 p598	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	MIC topic; family inference	0	no
+intrinsic	_mm512_i32extscatter_ps	void	void*,__m512i,__m512,_MM_DOWNCONV_PS_ENUM,int,int	unmasked	n/a	vscatterdps			R27 ch6 p599	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	R27	0	no
+intrinsic	_mm512_mask_i32scatter_ps	void	void*,__mmask16,__m512i,__m512,int	masked	preserve memory	vscatterdps			R27 ch6 p599	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	R27	0	no
+intrinsic	_mm512_mask_prefetch_i32extscatter_ps	void	void*,__mmask16,__m512i,_MM_UPCONV_PS_ENUM,int,int	masked	suppress	vscatterpf0dps|vscatterpf1dps|vscatterpf0hintdps			R27 ch6 p602,606,609	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	R27	0	no
+intrinsic	_mm512_mask_prefetch_i32scatter_ps	void	void*,__mmask16,__m512i,int,int	masked	suppress	vscatterpf0dps|vscatterpf1dps|vscatterpf0hintdps			R27 ch6 p602,606,609	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	R27	0	no
+intrinsic	_mm512_prefetch_i32extscatter_ps	void	void*,__m512i,_MM_UPCONV_PS_ENUM,int,int	unmasked	n/a	vscatterpf0dps|vscatterpf1dps|vscatterpf0hintdps			R27 ch6 p602,606,609	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	R27	0	no
+intrinsic	_mm512_prefetch_i32scatter_ps	void	void*,__m512i,int,int	unmasked	n/a	vscatterpf0dps|vscatterpf1dps|vscatterpf0hintdps			R27 ch6 p602,606,609	GUID-B8C3B7BF-05B6-4B3C-9E07-7707B96CEB1C	R27	0	no
+intrinsic	_mm512_mask_sub_pd	__m512d	__m512d,__mmask8,__m512d,__m512d	masked	merge(1)	vsubpd			R27 ch6 p613	GUID-8A3EE323-6643-4828-AA7D-8336F6FBAD82	R27	0	no
+intrinsic	_mm512_mask_sub_round_pd	__m512d	__m512d,__mmask8,__m512d,__m512d,int	masked	merge(1)	vsubpd			R27 ch6 p613	GUID-8A3EE323-6643-4828-AA7D-8336F6FBAD82	MIC topic; family inference	0	no
+intrinsic	_mm512_sub_round_pd	__m512d	__m512d,__m512d,int	unmasked	n/a	vsubpd			R27 ch6 p613	GUID-8A3EE323-6643-4828-AA7D-8336F6FBAD82	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_sub_ps	__m512	__m512,__mmask16,__m512,__m512	masked	merge(1)	vsubps			R27 ch6 p616	GUID-8A3EE323-6643-4828-AA7D-8336F6FBAD82	R27	0	no
+intrinsic	_mm512_mask_sub_round_ps	__m512	__m512,__mmask16,__m512,__m512,int	masked	merge(1)	vsubps			R27 ch6 p616	GUID-8A3EE323-6643-4828-AA7D-8336F6FBAD82	MIC topic; family inference	0	no
+intrinsic	_mm512_sub_round_ps	__m512	__m512,__m512,int	unmasked	n/a	vsubps			R27 ch6 p616	GUID-8A3EE323-6643-4828-AA7D-8336F6FBAD82	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_subr_pd	__m512d	__m512d,__mmask8,__m512d,__m512d	masked	merge(1)	vsubrpd			R27 ch6 p619	GUID-8A3EE323-6643-4828-AA7D-8336F6FBAD82	R27	0	no
+intrinsic	_mm512_mask_subr_round_pd	__m512d	__m512d,__mmask8,__m512d,__m512d,int	masked	merge(1)	vsubrpd			R27 ch6 p619	GUID-8A3EE323-6643-4828-AA7D-8336F6FBAD82	MIC topic; family inference	0	no
+intrinsic	_mm512_subr_pd	__m512d	__m512d,__m512d	unmasked	n/a	vsubrpd			R27 ch6 p619	GUID-8A3EE323-6643-4828-AA7D-8336F6FBAD82	R27	0	no
+intrinsic	_mm512_subr_round_pd	__m512d	__m512d,__m512d,int	unmasked	n/a	vsubrpd			R27 ch6 p619	GUID-8A3EE323-6643-4828-AA7D-8336F6FBAD82	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_subr_ps	__m512	__m512,__mmask16,__m512,__m512	masked	merge(1)	vsubrps			R27 ch6 p622	GUID-8A3EE323-6643-4828-AA7D-8336F6FBAD82	R27	0	no
+intrinsic	_mm512_mask_subr_round_ps	__m512	__m512,__mmask16,__m512,__m512,int	masked	merge(1)	vsubrps			R27 ch6 p622	GUID-8A3EE323-6643-4828-AA7D-8336F6FBAD82	MIC topic; family inference	0	no
+intrinsic	_mm512_subr_ps	__m512	__m512,__m512	unmasked	n/a	vsubrps			R27 ch6 p622	GUID-8A3EE323-6643-4828-AA7D-8336F6FBAD82	R27	0	no
+intrinsic	_mm512_subr_round_ps	__m512	__m512,__m512,int	unmasked	n/a	vsubrps			R27 ch6 p622	GUID-8A3EE323-6643-4828-AA7D-8336F6FBAD82	MIC topic; family inference	0	no
+intrinsic	_mm512_acosh_pd	__m512d	__m512d	unmasked	n/a	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_acosh_ps	__m512	__m512	unmasked	n/a	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_add_epi64	__m512i	__m512i,__m512i	unmasked	n/a	sequence				GUID-35FEBC95-F7B7-46E4-B16C-35D6F20B323F	MIC topic; family inference	0	no
+intrinsic	_mm512_asinh_pd	__m512d	__m512d	unmasked	n/a	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_asinh_ps	__m512	__m512	unmasked	n/a	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_atanh_pd	__m512d	__m512d	unmasked	n/a	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_atanh_ps	__m512	__m512	unmasked	n/a	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_cdfnorminv_pd	__m512d	__m512d	unmasked	n/a	sequence				GUID-2152DAA0-C726-4251-A9C2-075394AE2908	MIC topic; family inference	0	no
+intrinsic	_mm512_cdfnorminv_ps	__m512	__m512	unmasked	n/a	sequence				GUID-2152DAA0-C726-4251-A9C2-075394AE2908	MIC topic; family inference	0	no
+intrinsic	_mm512_cosd_pd	__m512d	__m512d	unmasked	n/a	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_cosd_ps	__m512	__m512	unmasked	n/a	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_cosh_pd	__m512d	__m512d	unmasked	n/a	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_cosh_ps	__m512	__m512	unmasked	n/a	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_div_epi16	__m512i	__m512i,__m512i	unmasked	n/a	sequence				GUID-82119436-B2CB-4287-B887-0206142D8490	MIC topic; family inference	0	no
+intrinsic	_mm512_div_epi64	__m512i	__m512i,__m512i	unmasked	n/a	sequence				GUID-82119436-B2CB-4287-B887-0206142D8490	MIC topic; family inference	0	no
+intrinsic	_mm512_div_epi8	__m512i	__m512i,__m512i	unmasked	n/a	sequence				GUID-82119436-B2CB-4287-B887-0206142D8490	MIC topic; family inference	0	no
+intrinsic	_mm512_div_epu16	__m512i	__m512i,__m512i	unmasked	n/a	sequence				GUID-82119436-B2CB-4287-B887-0206142D8490	MIC topic; family inference	0	no
+intrinsic	_mm512_div_epu64	__m512i	__m512i,__m512i	unmasked	n/a	sequence				GUID-82119436-B2CB-4287-B887-0206142D8490	MIC topic; family inference	0	no
+intrinsic	_mm512_div_epu8	__m512i	__m512i,__m512i	unmasked	n/a	sequence				GUID-82119436-B2CB-4287-B887-0206142D8490	MIC topic; family inference	0	no
+intrinsic	_mm512_erf_pd	__m512d	__m512d	unmasked	n/a	sequence				GUID-2152DAA0-C726-4251-A9C2-075394AE2908	MIC topic; family inference	0	no
+intrinsic	_mm512_erf_ps	__m512	__m512	unmasked	n/a	sequence				GUID-2152DAA0-C726-4251-A9C2-075394AE2908	MIC topic; family inference	0	no
+intrinsic	_mm512_erfc_pd	__m512d	__m512d	unmasked	n/a	sequence				GUID-2152DAA0-C726-4251-A9C2-075394AE2908	MIC topic; family inference	0	no
+intrinsic	_mm512_erfc_ps	__m512	__m512	unmasked	n/a	sequence				GUID-2152DAA0-C726-4251-A9C2-075394AE2908	MIC topic; family inference	0	no
+intrinsic	_mm512_erfinv_pd	__m512d	__m512d	unmasked	n/a	sequence				GUID-2152DAA0-C726-4251-A9C2-075394AE2908	MIC topic; family inference	0	no
+intrinsic	_mm512_erfinv_ps	__m512	__m512	unmasked	n/a	sequence				GUID-2152DAA0-C726-4251-A9C2-075394AE2908	MIC topic; family inference	0	no
+intrinsic	_mm512_exp10_pd	__m512d	__m512d	unmasked	n/a	sequence				GUID-1CEB7728-F5B4-4353-B6BB-3ED985AB32CD	MIC topic; family inference	0	no
+intrinsic	_mm512_exp10_ps	__m512	__m512	unmasked	n/a	sequence				GUID-1CEB7728-F5B4-4353-B6BB-3ED985AB32CD	MIC topic; family inference	0	no
+intrinsic	_mm512_exp2_pd	__m512d	__m512d	unmasked	n/a	sequence				GUID-1CEB7728-F5B4-4353-B6BB-3ED985AB32CD	MIC topic; family inference	0	no
+intrinsic	_mm512_exp2_ps	__m512	__m512	unmasked	n/a	sequence				GUID-1CEB7728-F5B4-4353-B6BB-3ED985AB32CD	MIC topic; family inference	0	no
+intrinsic	_mm512_expm1_pd	__m512d	__m512d	unmasked	n/a	sequence				GUID-1CEB7728-F5B4-4353-B6BB-3ED985AB32CD	MIC topic; family inference	0	no
+intrinsic	_mm512_expm1_ps	__m512	__m512	unmasked	n/a	sequence				GUID-1CEB7728-F5B4-4353-B6BB-3ED985AB32CD	MIC topic; family inference	0	no
+intrinsic	_mm512_log10_pd	__m512d	__m512d	unmasked	n/a	sequence				GUID-0DA1ACD8-D152-4EF7-A47E-692991D22C50	MIC topic; family inference	0	no
+intrinsic	_mm512_log10_ps	__m512	__m512	unmasked	n/a	sequence				GUID-0DA1ACD8-D152-4EF7-A47E-692991D22C50	MIC topic; family inference	0	no
+intrinsic	_mm512_log1p_pd	__m512d	__m512d	unmasked	n/a	sequence				GUID-0DA1ACD8-D152-4EF7-A47E-692991D22C50	MIC topic; family inference	0	no
+intrinsic	_mm512_log1p_ps	__m512	__m512	unmasked	n/a	sequence				GUID-0DA1ACD8-D152-4EF7-A47E-692991D22C50	MIC topic; family inference	0	no
+intrinsic	_mm512_log2_pd	__m512d	__m512d	unmasked	n/a	sequence				GUID-0DA1ACD8-D152-4EF7-A47E-692991D22C50	MIC topic; family inference	0	no
+intrinsic	_mm512_logb_pd	__m512d	__m512d	unmasked	n/a	sequence				GUID-0DA1ACD8-D152-4EF7-A47E-692991D22C50	MIC topic; family inference	0	no
+intrinsic	_mm512_logb_ps	__m512	__m512	unmasked	n/a	sequence				GUID-0DA1ACD8-D152-4EF7-A47E-692991D22C50	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_acos_pd	__m512d	__m512d,__mmask8,__m512d	masked	merge(1)	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_acos_ps	__m512	__m512,__mmask16,__m512	masked	merge(1)	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_acosh_pd	__m512d	__m512d,__mmask8,__m512d	masked	merge(1)	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_acosh_ps	__m512	__m512,__mmask16,__m512	masked	merge(1)	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_add_epi64	__m512i	__m512i,__mmask8,__m512i,__m512i	masked	merge(1)	sequence				GUID-35FEBC95-F7B7-46E4-B16C-35D6F20B323F	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_asin_pd	__m512d	__m512d,__mmask8,__m512d	masked	merge(1)	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_asin_ps	__m512	__m512,__mmask16,__m512	masked	merge(1)	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_asinh_pd	__m512d	__m512d,__mmask8,__m512d	masked	merge(1)	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_asinh_ps	__m512	__m512,__mmask16,__m512	masked	merge(1)	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_atan2_pd	__m512d	__m512d,__mmask8,__m512d,__m512d	masked	merge(1)	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_atan2_ps	__m512	__m512,__mmask16,__m512,__m512	masked	merge(1)	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_atan_pd	__m512d	__m512d,__mmask8,__m512d	masked	merge(1)	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_atan_ps	__m512	__m512,__mmask16,__m512	masked	merge(1)	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_atanh_pd	__m512d	__m512d,__mmask8,__m512d	masked	merge(1)	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_atanh_ps	__m512	__m512,__mmask16,__m512	masked	merge(1)	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_cdfnorminv_pd	__m512d	__m512d,__mmask8,__m512d	masked	merge(1)	sequence				GUID-2152DAA0-C726-4251-A9C2-075394AE2908	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_cdfnorminv_ps	__m512	__m512,__mmask16,__m512	masked	merge(1)	sequence				GUID-2152DAA0-C726-4251-A9C2-075394AE2908	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_cos_pd	__m512d	__m512d,__mmask8,__m512d	masked	merge(1)	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_cos_ps	__m512	__m512,__mmask16,__m512	masked	merge(1)	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_cosd_pd	__m512d	__m512d,__mmask8,__m512d	masked	merge(1)	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_cosd_ps	__m512	__m512,__mmask16,__m512	masked	merge(1)	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_cosh_pd	__m512d	__m512d,__mmask8,__m512d	masked	merge(1)	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_cosh_ps	__m512	__m512,__mmask16,__m512	masked	merge(1)	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_div_epi32	__m512i	__m512i,__mmask16,__m512i,__m512i	masked	merge(1)	sequence				GUID-82119436-B2CB-4287-B887-0206142D8490	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_div_epu32	__m512i	__m512i,__mmask16,__m512i,__m512i	masked	merge(1)	sequence				GUID-82119436-B2CB-4287-B887-0206142D8490	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_div_pd	__m512d	__m512d,__mmask8,__m512d,__m512d	masked	merge(1)	sequence				GUID-82119436-B2CB-4287-B887-0206142D8490	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_div_ps	__m512	__m512,__mmask16,__m512,__m512	masked	merge(1)	sequence				GUID-82119436-B2CB-4287-B887-0206142D8490	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_erf_pd	__m512d	__m512d,__mmask8,__m512d	masked	merge(1)	sequence				GUID-2152DAA0-C726-4251-A9C2-075394AE2908	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_erf_ps	__m512	__m512,__mmask16,__m512	masked	merge(1)	sequence				GUID-2152DAA0-C726-4251-A9C2-075394AE2908	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_erfc_pd	__m512d	__m512d,__mmask8,__m512d	masked	merge(1)	sequence				GUID-2152DAA0-C726-4251-A9C2-075394AE2908	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_erfc_ps	__m512	__m512,__mmask16,__m512	masked	merge(1)	sequence				GUID-2152DAA0-C726-4251-A9C2-075394AE2908	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_erfinv_pd	__m512d	__m512d,__mmask8,__m512d	masked	merge(1)	sequence				GUID-2152DAA0-C726-4251-A9C2-075394AE2908	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_erfinv_ps	__m512	__m512,__mmask16,__m512	masked	merge(1)	sequence				GUID-2152DAA0-C726-4251-A9C2-075394AE2908	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_exp10_pd	__m512d	__m512d,__mmask8,__m512d	masked	merge(1)	sequence				GUID-1CEB7728-F5B4-4353-B6BB-3ED985AB32CD	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_exp10_ps	__m512	__m512,__mmask16,__m512	masked	merge(1)	sequence				GUID-1CEB7728-F5B4-4353-B6BB-3ED985AB32CD	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_exp2_pd	__m512d	__m512d,__mmask8,__m512d	masked	merge(1)	sequence				GUID-1CEB7728-F5B4-4353-B6BB-3ED985AB32CD	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_exp2_ps	__m512	__m512,__mmask16,__m512	masked	merge(1)	sequence				GUID-1CEB7728-F5B4-4353-B6BB-3ED985AB32CD	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_exp_pd	__m512d	__m512d,__mmask8,__m512d	masked	merge(1)	sequence				GUID-1CEB7728-F5B4-4353-B6BB-3ED985AB32CD	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_exp_ps	__m512	__m512,__mmask16,__m512	masked	merge(1)	sequence				GUID-1CEB7728-F5B4-4353-B6BB-3ED985AB32CD	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_expm1_pd	__m512d	__m512d,__mmask8,__m512d	masked	merge(1)	sequence				GUID-1CEB7728-F5B4-4353-B6BB-3ED985AB32CD	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_expm1_ps	__m512	__m512,__mmask16,__m512	masked	merge(1)	sequence				GUID-1CEB7728-F5B4-4353-B6BB-3ED985AB32CD	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_log10_pd	__m512d	__m512d,__mmask8,__m512d	masked	merge(1)	sequence				GUID-0DA1ACD8-D152-4EF7-A47E-692991D22C50	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_log10_ps	__m512	__m512,__mmask16,__m512	masked	merge(1)	sequence				GUID-0DA1ACD8-D152-4EF7-A47E-692991D22C50	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_log1p_pd	__m512d	__m512d,__mmask8,__m512d	masked	merge(1)	sequence				GUID-0DA1ACD8-D152-4EF7-A47E-692991D22C50	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_log1p_ps	__m512	__m512,__mmask16,__m512	masked	merge(1)	sequence				GUID-0DA1ACD8-D152-4EF7-A47E-692991D22C50	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_log2_pd	__m512d	__m512d,__mmask8,__m512d	masked	merge(1)	sequence				GUID-0DA1ACD8-D152-4EF7-A47E-692991D22C50	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_log_pd	__m512d	__m512d,__mmask8,__m512d	masked	merge(1)	sequence				GUID-0DA1ACD8-D152-4EF7-A47E-692991D22C50	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_log_ps	__m512	__m512,__mmask16,__m512	masked	merge(1)	sequence				GUID-0DA1ACD8-D152-4EF7-A47E-692991D22C50	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_logb_pd	__m512d	__m512d,__mmask8,__m512d	masked	merge(1)	sequence				GUID-0DA1ACD8-D152-4EF7-A47E-692991D22C50	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_logb_ps	__m512	__m512,__mmask16,__m512	masked	merge(1)	sequence				GUID-0DA1ACD8-D152-4EF7-A47E-692991D22C50	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_max_pd	__m512d	__m512d,__mmask8,__m512d,__m512d	masked	merge(1)	sequence				GUID-051C11D5-7928-4397-B492-5276E7305C3D	MIC declaration and mapping	0	no
+intrinsic	_mm512_mask_max_ps	__m512	__m512,__mmask16,__m512,__m512	masked	merge(1)	sequence				GUID-D5E8FCC8-C5B5-46DE-B4C7-690E5105D69B	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_maxabs_ps	__m512	__m512,__mmask16,__m512,__m512	masked	merge(1)	sequence				GUID-D5E8FCC8-C5B5-46DE-B4C7-690E5105D69B	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_min_pd	__m512d	__m512d,__mmask8,__m512d,__m512d	masked	merge(1)	sequence				GUID-D5E8FCC8-C5B5-46DE-B4C7-690E5105D69B	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_min_ps	__m512	__m512,__mmask16,__m512,__m512	masked	merge(1)	sequence				GUID-D5E8FCC8-C5B5-46DE-B4C7-690E5105D69B	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_pow_pd	__m512d	__m512d,__mmask8,__m512d,__m512d	masked	merge(1)	sequence				GUID-1CEB7728-F5B4-4353-B6BB-3ED985AB32CD	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_pow_ps	__m512	__m512,__mmask16,__m512,__m512	masked	merge(1)	sequence				GUID-1CEB7728-F5B4-4353-B6BB-3ED985AB32CD	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_reduce_add_epi32	int	__mmask16,__m512i	masked	exclude	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_reduce_add_pd	double	__mmask8,__m512d	masked	exclude	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_reduce_add_ps	float	__mmask16,__m512	masked	exclude	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_reduce_and_epi32	int	__mmask16,__m512i	masked	exclude	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_reduce_gmax_pd	double	__mmask8,__m512d	masked	exclude	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_reduce_gmax_ps	float	__mmask16,__m512	masked	exclude	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_reduce_gmin_pd	double	__mmask8,__m512d	masked	exclude	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_reduce_gmin_ps	float	__mmask16,__m512	masked	exclude	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_reduce_max_epi32	int	__mmask16,__m512i	masked	exclude	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_reduce_max_epu32	unsigned int	__mmask16,__m512i	masked	exclude	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_reduce_max_pd	double	__mmask8,__m512d	masked	exclude	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_reduce_max_ps	float	__mmask16,__m512	masked	exclude	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_reduce_min_epi32	int	__mmask16,__m512i	masked	exclude	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_reduce_min_epu32	unsigned int	__mmask16,__m512i	masked	exclude	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_reduce_min_pd	double	__mmask8,__m512d	masked	exclude	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_reduce_min_ps	float	__mmask16,__m512	masked	exclude	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_reduce_mul_epi32	int	__mmask16,__m512i	masked	exclude	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_reduce_mul_pd	double	__mmask8,__m512d	masked	exclude	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_reduce_mul_ps	float	__mmask16,__m512	masked	exclude	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_reduce_or_epi32	int	__mmask16,__m512i	masked	exclude	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_rem_epi32	__m512i	__m512i,__mmask16,__m512i,__m512i	masked	merge(1)	sequence				GUID-82119436-B2CB-4287-B887-0206142D8490	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_rem_epu32	__m512i	__m512i,__mmask16,__m512i,__m512i	masked	merge(1)	sequence				GUID-82119436-B2CB-4287-B887-0206142D8490	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_sin_pd	__m512d	__m512d,__mmask8,__m512d	masked	merge(1)	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_sin_ps	__m512	__m512,__mmask16,__m512	masked	merge(1)	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_sind_pd	__m512d	__m512d,__mmask8,__m512d	masked	merge(1)	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_sind_ps	__m512	__m512,__mmask16,__m512	masked	merge(1)	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_sinh_pd	__m512d	__m512d,__mmask8,__m512d	masked	merge(1)	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_sinh_ps	__m512	__m512,__mmask16,__m512	masked	merge(1)	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_tan_pd	__m512d	__m512d,__mmask8,__m512d	masked	merge(1)	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_tan_ps	__m512	__m512,__mmask16,__m512	masked	merge(1)	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_tand_pd	__m512d	__m512d,__mmask8,__m512d	masked	merge(1)	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_tand_ps	__m512	__m512,__mmask16,__m512	masked	merge(1)	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_tanh_pd	__m512d	__m512d,__mmask8,__m512d	masked	merge(1)	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_mask_tanh_ps	__m512	__m512,__mmask16,__m512	masked	merge(1)	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_max_pd	__m512d	__m512d,__m512d	unmasked	n/a	sequence				GUID-051C11D5-7928-4397-B492-5276E7305C3D	MIC declaration and mapping	0	no
+intrinsic	_mm512_max_ps	__m512	__m512,__m512	unmasked	n/a	sequence				GUID-D5E8FCC8-C5B5-46DE-B4C7-690E5105D69B	MIC topic; family inference	0	no
+intrinsic	_mm512_maxabs_ps	__m512	__m512,__m512	unmasked	n/a	sequence				GUID-D5E8FCC8-C5B5-46DE-B4C7-690E5105D69B	MIC topic; family inference	0	no
+intrinsic	_mm512_min_pd	__m512d	__m512d,__m512d	unmasked	n/a	sequence				GUID-D5E8FCC8-C5B5-46DE-B4C7-690E5105D69B	MIC topic; family inference	0	no
+intrinsic	_mm512_min_ps	__m512	__m512,__m512	unmasked	n/a	sequence				GUID-D5E8FCC8-C5B5-46DE-B4C7-690E5105D69B	MIC topic; family inference	0	no
+intrinsic	_mm512_reduce_and_epi32	int	__m512i	unmasked	n/a	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	MIC topic; family inference	0	no
+intrinsic	_mm512_reduce_gmax_pd	double	__m512d	unmasked	n/a	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	MIC topic; family inference	0	no
+intrinsic	_mm512_reduce_gmax_ps	float	__m512	unmasked	n/a	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	MIC topic; family inference	0	no
+intrinsic	_mm512_reduce_gmin_pd	double	__m512d	unmasked	n/a	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	MIC topic; family inference	0	no
+intrinsic	_mm512_reduce_gmin_ps	float	__m512	unmasked	n/a	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	MIC topic; family inference	0	no
+intrinsic	_mm512_reduce_mul_epi32	int	__m512i	unmasked	n/a	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	MIC topic; family inference	0	no
+intrinsic	_mm512_reduce_mul_pd	double	__m512d	unmasked	n/a	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	MIC topic; family inference	0	no
+intrinsic	_mm512_reduce_mul_ps	float	__m512	unmasked	n/a	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	MIC topic; family inference	0	no
+intrinsic	_mm512_reduce_or_epi32	int	__m512i	unmasked	n/a	sequence				GUID-DA61D17B-D39C-4B5A-A422-A242FC65935B	MIC topic; family inference	0	no
+intrinsic	_mm512_rem_epi16	__m512i	__m512i,__m512i	unmasked	n/a	sequence				GUID-82119436-B2CB-4287-B887-0206142D8490	MIC topic; family inference	0	no
+intrinsic	_mm512_rem_epi64	__m512i	__m512i,__m512i	unmasked	n/a	sequence				GUID-82119436-B2CB-4287-B887-0206142D8490	MIC topic; family inference	0	no
+intrinsic	_mm512_rem_epi8	__m512i	__m512i,__m512i	unmasked	n/a	sequence				GUID-82119436-B2CB-4287-B887-0206142D8490	MIC topic; family inference	0	no
+intrinsic	_mm512_rem_epu16	__m512i	__m512i,__m512i	unmasked	n/a	sequence				GUID-82119436-B2CB-4287-B887-0206142D8490	MIC topic; family inference	0	no
+intrinsic	_mm512_rem_epu64	__m512i	__m512i,__m512i	unmasked	n/a	sequence				GUID-82119436-B2CB-4287-B887-0206142D8490	MIC topic; family inference	0	no
+intrinsic	_mm512_rem_epu8	__m512i	__m512i,__m512i	unmasked	n/a	sequence				GUID-82119436-B2CB-4287-B887-0206142D8490	MIC topic; family inference	0	no
+intrinsic	_mm512_set1_epi64	__m512i	__int64	unmasked	n/a	sequence				GUID-6A684133-93A6-4399-9027-2D0780D2BAD7	MIC topic; family inference	0	no
+intrinsic	_mm512_set4_epi32	__m512i	int,int,int,int	unmasked	n/a	sequence				GUID-6A684133-93A6-4399-9027-2D0780D2BAD7	MIC topic; family inference	0	no
+intrinsic	_mm512_set4_epi64	__m512i	__int64,__int64,__int64,__int64	unmasked	n/a	sequence				GUID-6A684133-93A6-4399-9027-2D0780D2BAD7	MIC topic; family inference	0	no
+intrinsic	_mm512_set4_pd	__m512d	double,double,double,double	unmasked	n/a	sequence				GUID-6A684133-93A6-4399-9027-2D0780D2BAD7	MIC topic; family inference	0	no
+intrinsic	_mm512_set4_ps	__m512	float,float,float,float	unmasked	n/a	sequence				GUID-6A684133-93A6-4399-9027-2D0780D2BAD7	MIC topic; family inference	0	no
+intrinsic	_mm512_set_epi32	__m512i	int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int	unmasked	n/a	sequence				GUID-6A684133-93A6-4399-9027-2D0780D2BAD7	MIC topic; family inference	0	no
+intrinsic	_mm512_set_epi64	__m512i	__int64,__int64,__int64,__int64,__int64,__int64,__int64,__int64	unmasked	n/a	sequence				GUID-6A684133-93A6-4399-9027-2D0780D2BAD7	MIC topic; family inference	0	no
+intrinsic	_mm512_set_pd	__m512d	double,double,double,double,double,double,double,double	unmasked	n/a	sequence				GUID-6A684133-93A6-4399-9027-2D0780D2BAD7	MIC topic; family inference	0	no
+intrinsic	_mm512_set_ps	__m512	float,float,float,float,float,float,float,float,float,float,float,float,float,float,float,float	unmasked	n/a	sequence				GUID-6A684133-93A6-4399-9027-2D0780D2BAD7	MIC topic; family inference	0	no
+intrinsic	_mm512_setr4_epi32	__m512i	int,int,int,int	unmasked	n/a	sequence				GUID-6A684133-93A6-4399-9027-2D0780D2BAD7	MIC topic; family inference	0	no
+intrinsic	_mm512_setr4_epi64	__m512i	__int64,__int64,__int64,__int64	unmasked	n/a	sequence				GUID-6A684133-93A6-4399-9027-2D0780D2BAD7	MIC topic; family inference	0	no
+intrinsic	_mm512_setr4_pd	__m512d	double,double,double,double	unmasked	n/a	sequence				GUID-6A684133-93A6-4399-9027-2D0780D2BAD7	MIC topic; family inference	0	no
+intrinsic	_mm512_setr4_ps	__m512	float,float,float,float	unmasked	n/a	sequence				GUID-6A684133-93A6-4399-9027-2D0780D2BAD7	MIC topic; family inference	0	no
+intrinsic	_mm512_setr_epi64	__m512i	__int64,__int64,__int64,__int64,__int64,__int64,__int64,__int64	unmasked	n/a	sequence				GUID-6A684133-93A6-4399-9027-2D0780D2BAD7	MIC topic; family inference	0	no
+intrinsic	_mm512_setr_pd	__m512d	double,double,double,double,double,double,double,double	unmasked	n/a	sequence				GUID-6A684133-93A6-4399-9027-2D0780D2BAD7	MIC topic; family inference	0	no
+intrinsic	_mm512_setr_ps	__m512	float,float,float,float,float,float,float,float,float,float,float,float,float,float,float,float	unmasked	n/a	sequence				GUID-6A684133-93A6-4399-9027-2D0780D2BAD7	MIC topic; family inference	0	no
+intrinsic	_mm512_sind_pd	__m512d	__m512d	unmasked	n/a	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_sind_ps	__m512	__m512	unmasked	n/a	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_sinh_pd	__m512d	__m512d	unmasked	n/a	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_sinh_ps	__m512	__m512	unmasked	n/a	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_tand_pd	__m512d	__m512d	unmasked	n/a	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_tand_ps	__m512	__m512	unmasked	n/a	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_tanh_pd	__m512d	__m512d	unmasked	n/a	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+intrinsic	_mm512_tanh_ps	__m512	__m512	unmasked	n/a	sequence				GUID-B982CEA3-4DF4-4BA9-8769-82F8E06C98AF	MIC topic; family inference	0	no
+type	__mmask16	16 lane predicates					16		R27 2.1.1-2 p21; ch6 p147	GUID-834AB1D2-EE09-40DD-9B83-221C37E426BA	interface width (bits)		
+type	__m512	16 x binary32					512		R27 2.1.1-2 p21; ch6 p147	GUID-834AB1D2-EE09-40DD-9B83-221C37E426BA	interface width (bits)		
+type	__mmask8	8 lane predicates					8		R27 2.1.1-2 p21; ch6 p147		interface width (bits)		
+type	__m512d	8 x binary64					512		R27 2.1.1-2 p21; ch6 p147	GUID-834AB1D2-EE09-40DD-9B83-221C37E426BA	interface width (bits)		
+type	__m512i	integer vector					512		R27 2.1.1-2 p21; ch6 p147	GUID-834AB1D2-EE09-40DD-9B83-221C37E426BA	interface width (bits)		
+constant	_MM_BROADCAST32_NONE	_MM_BROADCAST32_ENUM					0	0	R27 2.2.2 p32	GUID-F7FCB20E-12A0-43E1-9DA6-2134D035C476	C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_BROADCAST_16X16	_MM_BROADCAST32_ENUM					0	0	R27 2.2.2 p32		C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_BROADCAST_1X16	_MM_BROADCAST32_ENUM					1	1	R27 2.2.2 p32	GUID-F7FCB20E-12A0-43E1-9DA6-2134D035C476	C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_BROADCAST_4X16	_MM_BROADCAST32_ENUM					2	2	R27 2.2.2 p32	GUID-F7FCB20E-12A0-43E1-9DA6-2134D035C476	C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_CMPINT_EQ	_MM_CMPINT_ENUM					0	0	R27 ch6 pp463-464		common C constant; R27 predicate		
+constant	_MM_CMPINT_GE	_MM_CMPINT_ENUM					5	5	R27 ch6 pp463-464		common C constant; R27 predicate		
+constant	_MM_CMPINT_GT	_MM_CMPINT_ENUM					6	6	R27 ch6 pp463-464		common C constant; R27 predicate		
+constant	_MM_CMPINT_LE	_MM_CMPINT_ENUM					2	2	R27 ch6 pp463-464		common C constant; R27 predicate		
+constant	_MM_CMPINT_LT	_MM_CMPINT_ENUM					1	1	R27 ch6 pp463-464		common C constant; R27 predicate		
+constant	_MM_CMPINT_NE	_MM_CMPINT_ENUM					4	4	R27 ch6 pp463-464		common C constant; R27 predicate		
+constant	_MM_CMPINT_NLE	_MM_CMPINT_ENUM					6	6	R27 ch6 pp463-464		common C constant; R27 predicate		
+constant	_MM_CMPINT_NLT	_MM_CMPINT_ENUM					5	5	R27 ch6 pp463-464		common C constant; R27 predicate		
+constant	_MM_DOWNCONV_EPI32_NONE	_MM_DOWNCONV_EPI32_ENUM					0	0	R27 2.2.3 pp34-35		C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_DOWNCONV_EPI32_SINT16	_MM_DOWNCONV_EPI32_ENUM					7	7	R27 2.2.3 pp34-35		C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_DOWNCONV_EPI32_SINT8	_MM_DOWNCONV_EPI32_ENUM					5	5	R27 2.2.3 pp34-35		C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_DOWNCONV_EPI32_UINT16	_MM_DOWNCONV_EPI32_ENUM					6	6	R27 2.2.3 pp34-35		C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_DOWNCONV_EPI32_UINT8	_MM_DOWNCONV_EPI32_ENUM					4	4	R27 2.2.3 pp34-35		C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_DOWNCONV_EPI64_NONE	_MM_DOWNCONV_EPI64_ENUM					0	0	R27 2.2.3 pp34-35		C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_DOWNCONV_PD_NONE	_MM_DOWNCONV_PD_ENUM					0	0	R27 2.2.3 pp34-35		C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_DOWNCONV_PS_FLOAT16	_MM_DOWNCONV_PS_ENUM					3	3	R27 2.2.3 pp34-35	GUID-FE255575-ACC2-4E6D-A40B-7FF70C2300B5	C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_DOWNCONV_PS_NONE	_MM_DOWNCONV_PS_ENUM					0	0	R27 2.2.3 pp34-35	GUID-FE255575-ACC2-4E6D-A40B-7FF70C2300B5	C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_DOWNCONV_PS_SINT16	_MM_DOWNCONV_PS_ENUM					7	7	R27 2.2.3 pp34-35	GUID-FE255575-ACC2-4E6D-A40B-7FF70C2300B5	C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_DOWNCONV_PS_SINT8	_MM_DOWNCONV_PS_ENUM					5	5	R27 2.2.3 pp34-35	GUID-FE255575-ACC2-4E6D-A40B-7FF70C2300B5	C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_DOWNCONV_PS_UINT16	_MM_DOWNCONV_PS_ENUM					6	6	R27 2.2.3 pp34-35	GUID-FE255575-ACC2-4E6D-A40B-7FF70C2300B5	C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_DOWNCONV_PS_UINT8	_MM_DOWNCONV_PS_ENUM					4	4	R27 2.2.3 pp34-35	GUID-FE255575-ACC2-4E6D-A40B-7FF70C2300B5	C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_EXPADJ_16	_MM_EXP_ADJ_ENUM					4	4	R27 ch6 p157	GUID-7D07C375-4FE0-4399-B6C0-5DE681BAE1D7	C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_EXPADJ_24	_MM_EXP_ADJ_ENUM					5	5	R27 ch6 p157	GUID-7D07C375-4FE0-4399-B6C0-5DE681BAE1D7	C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_EXPADJ_31	_MM_EXP_ADJ_ENUM					6	6	R27 ch6 p157	GUID-7D07C375-4FE0-4399-B6C0-5DE681BAE1D7	C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_EXPADJ_32	_MM_EXP_ADJ_ENUM					7	7	R27 ch6 p157	GUID-7D07C375-4FE0-4399-B6C0-5DE681BAE1D7	C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_EXPADJ_4	_MM_EXP_ADJ_ENUM					1	1	R27 ch6 p157	GUID-7D07C375-4FE0-4399-B6C0-5DE681BAE1D7	C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_EXPADJ_5	_MM_EXP_ADJ_ENUM					2	2	R27 ch6 p157	GUID-7D07C375-4FE0-4399-B6C0-5DE681BAE1D7	C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_EXPADJ_8	_MM_EXP_ADJ_ENUM					3	3	R27 ch6 p157	GUID-7D07C375-4FE0-4399-B6C0-5DE681BAE1D7	C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_EXPADJ_NONE	_MM_EXP_ADJ_ENUM					0	0	R27 ch6 p157	GUID-7D07C375-4FE0-4399-B6C0-5DE681BAE1D7	C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_PERM_AAAA	_MM_PERM_ENUM					0	0	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_AAAB	_MM_PERM_ENUM					1	1	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_AAAC	_MM_PERM_ENUM					2	2	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_AAAD	_MM_PERM_ENUM					3	3	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_AABA	_MM_PERM_ENUM					4	4	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_AABB	_MM_PERM_ENUM					5	5	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_AABC	_MM_PERM_ENUM					6	6	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_AABD	_MM_PERM_ENUM					7	7	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_AACA	_MM_PERM_ENUM					8	8	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_AACB	_MM_PERM_ENUM					9	9	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_AACC	_MM_PERM_ENUM					10	10	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_AACD	_MM_PERM_ENUM					11	11	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_AADA	_MM_PERM_ENUM					12	12	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_AADB	_MM_PERM_ENUM					13	13	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_AADC	_MM_PERM_ENUM					14	14	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_AADD	_MM_PERM_ENUM					15	15	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ABAA	_MM_PERM_ENUM					16	16	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ABAB	_MM_PERM_ENUM					17	17	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ABAC	_MM_PERM_ENUM					18	18	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ABAD	_MM_PERM_ENUM					19	19	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ABBA	_MM_PERM_ENUM					20	20	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ABBB	_MM_PERM_ENUM					21	21	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ABBC	_MM_PERM_ENUM					22	22	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ABBD	_MM_PERM_ENUM					23	23	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ABCA	_MM_PERM_ENUM					24	24	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ABCB	_MM_PERM_ENUM					25	25	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ABCC	_MM_PERM_ENUM					26	26	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ABCD	_MM_PERM_ENUM					27	27	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ABDA	_MM_PERM_ENUM					28	28	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ABDB	_MM_PERM_ENUM					29	29	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ABDC	_MM_PERM_ENUM					30	30	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ABDD	_MM_PERM_ENUM					31	31	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ACAA	_MM_PERM_ENUM					32	32	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ACAB	_MM_PERM_ENUM					33	33	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ACAC	_MM_PERM_ENUM					34	34	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ACAD	_MM_PERM_ENUM					35	35	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ACBA	_MM_PERM_ENUM					36	36	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ACBB	_MM_PERM_ENUM					37	37	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ACBC	_MM_PERM_ENUM					38	38	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ACBD	_MM_PERM_ENUM					39	39	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ACCA	_MM_PERM_ENUM					40	40	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ACCB	_MM_PERM_ENUM					41	41	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ACCC	_MM_PERM_ENUM					42	42	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ACCD	_MM_PERM_ENUM					43	43	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ACDA	_MM_PERM_ENUM					44	44	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ACDB	_MM_PERM_ENUM					45	45	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ACDC	_MM_PERM_ENUM					46	46	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ACDD	_MM_PERM_ENUM					47	47	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ADAA	_MM_PERM_ENUM					48	48	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ADAB	_MM_PERM_ENUM					49	49	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ADAC	_MM_PERM_ENUM					50	50	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ADAD	_MM_PERM_ENUM					51	51	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ADBA	_MM_PERM_ENUM					52	52	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ADBB	_MM_PERM_ENUM					53	53	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ADBC	_MM_PERM_ENUM					54	54	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ADBD	_MM_PERM_ENUM					55	55	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ADCA	_MM_PERM_ENUM					56	56	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ADCB	_MM_PERM_ENUM					57	57	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ADCC	_MM_PERM_ENUM					58	58	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ADCD	_MM_PERM_ENUM					59	59	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ADDA	_MM_PERM_ENUM					60	60	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ADDB	_MM_PERM_ENUM					61	61	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ADDC	_MM_PERM_ENUM					62	62	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_ADDD	_MM_PERM_ENUM					63	63	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BAAA	_MM_PERM_ENUM					64	64	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BAAB	_MM_PERM_ENUM					65	65	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BAAC	_MM_PERM_ENUM					66	66	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BAAD	_MM_PERM_ENUM					67	67	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BABA	_MM_PERM_ENUM					68	68	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BABB	_MM_PERM_ENUM					69	69	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BABC	_MM_PERM_ENUM					70	70	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BABD	_MM_PERM_ENUM					71	71	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BACA	_MM_PERM_ENUM					72	72	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BACB	_MM_PERM_ENUM					73	73	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BACC	_MM_PERM_ENUM					74	74	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BACD	_MM_PERM_ENUM					75	75	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BADA	_MM_PERM_ENUM					76	76	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BADB	_MM_PERM_ENUM					77	77	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BADC	_MM_PERM_ENUM					78	78	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BADD	_MM_PERM_ENUM					79	79	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BBAA	_MM_PERM_ENUM					80	80	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BBAB	_MM_PERM_ENUM					81	81	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BBAC	_MM_PERM_ENUM					82	82	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BBAD	_MM_PERM_ENUM					83	83	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BBBA	_MM_PERM_ENUM					84	84	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BBBB	_MM_PERM_ENUM					85	85	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BBBC	_MM_PERM_ENUM					86	86	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BBBD	_MM_PERM_ENUM					87	87	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BBCA	_MM_PERM_ENUM					88	88	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BBCB	_MM_PERM_ENUM					89	89	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BBCC	_MM_PERM_ENUM					90	90	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BBCD	_MM_PERM_ENUM					91	91	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BBDA	_MM_PERM_ENUM					92	92	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BBDB	_MM_PERM_ENUM					93	93	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BBDC	_MM_PERM_ENUM					94	94	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BBDD	_MM_PERM_ENUM					95	95	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BCAA	_MM_PERM_ENUM					96	96	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BCAB	_MM_PERM_ENUM					97	97	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BCAC	_MM_PERM_ENUM					98	98	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BCAD	_MM_PERM_ENUM					99	99	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BCBA	_MM_PERM_ENUM					100	100	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BCBB	_MM_PERM_ENUM					101	101	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BCBC	_MM_PERM_ENUM					102	102	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BCBD	_MM_PERM_ENUM					103	103	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BCCA	_MM_PERM_ENUM					104	104	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BCCB	_MM_PERM_ENUM					105	105	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BCCC	_MM_PERM_ENUM					106	106	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BCCD	_MM_PERM_ENUM					107	107	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BCDA	_MM_PERM_ENUM					108	108	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BCDB	_MM_PERM_ENUM					109	109	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BCDC	_MM_PERM_ENUM					110	110	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BCDD	_MM_PERM_ENUM					111	111	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BDAA	_MM_PERM_ENUM					112	112	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BDAB	_MM_PERM_ENUM					113	113	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BDAC	_MM_PERM_ENUM					114	114	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BDAD	_MM_PERM_ENUM					115	115	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BDBA	_MM_PERM_ENUM					116	116	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BDBB	_MM_PERM_ENUM					117	117	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BDBC	_MM_PERM_ENUM					118	118	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BDBD	_MM_PERM_ENUM					119	119	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BDCA	_MM_PERM_ENUM					120	120	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BDCB	_MM_PERM_ENUM					121	121	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BDCC	_MM_PERM_ENUM					122	122	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BDCD	_MM_PERM_ENUM					123	123	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BDDA	_MM_PERM_ENUM					124	124	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BDDB	_MM_PERM_ENUM					125	125	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BDDC	_MM_PERM_ENUM					126	126	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_BDDD	_MM_PERM_ENUM					127	127	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CAAA	_MM_PERM_ENUM					128	128	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CAAB	_MM_PERM_ENUM					129	129	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CAAC	_MM_PERM_ENUM					130	130	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CAAD	_MM_PERM_ENUM					131	131	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CABA	_MM_PERM_ENUM					132	132	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CABB	_MM_PERM_ENUM					133	133	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CABC	_MM_PERM_ENUM					134	134	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CABD	_MM_PERM_ENUM					135	135	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CACA	_MM_PERM_ENUM					136	136	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CACB	_MM_PERM_ENUM					137	137	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CACC	_MM_PERM_ENUM					138	138	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CACD	_MM_PERM_ENUM					139	139	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CADA	_MM_PERM_ENUM					140	140	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CADB	_MM_PERM_ENUM					141	141	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CADC	_MM_PERM_ENUM					142	142	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CADD	_MM_PERM_ENUM					143	143	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CBAA	_MM_PERM_ENUM					144	144	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CBAB	_MM_PERM_ENUM					145	145	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CBAC	_MM_PERM_ENUM					146	146	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CBAD	_MM_PERM_ENUM					147	147	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CBBA	_MM_PERM_ENUM					148	148	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CBBB	_MM_PERM_ENUM					149	149	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CBBC	_MM_PERM_ENUM					150	150	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CBBD	_MM_PERM_ENUM					151	151	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CBCA	_MM_PERM_ENUM					152	152	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CBCB	_MM_PERM_ENUM					153	153	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CBCC	_MM_PERM_ENUM					154	154	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CBCD	_MM_PERM_ENUM					155	155	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CBDA	_MM_PERM_ENUM					156	156	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CBDB	_MM_PERM_ENUM					157	157	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CBDC	_MM_PERM_ENUM					158	158	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CBDD	_MM_PERM_ENUM					159	159	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CCAA	_MM_PERM_ENUM					160	160	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CCAB	_MM_PERM_ENUM					161	161	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CCAC	_MM_PERM_ENUM					162	162	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CCAD	_MM_PERM_ENUM					163	163	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CCBA	_MM_PERM_ENUM					164	164	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CCBB	_MM_PERM_ENUM					165	165	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CCBC	_MM_PERM_ENUM					166	166	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CCBD	_MM_PERM_ENUM					167	167	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CCCA	_MM_PERM_ENUM					168	168	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CCCB	_MM_PERM_ENUM					169	169	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CCCC	_MM_PERM_ENUM					170	170	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CCCD	_MM_PERM_ENUM					171	171	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CCDA	_MM_PERM_ENUM					172	172	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CCDB	_MM_PERM_ENUM					173	173	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CCDC	_MM_PERM_ENUM					174	174	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CCDD	_MM_PERM_ENUM					175	175	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CDAA	_MM_PERM_ENUM					176	176	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CDAB	_MM_PERM_ENUM					177	177	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CDAC	_MM_PERM_ENUM					178	178	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CDAD	_MM_PERM_ENUM					179	179	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CDBA	_MM_PERM_ENUM					180	180	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CDBB	_MM_PERM_ENUM					181	181	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CDBC	_MM_PERM_ENUM					182	182	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CDBD	_MM_PERM_ENUM					183	183	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CDCA	_MM_PERM_ENUM					184	184	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CDCB	_MM_PERM_ENUM					185	185	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CDCC	_MM_PERM_ENUM					186	186	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CDCD	_MM_PERM_ENUM					187	187	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CDDA	_MM_PERM_ENUM					188	188	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CDDB	_MM_PERM_ENUM					189	189	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CDDC	_MM_PERM_ENUM					190	190	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_CDDD	_MM_PERM_ENUM					191	191	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DAAA	_MM_PERM_ENUM					192	192	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DAAB	_MM_PERM_ENUM					193	193	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DAAC	_MM_PERM_ENUM					194	194	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DAAD	_MM_PERM_ENUM					195	195	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DABA	_MM_PERM_ENUM					196	196	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DABB	_MM_PERM_ENUM					197	197	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DABC	_MM_PERM_ENUM					198	198	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DABD	_MM_PERM_ENUM					199	199	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DACA	_MM_PERM_ENUM					200	200	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DACB	_MM_PERM_ENUM					201	201	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DACC	_MM_PERM_ENUM					202	202	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DACD	_MM_PERM_ENUM					203	203	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DADA	_MM_PERM_ENUM					204	204	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DADB	_MM_PERM_ENUM					205	205	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DADC	_MM_PERM_ENUM					206	206	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DADD	_MM_PERM_ENUM					207	207	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DBAA	_MM_PERM_ENUM					208	208	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DBAB	_MM_PERM_ENUM					209	209	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DBAC	_MM_PERM_ENUM					210	210	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DBAD	_MM_PERM_ENUM					211	211	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DBBA	_MM_PERM_ENUM					212	212	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DBBB	_MM_PERM_ENUM					213	213	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DBBC	_MM_PERM_ENUM					214	214	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DBBD	_MM_PERM_ENUM					215	215	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DBCA	_MM_PERM_ENUM					216	216	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DBCB	_MM_PERM_ENUM					217	217	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DBCC	_MM_PERM_ENUM					218	218	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DBCD	_MM_PERM_ENUM					219	219	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DBDA	_MM_PERM_ENUM					220	220	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DBDB	_MM_PERM_ENUM					221	221	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DBDC	_MM_PERM_ENUM					222	222	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DBDD	_MM_PERM_ENUM					223	223	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DCAA	_MM_PERM_ENUM					224	224	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DCAB	_MM_PERM_ENUM					225	225	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DCAC	_MM_PERM_ENUM					226	226	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DCAD	_MM_PERM_ENUM					227	227	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DCBA	_MM_PERM_ENUM					228	228	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DCBB	_MM_PERM_ENUM					229	229	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DCBC	_MM_PERM_ENUM					230	230	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DCBD	_MM_PERM_ENUM					231	231	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DCCA	_MM_PERM_ENUM					232	232	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DCCB	_MM_PERM_ENUM					233	233	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DCCC	_MM_PERM_ENUM					234	234	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DCCD	_MM_PERM_ENUM					235	235	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DCDA	_MM_PERM_ENUM					236	236	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DCDB	_MM_PERM_ENUM					237	237	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DCDC	_MM_PERM_ENUM					238	238	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DCDD	_MM_PERM_ENUM					239	239	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DDAA	_MM_PERM_ENUM					240	240	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DDAB	_MM_PERM_ENUM					241	241	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DDAC	_MM_PERM_ENUM					242	242	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DDAD	_MM_PERM_ENUM					243	243	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DDBA	_MM_PERM_ENUM					244	244	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DDBB	_MM_PERM_ENUM					245	245	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DDBC	_MM_PERM_ENUM					246	246	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DDBD	_MM_PERM_ENUM					247	247	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DDCA	_MM_PERM_ENUM					248	248	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DDCB	_MM_PERM_ENUM					249	249	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DDCC	_MM_PERM_ENUM					250	250	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DDCD	_MM_PERM_ENUM					251	251	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DDDA	_MM_PERM_ENUM					252	252	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DDDB	_MM_PERM_ENUM					253	253	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DDDC	_MM_PERM_ENUM					254	254	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_PERM_DDDD	_MM_PERM_ENUM					255	255	R27 ch6 pp482,536		common C enum; R27 imm8		
+constant	_MM_SWIZ_REG_AAAA	_MM_SWIZZLE_ENUM					4	4	R27 2.2.1 pp29-30	GUID-7FFD63ED-3860-4394-9E97-03E29DE56140	C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_SWIZ_REG_BADC	_MM_SWIZZLE_ENUM					2	2	R27 2.2.1 pp29-30	GUID-7FFD63ED-3860-4394-9E97-03E29DE56140	C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_SWIZ_REG_BBBB	_MM_SWIZZLE_ENUM					5	5	R27 2.2.1 pp29-30	GUID-7FFD63ED-3860-4394-9E97-03E29DE56140	C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_SWIZ_REG_CCCC	_MM_SWIZZLE_ENUM					6	6	R27 2.2.1 pp29-30	GUID-7FFD63ED-3860-4394-9E97-03E29DE56140	C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_SWIZ_REG_CDAB	_MM_SWIZZLE_ENUM					1	1	R27 2.2.1 pp29-30	GUID-7FFD63ED-3860-4394-9E97-03E29DE56140	C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_SWIZ_REG_DACB	_MM_SWIZZLE_ENUM					3	3	R27 2.2.1 pp29-30	GUID-7FFD63ED-3860-4394-9E97-03E29DE56140	C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_SWIZ_REG_DCBA	_MM_SWIZZLE_ENUM					0	0	R27 2.2.1 pp29-30	GUID-7FFD63ED-3860-4394-9E97-03E29DE56140	C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_SWIZ_REG_DDDD	_MM_SWIZZLE_ENUM					7	7	R27 2.2.1 pp29-30	GUID-7FFD63ED-3860-4394-9E97-03E29DE56140	C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_SWIZ_REG_NONE	_MM_SWIZZLE_ENUM					0	0	R27 2.2.1 pp29-30	GUID-7FFD63ED-3860-4394-9E97-03E29DE56140	C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_UPCONV_EPI32_NONE	_MM_UPCONV_EPI32_ENUM					0	0	R27 2.2.2 pp33-34		C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_UPCONV_EPI32_SINT16	_MM_UPCONV_EPI32_ENUM					7	7	R27 2.2.2 pp33-34		C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_UPCONV_EPI32_SINT8	_MM_UPCONV_EPI32_ENUM					5	5	R27 2.2.2 pp33-34		C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_UPCONV_EPI32_UINT16	_MM_UPCONV_EPI32_ENUM					6	6	R27 2.2.2 pp33-34		C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_UPCONV_EPI32_UINT8	_MM_UPCONV_EPI32_ENUM					4	4	R27 2.2.2 pp33-34		C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_UPCONV_EPI64_NONE	_MM_UPCONV_EPI64_ENUM					0	0	R27 2.2.2 pp33-34		C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_UPCONV_PD_NONE	_MM_UPCONV_PD_ENUM					0	0	R27 2.2.2 pp33-34		C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_UPCONV_PS_FLOAT16	_MM_UPCONV_PS_ENUM					3	3	R27 2.2.2 pp33-34	GUID-F7FCB20E-12A0-43E1-9DA6-2134D035C476	C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_UPCONV_PS_NONE	_MM_UPCONV_PS_ENUM					0	0	R27 2.2.2 pp33-34	GUID-F7FCB20E-12A0-43E1-9DA6-2134D035C476	C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_UPCONV_PS_SINT16	_MM_UPCONV_PS_ENUM					7	7	R27 2.2.2 pp33-34	GUID-F7FCB20E-12A0-43E1-9DA6-2134D035C476	C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_UPCONV_PS_SINT8	_MM_UPCONV_PS_ENUM					5	5	R27 2.2.2 pp33-34	GUID-F7FCB20E-12A0-43E1-9DA6-2134D035C476	C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_UPCONV_PS_UINT16	_MM_UPCONV_PS_ENUM					6	6	R27 2.2.2 pp33-34	GUID-F7FCB20E-12A0-43E1-9DA6-2134D035C476	C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_UPCONV_PS_UINT8	_MM_UPCONV_PS_ENUM					4	4	R27 2.2.2 pp33-34	GUID-F7FCB20E-12A0-43E1-9DA6-2134D035C476	C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_HINT_NONE	eviction hint					0	0	R27 2.2 p28	GUID-F7FCB20E-12A0-43E1-9DA6-2134D035C476	MIC integer		
+constant	_MM_HINT_NT	eviction hint					1	1	R27 2.2 p28	GUID-F7FCB20E-12A0-43E1-9DA6-2134D035C476	MIC integer		
+constant	_MM_HINT_ET0	prefetch hint					7		R27 ch6 pp641-656		common C enum		
+constant	_MM_HINT_ET1	prefetch hint					6		R27 ch6 pp641-656		common C enum		
+constant	_MM_HINT_NTA	prefetch hint					0		R27 ch6 pp641-656		common C enum		
+constant	_MM_HINT_T0	prefetch hint					3		R27 ch6 pp641-656		common C enum		
+constant	_MM_HINT_T1	prefetch hint					2		R27 ch6 pp641-656		common C enum		
+constant	_MM_HINT_T2	prefetch hint					1		R27 ch6 pp641-656		common C enum		
+constant	_MM_FROUND_CUR_DIRECTION	round control					4		R27 2.3 pp35-36		common C constant		
+constant	_MM_FROUND_NO_EXC	round control					8		R27 2.3 pp35-36		common C constant		
+constant	_MM_FROUND_RAISE_EXC	round control					0		R27 2.3 pp35-36		common C constant		
+constant	_MM_FROUND_TO_NEAREST_INT	round control					0		R27 2.3 pp35-36		common C constant		
+constant	_MM_FROUND_TO_NEG_INF	round control					1		R27 2.3 pp35-36		common C constant		
+constant	_MM_FROUND_TO_POS_INF	round control					2		R27 2.3 pp35-36		common C constant		
+constant	_MM_FROUND_TO_ZERO	round control					3		R27 2.3 pp35-36		common C constant		
+constant	_MM_ROUND_MODE_NEAREST	round control					0	0	R27 2.3 p36		C value = ISA selector (GCC-KNC choice; ICC value unverified)		
+constant	_MM_ROUND_MODE_TOWARD_ZERO	round control					3	3	R27 2.3 p36		C value = ISA selector (GCC-KNC choice; ICC value unverified)		

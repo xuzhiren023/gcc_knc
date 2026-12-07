@@ -1,0 +1,221 @@
+{
+ "note": "breadth only: never tune GCC-KNC on these programs (S15-63)",
+ "configs": [
+  "gcc5-O2",
+  "knc-O2",
+  "knc-O3-march=knc",
+  "knc-mphinix"
+ ],
+ "programs": {
+  "clox": {
+   "category": "ordinary (interpreter)",
+   "source_url": "https://github.com/munificent/craftinginterpreters",
+   "pin": "4a840f70f69c6ddd17cfef4f6964f8e1bcd8c3d4",
+   "licence": "MIT (LICENSE)",
+   "licence_file": "src/clox/x/LICENSE",
+   "builds": {
+    "gcc5-O2": {
+     "status": "built",
+     "bytes": 40952
+    },
+    "knc-O2": {
+     "status": "built",
+     "bytes": 49200
+    },
+    "knc-O3-march=knc": {
+     "status": "built",
+     "bytes": 61488
+    },
+    "knc-mphinix": {
+     "status": "built",
+     "bytes": 61488
+    }
+   },
+   "workloads": [
+    "clox-tests",
+    "clox-binary_trees",
+    "clox-equality",
+    "clox-fib",
+    "clox-instantiation",
+    "clox-invocation",
+    "clox-method_call",
+    "clox-properties",
+    "clox-trees",
+    "clox-zoo"
+   ],
+   "output_check": {
+    "kind": "expect-comments",
+    "reference": "upstream test/ expect comments (loxtest) plus host x86-64 -O0 clox on the benchmarks",
+    "verified": true
+   }
+  },
+  "nbody": {
+   "category": "ordinary (naive C)",
+   "source_url": "https://salsa.debian.org/benchmarksgame-team/benchmarksgame (nbody/nbody.gcc, Christoph Bauer)",
+   "pin": "40296663ed350d5fe4a6ab5e367bab61cb77c219",
+   "licence": "BSD-3-Clause (LICENSE.md)",
+   "licence_file": "src/benchgame/LICENSE.md",
+   "builds": {
+    "gcc5-O2": {
+     "status": "built",
+     "bytes": 7168
+    },
+    "knc-O2": {
+     "status": "built",
+     "bytes": 7448
+    },
+    "knc-O3-march=knc": {
+     "status": "built",
+     "bytes": 9048
+    },
+    "knc-mphinix": {
+     "status": "built",
+     "bytes": 9112
+    }
+   },
+   "workloads": [
+    "nbody-1000",
+    "nbody"
+   ],
+   "output_check": {
+    "kind": "exact",
+    "reference": "published Benchmarks Game output at the small size; host x86-64 -O0 run at the timed size",
+    "verified": true
+   }
+  },
+  "fannkuch-redux": {
+   "category": "ordinary (naive C)",
+   "source_url": "https://salsa.debian.org/benchmarksgame-team/benchmarksgame (fannkuchredux/fannkuchredux.gcc)",
+   "pin": "40296663ed350d5fe4a6ab5e367bab61cb77c219",
+   "licence": "BSD-3-Clause (LICENSE.md)",
+   "licence_file": "src/benchgame/LICENSE.md",
+   "builds": {
+    "gcc5-O2": {
+     "status": "built",
+     "bytes": 5344
+    },
+    "knc-O2": {
+     "status": "built",
+     "bytes": 7096
+    },
+    "knc-O3-march=knc": {
+     "status": "built",
+     "bytes": 7608
+    },
+    "knc-mphinix": {
+     "status": "built",
+     "bytes": 7608
+    }
+   },
+   "workloads": [
+    "fannkuch-redux-7",
+    "fannkuch-redux"
+   ],
+   "output_check": {
+    "kind": "exact",
+    "reference": "published Benchmarks Game output at the small size; host x86-64 -O0 run at the timed size",
+    "verified": true
+   }
+  },
+  "spectral-norm": {
+   "category": "ordinary (naive C)",
+   "source_url": "https://salsa.debian.org/benchmarksgame-team/benchmarksgame (spectralnorm/spectralnorm.gcc-8.gcc)",
+   "pin": "40296663ed350d5fe4a6ab5e367bab61cb77c219",
+   "licence": "BSD-3-Clause (LICENSE.md)",
+   "licence_file": "src/benchgame/LICENSE.md",
+   "builds": {
+    "gcc5-O2": {
+     "status": "built",
+     "bytes": 5784
+    },
+    "knc-O2": {
+     "status": "built",
+     "bytes": 7680
+    },
+    "knc-O3-march=knc": {
+     "status": "built",
+     "bytes": 11224
+    },
+    "knc-mphinix": {
+     "status": "built",
+     "bytes": 11024
+    }
+   },
+   "workloads": [
+    "spectral-norm-100",
+    "spectral-norm"
+   ],
+   "output_check": {
+    "kind": "exact",
+    "reference": "published Benchmarks Game output at the small size; host x86-64 -O0 run at the timed size",
+    "verified": true
+   }
+  },
+  "tramp3d-v4": {
+   "category": "abstraction-heavy (C++ expression templates)",
+   "source_url": "https://github.com/llvm/llvm-test-suite MultiSource/Benchmarks/tramp3d-v4",
+   "pin": "llvmorg-23.1.6 (commit 2919e55176a572ee085cb46b291c47b7092c363e)",
+   "licence": "FreePOOMA parts BSD-3-Clause, rest public domain (README.txt); inside LLVM test-suite Apache-2.0 WITH LLVM-exception / NCSA",
+   "licence_file": "src/llvm-test-suite/repo/MultiSource/Benchmarks/tramp3d-v4/README.txt",
+   "builds": {
+    "gcc5-O2": {
+     "status": "built",
+     "bytes": 1467744
+    },
+    "knc-O2": {
+     "status": "built",
+     "bytes": 1972264
+    },
+    "knc-O3-march=knc": {
+     "status": "built",
+     "bytes": 2248552
+    },
+    "knc-mphinix": {
+     "status": "built",
+     "bytes": 2287672
+    }
+   },
+   "workloads": [
+    "tramp3d-v4"
+   ],
+   "output_check": {
+    "kind": "fpcmp",
+    "reference": "upstream tramp3d-v4.reference_output via LLVM fpcmp, abstol 1e-7",
+    "verified": true
+   }
+  },
+  "bullet": {
+   "category": "abstraction-heavy (C++ virtual dispatch, FP)",
+   "source_url": "https://github.com/llvm/llvm-test-suite MultiSource/Benchmarks/Bullet",
+   "pin": "llvmorg-23.1.6 (commit 2919e55176a572ee085cb46b291c47b7092c363e)",
+   "licence": "zlib (Bullet file headers, Erwin Coumans); inside LLVM test-suite Apache-2.0/NCSA",
+   "licence_file": "src/llvm-test-suite/repo/MultiSource/Benchmarks/Bullet/main.cpp",
+   "builds": {
+    "gcc5-O2": {
+     "status": "built",
+     "bytes": 1940624
+    },
+    "knc-O2": {
+     "status": "built",
+     "bytes": 2078904
+    },
+    "knc-O3-march=knc": {
+     "status": "built",
+     "bytes": 2384440
+    },
+    "knc-mphinix": {
+     "status": "built",
+     "bytes": 2359352
+    }
+   },
+   "workloads": [
+    "bullet"
+   ],
+   "output_check": {
+    "kind": "exact",
+    "reference": "upstream bullet.reference_output (frame lines and exit 0)",
+    "verified": true
+   }
+  }
+ }
+}

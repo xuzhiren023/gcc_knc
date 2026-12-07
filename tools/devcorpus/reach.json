@@ -1,0 +1,29 @@
+{
+  "base": ["-march=knc", "-g"],
+  "optimization": {"default": "-O2"},
+  "pre-entry": ["S", "L"],
+  "entry": ["S", "L", "P"],
+  "wave0_programs": [
+    "N1", "N2", "N3", "N4", "N5", "N6", "N7", "N8", "N10", "N11", "N12", "N13",
+    "S1", "S2", "S3", "S4", "S6", "S7", "S10", "H1", "H2", "H3", "H4", "H5", "H7", "H8", "H9",
+    "C5", "C6", "C8", "G1", "G2", "G3", "G4", "G6", "G7", "G8",
+    "B1", "B2", "B4", "B5", "B6", "B7", "B8", "B9", "B10"
+  ],
+  "arms": {
+    "S": {"flags": ["-save-temps=obj"]},
+    "L": {"flags": ["-ftree-parallelize-loops=2", "--param=parloops-min-per-thread=2"],
+          "link": ["-ftree-parallelize-loops=2"], "details": true},
+    "P": {"flags": ["-mphinix", "-ftree-parallelize-loops", "-mknc-adaptive-autopar"],
+          "link": ["-mphinix", "-ftree-parallelize-loops", "-mknc-adaptive-autopar"],
+          "runtime_env": {"OMP_THREAD_LIMIT": "60", "GCC_KNC_PHINIX_REPORT": "1"}},
+    "PROD": {"flags": ["-mphinix"], "link": ["-mphinix"], "details": true,
+             "runtime_env": {"GCC_KNC_PHINIX_REPORT": "1"}},
+    "O3": {"frontend": ["-O3"]},
+    "math-errno": {"frontend": ["-fno-math-errno"]},
+    "lto": {"flags": ["-flto"], "link": ["-flto"]},
+    "ndebug": {"frontend": ["-DNDEBUG"]},
+    "alias": {"remove": ["-fno-strict-aliasing"]},
+    "wrap": {"remove": ["-fwrapv"]},
+    "fast-math": {"flags": ["-ffast-math"], "link": ["-ffast-math"], "category": "B"}
+  }
+}
